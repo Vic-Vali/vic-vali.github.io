@@ -28,6 +28,7 @@ function onOpen() {
     .addItem('Mettre à jour le récap et la liste du traiteur', 'majRecap')
     .addItem('Remettre en forme l\'onglet Invités', 'styliserInvites')
     .addItem('M\'envoyer un e-mail de test', 'testEmail')
+    .addItem('M\'envoyer le point + le fichier Excel', 'envoyerExcel')
     .addToUi();
 }
 
@@ -203,13 +204,20 @@ function lignesInvites() {
       return { noms: String(v[C.noms - 1]), rep: r }; });
 }
 
-function majRecap() {
-  const ss = SpreadsheetApp.getActive();
+function calcStats() {
   const inv = lignesInvites();
   const pers = [];
   inv.forEach(f => { if (f.rep && f.rep.presence === 'Oui') f.rep.personnes.forEach((p, i) => pers.push({
     fp: f.noms, nom: i === 0 ? f.rep.nom : p.nom, age: p.age,
     regime: p.regime === 'Autre' ? 'Autre : ' + p.autre : p.regime, allergie: p.allergie })); });
+  const repondu = inv.filter(f => f.rep), oui = repondu.filter(f => f.rep.presence === 'Oui');
+  const compte = {}; pers.forEach(p => { const k = p.regime.indexOf('Autre') === 0 ? 'Autre' : p.regime; compte[k] = (compte[k] || 0) + 1; });
+  return { inv, pers, repondu, oui, compte, enfants: pers.filter(p => p.age), allergies: pers.filter(p => p.allergie) };
+}
+
+function majRecap() {
+  const ss = SpreadsheetApp.getActive();
+  const st = calcStats(), inv = st.inv, pers = st.pers;
 
   // --- Liste du traiteur : une ligne par personne ---
   let sl = ss.getSheetByName('Liste traiteur') || ss.insertSheet('Liste traiteur');
@@ -229,10 +237,7 @@ function majRecap() {
   let sr = ss.getSheetByName('Récap') || ss.insertSheet('Récap', 0);
   sr.getRange(1, 1, sr.getMaxRows(), sr.getMaxColumns()).breakApart();
   sr.clear(); sr.setHiddenGridlines(true);
-  const repondu = inv.filter(f => f.rep), oui = repondu.filter(f => f.rep.presence === 'Oui');
-  const enfants = pers.filter(p => p.age);
-  const compte = {}; pers.forEach(p => { const k = p.regime.indexOf('Autre') === 0 ? 'Autre' : p.regime; compte[k] = (compte[k] || 0) + 1; });
-  const allergies = pers.filter(p => p.allergie);
+  const repondu = st.repondu, oui = st.oui, enfants = st.enfants, compte = st.compte, allergies = st.allergies;
   sr.setColumnWidth(1, 24); sr.setColumnWidths(2, 4, 170);
   const all = sr.getRange(1, 1, 60, 6); all.setFontFamily('Montserrat').setFontColor(ENCRE).setVerticalAlignment('middle');
   sr.getRange('B2').setValue('Victor & Valiha · 30 avril 2027').setFontSize(22).setFontWeight('bold').setFontColor(BLEU).setFontFamily('Playfair Display');
@@ -285,12 +290,57 @@ function envoyerAlerte(noms, r) {
       '<tr style="background:#f5f8fd;color:#4f6182;font-size:12px;text-align:left"><th style="padding:8px 12px">Personne</th><th style="padding:8px 12px">Régime</th><th style="padding:8px 12px">Allergie grave</th></tr>' +
       lignes + '</table>' : '') +
     (r.message ? '<div style="margin-top:20px;padding:14px 16px;background:#fff8dc;border-left:4px solid #3d7a3a;border-radius:6px;font-style:italic">« ' + e(r.message) + ' »</div>' : '') +
-    '<p style="margin:24px 0 0"><a href="' + SpreadsheetApp.getActive().getUrl() + '" style="display:inline-block;background:#1d4fa0;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold">Voir toutes les réponses</a></p>' +
+    recapHtml(e) +
+    '<p style="margin:20px 0 0;font-size:13px;color:#6b7a99">📎 Le fichier Excel complet (Récap, Liste traiteur, Invités) est en pièce jointe.</p>' +
     '</div></div></div>';
   const texte = 'Faire-part : ' + noms + '\nRempli par : ' + r.nom + '\n' + (oui ? 'Vient, ' + r.nb + ' personne(s)' : 'Ne vient pas') +
     (r.message ? '\nMessage : ' + r.message : '');
   MailApp.sendEmail({ to: EMAIL_ALERTE, subject: (oui ? '💛 RSVP oui (' + r.nb + ') : ' : 'RSVP non : ') + noms,
-    body: texte, htmlBody: html, name: 'RSVP Victor & Valiha' });
+    body: texte, htmlBody: html, name: 'RSVP Victor & Valiha', attachments: piecesJointes() });
+}
+
+// Récap global, affiché en bas de chaque e-mail
+function recapHtml(e) {
+  const st = calcStats();
+  const tuile = (n, l, c) => '<td style="width:25%;padding:12px 6px;text-align:center;background:#f5f8fd;border-radius:8px">' +
+    '<div style="font-size:26px;font-weight:bold;color:' + c + '">' + n + '</div><div style="font-size:11px;color:#4f6182">' + l + '</div></td>';
+  const reg = ['Je mange de tout', 'Végétarien', 'Végétalien', 'Vegan', 'Autre']
+    .filter(k => st.compte[k]).map(k => e(k) + ' : <b>' + st.compte[k] + '</b>').join(' · ') || 'Aucune réponse pour l\'instant';
+  const all = st.allergies.map(p => '<li><b>' + e(p.nom) + '</b> : <span style="color:#b3261e">' + e(p.allergie) + '</span></li>').join('');
+  return '<div style="margin-top:28px;padding-top:20px;border-top:2px solid #f6c928">' +
+    '<div style="font-family:Georgia,serif;font-size:18px;color:#3d7a3a;margin-bottom:12px">Où on en est</div>' +
+    '<table style="width:100%;border-collapse:separate;border-spacing:6px 0"><tr>' +
+    tuile(st.pers.length, 'personnes attendues', '#1d4fa0') + tuile(st.oui.length, 'faire-parts oui', '#3d7a3a') +
+    tuile(st.repondu.length - st.oui.length, 'non', '#b3261e') + tuile(st.inv.length - st.repondu.length, 'sans réponse', '#8a6d00') +
+    '</tr></table>' +
+    '<p style="font-size:14px;margin:16px 0 4px"><b>Régimes</b><br>' + reg + '</p>' +
+    (all ? '<p style="font-size:14px;margin:12px 0 4px"><b>Allergies graves</b></p><ul style="margin:0;padding-left:18px;font-size:14px">' + all + '</ul>' : '') +
+    (st.enfants.length ? '<p style="font-size:14px;margin:12px 0 0"><b>Enfants</b> : ' + st.enfants.length + '</p>' : '') +
+    '</div>';
+}
+
+// Le Google Sheet exporté en fichier Excel (.xlsx)
+// DriveApp.getFiles() : cette ligne en commentaire sert à demander l'autorisation d'exporter le fichier.
+function piecesJointes() {
+  try {
+    SpreadsheetApp.flush();
+    const id = SpreadsheetApp.getActive().getId();
+    const rep = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + id + '/export?format=xlsx',
+      { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (rep.getResponseCode() !== 200) return [];
+    return [rep.getBlob().setName('RSVP mariage Victor & Valiha.xlsx')];
+  } catch (err) { console.error(err); return []; }
+}
+
+function envoyerExcel() {
+  if (!EMAIL_ALERTE) { SpreadsheetApp.getUi().alert('Écris d\'abord ton adresse tout en haut de Code.gs (EMAIL_ALERTE).'); return; }
+  majRecap();
+  const e = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  MailApp.sendEmail({ to: EMAIL_ALERTE, subject: 'RSVP : le point + fichier Excel', name: 'RSVP Victor & Valiha',
+    body: 'Le fichier Excel des réponses est en pièce jointe.',
+    htmlBody: '<div style="font-family:Helvetica,Arial,sans-serif;color:#14264d;max-width:560px">' + recapHtml(e) + '</div>',
+    attachments: piecesJointes() });
+  SpreadsheetApp.getUi().alert('Envoyé à ' + EMAIL_ALERTE);
 }
 
 function testEmail() {
