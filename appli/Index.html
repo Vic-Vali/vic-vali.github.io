@@ -136,8 +136,8 @@ const val=n=>(f.querySelector(`input[name="${n}"]:checked`)||{}).value||'';
 const setRadio=(n,v)=>{const i=f.querySelector(`input[name="${n}"][value="${CSS.escape(String(v))}"]`);if(i)i.checked=true;};
 const oui=()=>val('presence')==='Oui';
 const person=(i,title,other)=>`<fieldset class="pers"><legend>${esc(title)}</legend>
-  ${other?`<div class="q"><label for="nom${i}">Prénom et nom <span class="req">*</span></label><input type="text" id="nom${i}" maxlength="120"></div>
-  <div class="q"><label for="age${i}">Âge, si c'est un enfant</label><input type="text" id="age${i}" inputmode="numeric" maxlength="20" placeholder="Laissez vide pour un adulte"></div>`:''}
+  ${other?`<div class="q"><label for="nom${i}">Nom et prénom <span class="req">*</span></label><input type="text" id="nom${i}" maxlength="120"></div>
+  <div class="q"><label for="age${i}">Âge (pour les enfants de moins de 10 ans uniquement)</label><input type="text" id="age${i}" inputmode="numeric" maxlength="20" placeholder="Laissez vide pour les autres"></div>`:''}
   <div class="q"><span class="lab">Régime alimentaire <span class="req">*</span></span><div class="opts two">${REG.map(v=>`<label class="opt"><input type="radio" name="reg${i}" value="${v}"><span>${v}</span></label>`).join('')}</div>
     <input type="text" id="autre${i}" class="hidden" maxlength="200" placeholder="Autre : précisez" style="margin-top:6px"></div>
   <div class="q"><label for="all${i}">Allergie grave</label><small>Laissez vide s'il n'y en a pas. Ex. : allergie aux noix</small><input type="text" id="all${i}" maxlength="200"></div>
