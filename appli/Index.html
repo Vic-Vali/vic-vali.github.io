@@ -58,7 +58,9 @@ dt{color:var(--mute);font-size:14px}dd{margin:0;white-space:pre-wrap}
 @media(max-width:600px){dl div{grid-template-columns:1fr;gap:2px}}
 @media(prefers-reduced-motion:reduce){#details,#fin{transition:none}}
 
-.for{display:inline-block;margin:14px 0 0;padding:6px 14px;border:1px dashed var(--blue);border-radius:999px;color:var(--blue);font-size:15px}
+.invit{margin:22px auto 0;max-width:460px;padding:16px 18px 14px;border:2px solid var(--blue);border-radius:12px;background:color-mix(in srgb,var(--blue) 7%,var(--card));text-align:center;box-shadow:0 10px 24px -18px rgb(13 40 90/.6)}
+.invit .k,.invit .k2{display:block;font-size:14px;color:var(--mute)}
+.invit strong{display:block;margin:4px 0 6px;font:600 clamp(26px,6vw,34px)/1.15 "Cormorant Garamond",serif;color:var(--blue);text-wrap:balance}
 .done{margin:0 0 6px;padding:12px 16px;border-radius:8px;background:color-mix(in srgb,var(--green) 12%,var(--card));border-left:4px solid var(--green);font-size:15px}
 .oops{text-align:center;padding:20px 0}
 .wait{text-align:center;color:var(--mute);padding:30px 0}
@@ -84,7 +86,7 @@ button[disabled]{opacity:.6;cursor:wait}
   <p class="when">30 avril 2027</p>
   <p class="sub">Domaine du Clos des Eyssauts, Grans</p>
   <p class="sub" style="margin-top:10px">Merci de répondre avant le 15 février 2027.</p>
-  <p class="for hidden" id="pour"></p>
+  <div class="invit hidden" id="pour"><span class="k">Ce questionnaire est pour</span><strong id="pourNoms"></strong><span class="k2">et uniquement les personnes nommées sur votre faire-part</span></div>
   <p class="tip"><b>Veuillez compléter un seul questionnaire pour toutes les personnes mentionnées dans votre faire-part.</b></p>
 </header>
 
@@ -212,7 +214,7 @@ $('edit').addEventListener('click',()=>{fill(boot.reponse);show('merci',false);s
 show('wait',false);
 if(boot.erreur){show('oops',true);}
 else{
-  if(boot.noms){$('pour').textContent='Faire-part de : '+boot.noms;show('pour',true);}
+  if(boot.noms){$('pourNoms').textContent=boot.noms;show('pour',true);}
   fill(boot.reponse);show('f',true);
 }
 }</script>
