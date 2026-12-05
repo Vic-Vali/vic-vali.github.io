@@ -103,7 +103,7 @@ button[disabled]{opacity:.6;cursor:wait}
 
   <section id="fin" class="hidden">
     <h2 id="finT">Commentaire(s)</h2>
-    <div class="q"><label for="msg">Avez-vous un message ou une précision à apporter aux mariés ?</label><textarea id="msg" maxlength="2000"></textarea></div>
+    <div class="q"><label for="msg" id="msgL">Avez-vous un message ou une précision à apporter aux mariés ?</label><textarea id="msg" maxlength="2000"></textarea></div>
     <button type="submit" id="send">Envoyer ma réponse</button>
   </section>
   <p class="err" id="err" role="alert"></p>
@@ -147,7 +147,7 @@ const person=(i,title,other)=>`<fieldset class="pers"><legend>${esc(title)}</leg
   <div class="q"><label for="all${i}">Allergie(s) <u>grave(s)</u></label><small>Ex. : allergie aux noix, aux crustacés, etc. Ne répondez pas si vous n'en avez pas.</small><input type="text" id="all${i}" maxlength="200"></div>
 </fieldset>`;
 const draw=()=>{const n=+val('nb')||0;let h=n?person(1,'Pour vous',false):'';for(let i=2;i<=n;i++)h+=person(i,'Personne '+i,true);$('pers').innerHTML=h;};
-const sync=()=>{show('details',oui());show('fin',!!val('presence'));document.getElementById('finT').textContent=val('presence')&&!oui()?'Un dernier mot pour les mariés':'Commentaire(s)';};
+const sync=()=>{show('details',oui());show('fin',!!val('presence'));document.getElementById('finT').textContent=val('presence')&&!oui()?'Un dernier mot pour les mariés':'Commentaire(s)';document.getElementById('msgL').textContent=val('presence')&&!oui()?'Avez-vous un mot à transmettre aux mariés ?':'Avez-vous un message ou une précision à apporter aux mariés ?';};
 
 f.addEventListener('change',e=>{
   const t=e.target;
