@@ -129,7 +129,7 @@ const API='https://script.google.com/macros/s/AKfycbxu1n1evryeFcQdc6wVKURICJmoZK
 const api=p=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p),credentials:'omit',redirect:'follow'})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
   .then(d=>{if(d&&d.erreur&&d.message)throw new Error(d.message);return d;});
-const code=(new URLSearchParams(location.search).get('id')||'').trim().toLowerCase();
+const code=(new URLSearchParams(location.search).get('id')||((location.pathname.match(/\/([a-z0-9]{4,12})\/?$/i)||[])[1]!=='rsvp-mariage'&&(location.pathname.match(/\/([a-z0-9]{4,12})\/?$/i)||[])[1])||'').trim().toLowerCase();
 const isDemo=code==='demo'||!/^https?:/.test(location.protocol);
 const start=(boot,live)=>{
 show('demo',!live);
