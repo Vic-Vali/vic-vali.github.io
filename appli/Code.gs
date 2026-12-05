@@ -67,7 +67,7 @@ function creerLiens() {
   data.forEach(r => {
     if (!String(r[C.noms - 1]).trim()) return;
     if (!r[0]) { let c; do { c = nouveauCode(); } while (pris.has(c)); pris.add(c); r[0] = c; crees++; }
-    r[C.lien - 1] = url + '?id=' + r[0];
+    r[C.lien - 1] = /github\.io/.test(url) ? url.replace(/\/?$/, '/') + r[0] : url + '?id=' + r[0];
     if (!r[C.statut - 1]) r[C.statut - 1] = '';
   });
   sh.getRange(2, 1, n, C.lien).setValues(data.map(r => r.slice(0, C.lien)));
