@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSVP · Victor &amp; Valiha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dolce vita, solaire, élégant, léger
+   IDEA: un carton-réponse posé sur des carreaux de majolique, avec une branche de citronnier
+   PICTURE: bande de carreaux bleus pleine largeur, carte blanche, citrons et feuilles en tête
+   COLOUR and TYPE: bleu cobalt, vert feuille, jaune citron, blanc ; Italiana + Cormorant + Jost
+   LAYOUT: une colonne posée de 620px qui chevauche la bande de carreaux */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a33);--card:light-dark(#fff,#112650);--ink:light-dark(#14264d,#eef3fb);--mute:light-dark(#4f6182,#a9b8d6);--blue:light-dark(#1d4fa0,#8fb4f2);--green:light-dark(#3d7a3a,#8cc785);--lemon:#f6c928;--line:light-dark(#d5e0f1,#2b4373);--soft:light-dark(#f5f8fd,#0e2045)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+.tiles{position:absolute;inset:0 0 auto;height:300px;background:#1d4fa0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23fff'/%3E%3Cg fill='%231d4fa0'%3E%3Cpath d='M40 10c7 10 7 20 0 30c-7-10-7-20 0-30zM40 70c7-10 7-20 0-30c-7 10-7 20 0 30zM10 40c10-7 20-7 30 0c-10 7-20 7-30 0zM70 40c-10-7-20-7-30 0c10 7 20 7 30 0z'/%3E%3Cpath d='M0 0h14a14 14 0 0 1-14 14zM80 0v14a14 14 0 0 1-14-14zM0 80v-14a14 14 0 0 1 14 14zM80 80h-14a14 14 0 0 1 14-14z'/%3E%3C/g%3E%3Ccircle cx='40' cy='40' r='5' fill='%23f6c928'/%3E%3Cg fill='%233d7a3a'%3E%3Ccircle cx='20' cy='20' r='2.5'/%3E%3Ccircle cx='60' cy='20' r='2.5'/%3E%3Ccircle cx='20' cy='60' r='2.5'/%3E%3Ccircle cx='60' cy='60' r='2.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px;z-index:-1}
+.tiles::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--bg))}
+.wrap{max-width:620px;margin:0 auto;padding:clamp(20px,5vw,48px) 16px 64px;position:relative}
+.card{background:var(--card);border-radius:6px;padding:clamp(24px,5vw,48px);box-shadow:0 24px 50px -28px rgb(13 40 90/.55);position:relative;border-top:6px solid var(--lemon)}
+.card::before{content:"";position:absolute;inset:10px;border:1px solid var(--line);pointer-events:none;border-radius:3px}
+header{text-align:center;margin-bottom:28px}
+.lemons{display:block;margin:-6px auto 4px;width:min(220px,70%);height:auto}
+.names{font:400 clamp(40px,9vw,58px)/1.05 Italiana,"Cormorant Garamond",serif;margin:4px 0 10px;text-wrap:balance;color:var(--blue);letter-spacing:.01em}
+.names i{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--green)}
+.sub{margin:0;color:var(--mute)}
+.nbs{grid-template-columns:repeat(6,minmax(0,1fr))}.nbs .opt{justify-content:center;flex-direction:column;gap:4px;padding:8px 4px;font-size:17px}
+@media(max-width:420px){.nbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+fieldset.pers{border:1px solid var(--line);border-radius:8px;padding:4px 16px 18px;margin:22px 0 0}
+legend{font:600 22px "Cormorant Garamond",serif;color:var(--blue);padding:0 8px}
+.tip{margin:16px auto 0;max-width:420px;padding:12px 16px;border-radius:8px;background:color-mix(in srgb,var(--lemon) 22%,var(--card));border-left:4px solid var(--green);text-align:left;font-size:15px}
+.when{display:inline-block;margin:6px 0 2px;padding:6px 16px;border-radius:999px;background:color-mix(in srgb,var(--lemon) 28%,var(--card));color:var(--ink);font-weight:500}
+.note{font-size:13px;color:#fff;text-align:center;margin:0 auto 14px;background:#1d4fa0;padding:6px 14px;border-radius:999px;width:fit-content;max-width:100%}
+h2{font:600 26px/1.15 "Cormorant Garamond",serif;margin:34px 0 4px;color:var(--green)}
+.q{margin:22px 0 0}
+.q>label,.q>.lab{display:block;font-weight:500;margin-bottom:6px}
+.q small{display:block;color:var(--mute);font-size:14px;margin:-4px 0 8px}
+.req{color:var(--blue)}
+input[type=text],input[type=email],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:11px 12px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.opts{display:grid;gap:6px}
+.opts.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.opt{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:var(--soft)}
+.opt:has(input:checked){border-color:var(--green);background:color-mix(in srgb,var(--lemon) 18%,var(--soft))}
+.opt input{accent-color:var(--green);width:18px;height:18px;margin:0;flex:none}
+.big .opt{font-size:17px;padding:12px 14px}
+#details,#fin{transition:opacity .35s}
+.hidden{display:none!important}
+.err{color:#c0394b;font-size:14px;margin-top:6px}
+button{font:500 17px Jost,sans-serif;min-height:48px;padding:0 28px;border-radius:999px;border:0;background:var(--blue);color:#fff;cursor:pointer;margin-top:30px;width:100%;box-shadow:inset 0 -3px 0 rgb(0 0 0/.15)}
+:root[data-theme=dark] button{color:#0b1a33}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button{color:#0b1a33}}
+button.ghost{background:none;color:var(--blue);border:1px solid var(--blue);margin-top:14px;box-shadow:none}
+#merci{text-align:center}
+#merci h2{font:400 44px/1 Italiana,serif;margin-top:0;color:var(--blue)}
+dl{text-align:left;margin:24px 0 0;border-top:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--mute);font-size:14px}dd{margin:0;white-space:pre-wrap}
+@media(max-width:600px){dl div{grid-template-columns:1fr;gap:2px}}
+@media(prefers-reduced-motion:reduce){#details,#fin{transition:none}}
+
+.for{display:inline-block;margin:14px 0 0;padding:6px 14px;border:1px dashed var(--blue);border-radius:999px;color:var(--blue);font-size:15px}
+.done{margin:0 0 6px;padding:12px 16px;border-radius:8px;background:color-mix(in srgb,var(--green) 12%,var(--card));border-left:4px solid var(--green);font-size:15px}
+.oops{text-align:center;padding:20px 0}
+.wait{text-align:center;color:var(--mute);padding:30px 0}
+button[disabled]{opacity:.6;cursor:wait}
+</style></head><body>
+<div class="tiles" aria-hidden="true"></div>
+<div class="wrap">
+<p class="note hidden" id="demo">Aperçu pour tester : rien n'est envoyé.</p>
+<div class="card">
+<header>
+  <svg class="lemons" viewBox="0 0 220 90" aria-hidden="true">
+    <path d="M20 30 C70 18 150 18 200 30" fill="none" stroke="#5b4a2e" stroke-width="2.2" stroke-linecap="round"/>
+    <g fill="#3d7a3a"><path d="M48 26c-8-14-24-16-30-12c6 10 18 15 30 12z"/><path d="M70 22c2-14 14-22 22-20c-2 11-11 19-22 20z"/><path d="M150 22c-2-14-14-22-22-20c2 11 11 19 22 20z"/><path d="M172 26c8-14 24-16 30-12c-6 10-18 15-30 12z"/><path d="M110 19c-6-12-2-18 0-19c2 1 6 7 0 19z"/></g>
+    <g fill="#2d5f2b" opacity=".55"><path d="M48 26c-10-6-20-9-30-12c8 6 18 10 30 12z"/><path d="M172 26c10-6 20-9 30-12c-8 6-18 10-30 12z"/></g>
+    <g><path d="M92 26v6M128 26v6" stroke="#5b4a2e" stroke-width="2"/>
+      <ellipse cx="92" cy="52" rx="17" ry="21" fill="#f6c928"/><ellipse cx="128" cy="52" rx="17" ry="21" fill="#f6c928"/>
+      <path d="M92 31c3 0 5 2 5 4M128 31c3 0 5 2 5 4M92 73c2 0 4 2 4 4M128 73c2 0 4 2 4 4" stroke="#e0ad10" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <ellipse cx="85" cy="44" rx="4" ry="8" fill="#fff" opacity=".5"/><ellipse cx="121" cy="44" rx="4" ry="8" fill="#fff" opacity=".5"/>
+      <path d="M104 62a17 21 0 0 1-24 0M140 62a17 21 0 0 1-24 0" stroke="#d9a20c" stroke-width="2" fill="none" opacity=".5"/></g>
+  </svg>
+  <p class="sub">Répondez s'il vous plaît</p>
+  <h1 class="names">Victor <i>&amp;</i> Valiha</h1>
+  <p class="when">30 avril 2027</p>
+  <p class="sub">Domaine du Clos des Eyssauts, Grans</p>
+  <p class="sub" style="margin-top:10px">Merci de répondre avant le 15 février 2027.</p>
+  <p class="for hidden" id="pour"></p>
+  <p class="tip"><b>Veuillez compléter un seul questionnaire pour toutes les personnes mentionnées dans votre faire-part.</b></p>
+</header>
+
+<p class="wait" id="wait">Chargement…</p>
+<div class="oops hidden" id="oops"><h2>Lien introuvable</h2><p>Ce lien ne correspond à aucun faire-part. Scannez à nouveau le QR code imprimé sur votre faire-part.</p></div>
+
+<form id="f" class="hidden" novalidate>
+  <p class="done hidden" id="deja"></p>
+  <div class="q"><label for="nom">Votre prénom et nom <span class="req">*</span></label><small>Ex. : Marie Dupont</small><input type="text" id="nom" autocomplete="name" maxlength="120"></div>
+  <div class="q"><span class="lab">Serez-vous des nôtres ? <span class="req">*</span></span>
+    <div class="opts big">
+      <label class="opt"><input type="radio" name="presence" value="Oui"><span>Oui, avec joie !</span></label>
+      <label class="opt"><input type="radio" name="presence" value="Non"><span>Non, malheureusement</span></label>
+    </div></div>
+
+  <section id="details" class="hidden">
+    <h2>Génial ! Combien serez-vous au total ?</h2>
+    <div class="q"><small>Uniquement les personnes dont le nom figure sur votre faire-part, vous compris.</small><div class="opts nbs" id="nbs"></div></div>
+    <div id="pers"></div>
+    <div class="q"><label for="contact">Votre e-mail</label><small>Pour vous envoyer les infos pratiques avant le jour J</small><input type="email" id="contact" autocomplete="email" maxlength="120"></div>
+  </section>
+
+  <section id="fin" class="hidden">
+    <h2>Un dernier mot</h2>
+    <div class="q"><label for="msg">Un petit message pour les mariés ?</label><textarea id="msg" maxlength="2000"></textarea></div>
+    <button type="submit" id="send">Envoyer ma réponse</button>
+  </section>
+  <p class="err" id="err" role="alert"></p>
+</form>
+
+<div id="merci" class="hidden">
+  <h2>Merci !</h2>
+  <p>Votre réponse est bien enregistrée. Vous pouvez revenir la modifier à tout moment en scannant le même QR code.</p>
+  <dl id="recap"></dl>
+  <button class="ghost" id="edit" type="button">Modifier la réponse</button>
+</div>
+</div></div>
+
+<script id="boot" type="application/json"><?!= data ?></script>
+<script>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=(id,on)=>$(id).classList.toggle('hidden',!on);
+const REG=['Je mange de tout','Végétarien','Végétalien','Vegan','Autre'];
+const f=$('f');
+let boot=null;
+try{boot=JSON.parse($('boot').textContent);}catch(e){}
+const live=!!(window.google&&google.script&&google.script.run)&&boot;
+if(!live)boot={code:'demo',noms:'Marie et Paul Dupont',max:6,reponse:null};
+show('demo',!live);
+const MAX=Math.min(Math.max(+boot.max||6,1),10);
+$('nbs').innerHTML=Array.from({length:MAX},(_,k)=>k+1).map(n=>`<label class="opt"><input type="radio" name="nb" value="${n}"><span>${n===1?'Seul(e)':n}</span></label>`).join('');
+
+const val=n=>(f.querySelector(`input[name="${n}"]:checked`)||{}).value||'';
+const setRadio=(n,v)=>{const i=f.querySelector(`input[name="${n}"][value="${CSS.escape(String(v))}"]`);if(i)i.checked=true;};
+const oui=()=>val('presence')==='Oui';
+const person=(i,title,other)=>`<fieldset class="pers"><legend>${esc(title)}</legend>
+  ${other?`<div class="q"><label for="nom${i}">Prénom et nom <span class="req">*</span></label><input type="text" id="nom${i}" maxlength="120"></div>
+  <div class="q"><label for="age${i}">Âge, si c'est un enfant</label><input type="text" id="age${i}" inputmode="numeric" maxlength="20" placeholder="Laissez vide pour un adulte"></div>`:''}
+  <div class="q"><span class="lab">Régime alimentaire <span class="req">*</span></span><div class="opts two">${REG.map(v=>`<label class="opt"><input type="radio" name="reg${i}" value="${v}"><span>${v}</span></label>`).join('')}</div>
+    <input type="text" id="autre${i}" class="hidden" maxlength="200" placeholder="Autre : précisez" style="margin-top:6px"></div>
+  <div class="q"><label for="all${i}">Allergie grave</label><small>Laissez vide s'il n'y en a pas. Ex. : allergie aux noix</small><input type="text" id="all${i}" maxlength="200"></div>
+</fieldset>`;
+const draw=()=>{const n=+val('nb')||0;let h=n?person(1,'Pour vous',false):'';for(let i=2;i<=n;i++)h+=person(i,'Personne '+i,true);$('pers').innerHTML=h;};
+const sync=()=>{show('details',oui());show('fin',!!val('presence'));};
+
+f.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.name==='presence')sync();
+  if(t.name==='nb'){const keep=collect().personnes;draw();fillPersons(keep);}
+  if(/^reg\d+$/.test(t.name))show('autre'+t.name.slice(3),t.value==='Autre');
+  $('err').textContent='';
+});
+
+function collect(){
+  const n=+val('nb')||0,p=[];
+  for(let i=1;i<=n;i++){
+    if(!$('all'+i))break;
+    p.push({nom:i===1?$('nom').value.trim():$('nom'+i).value.trim(),age:i===1?'':$('age'+i).value.trim(),
+      regime:val('reg'+i),autre:$('autre'+i).value.trim(),allergie:$('all'+i).value.trim()});
+  }
+  return {nom:$('nom').value.trim(),presence:val('presence'),nb:oui()?n:0,personnes:oui()?p:[],
+    email:oui()?$('contact').value.trim():'',message:$('msg').value.trim()};
+}
+function fillPersons(p){
+  (p||[]).forEach((x,k)=>{const i=k+1;if(!$('all'+i))return;
+    if(i>1){$('nom'+i).value=x.nom||'';$('age'+i).value=x.age||'';}
+    setRadio('reg'+i,x.regime);$('autre'+i).value=x.autre||'';show('autre'+i,x.regime==='Autre');$('all'+i).value=x.allergie||'';});
+}
+function fill(r){
+  f.reset();$('pers').innerHTML='';
+  if(r){$('nom').value=r.nom||'';setRadio('presence',r.presence);if(r.nb){setRadio('nb',r.nb);draw();fillPersons(r.personnes);}
+    $('contact').value=r.email||'';$('msg').value=r.message||'';}
+  sync();
+  show('deja',!!r);
+  if(r)$('deja').textContent='Ce faire-part a déjà été rempli'+(r.par?' par '+r.par:'')+(r.maj?' le '+r.maj:'')+'. Vous pouvez vérifier les réponses ci-dessous et les modifier si besoin.';
+  $('send').textContent=r?'Enregistrer les modifications':'Envoyer ma réponse';
+}
+const regTxt=x=>x.regime==='Autre'?'Autre : '+(x.autre||'?'):x.regime;
+function recap(r){
+  const rows=[['Rempli par',r.nom],['Présence',r.presence==='Oui'?'Oui, avec joie !':'Non, malheureusement']];
+  if(r.presence==='Oui'){rows.push(['Nombre',String(r.nb)]);
+    r.personnes.forEach((x,k)=>rows.push([k===0?'Vous':'Personne '+(k+1),(k?x.nom+(x.age?' ('+x.age+' ans)':'')+' · ':'')+regTxt(x)+(x.allergie?' · allergie : '+x.allergie:'')]));
+    rows.push(['E-mail',r.email]);}
+  rows.push(['Message',r.message]);
+  $('recap').innerHTML=rows.filter(x=>String(x[1]).trim()).map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('');
+}
+function done(r){boot.reponse=r;recap(r);show('f',false);show('merci',true);window.scrollTo({top:0,behavior:'smooth'});}
+
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const r=collect(),miss=[];
+  if(!r.nom)miss.push('votre nom');
+  if(!r.presence)miss.push('votre présence');
+  if(r.presence==='Oui'){if(!r.nb)miss.push('combien vous serez');
+    r.personnes.forEach((x,k)=>{if(k&&!x.nom)miss.push('le nom de la personne '+(k+1));if(!x.regime)miss.push(k?'le régime de la personne '+(k+1):'votre régime alimentaire');});}
+  if(miss.length){$('err').textContent='Il manque : '+miss.join(', ')+'.';return;}
+  const b=$('send');b.disabled=true;b.textContent='Envoi…';
+  const fini=res=>{b.disabled=false;done(Object.assign(r,{par:r.nom,maj:res&&res.maj||''}));};
+  if(live){google.script.run.withSuccessHandler(fini).withFailureHandler(err=>{b.disabled=false;b.textContent='Réessayer';$('err').textContent="L'envoi n'a pas marché, vérifiez votre connexion et réessayez. ("+(err&&err.message||err)+')';}).enregistrer(boot.code,r);}
+  else{const d=new Date();setTimeout(()=>fini({maj:d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}),400);}
+});
+$('edit').addEventListener('click',()=>{fill(boot.reponse);show('merci',false);show('f',true);window.scrollTo({top:0});});
+
+show('wait',false);
+if(boot.erreur){show('oops',true);}
+else{
+  if(boot.noms){$('pour').textContent='Faire-part de : '+boot.noms;show('pour',true);}
+  fill(boot.reponse);show('f',true);
+}
+}</script>
+</body></html>

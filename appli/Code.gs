@@ -1,0 +1,317 @@
+/**
+ * RSVP du mariage de Victor & Valiha : un lien (et un QR code) par faire-part.
+ * Tous ceux qui scannent le même QR code voient le même questionnaire,
+ * déjà rempli si quelqu'un l'a fait, et peuvent le modifier.
+ * Les réponses arrivent dans l'onglet « Invités » de ce Google Sheet.
+ *
+ * Le mode d'emploi complet est dans le fichier « Mode d'emploi ».
+ */
+
+// Ton adresse (Proton ou autre) pour recevoir un e-mail à chaque réponse. Laisse '' pour ne rien recevoir.
+const EMAIL_ALERTE = '';   // à remplir seulement dans Apps Script, pas sur GitHub
+
+const ONGLET = 'Invités';
+const MAX_PAR_DEFAUT = 6;
+const FUSEAU = 'Europe/Paris';
+const ENTETES = ['Code', 'Noms sur le faire-part', 'Personnes max (facultatif)', 'Lien du QR code',
+  'Réponse', 'Nombre', 'Personnes, régimes et allergies', 'E-mail', 'Message', 'Rempli par',
+  'Mis à jour le', 'Données (ne pas modifier)'];
+const C = { code: 1, noms: 2, max: 3, lien: 4, statut: 5, nb: 6, pers: 7, email: 8, msg: 9, par: 10, maj: 11, json: 12 };
+
+// ---------- Menu dans le Google Sheet ----------
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('💌 RSVP')
+    .addItem('1. Préparer l\'onglet Invités', 'preparerFeuille')
+    .addItem('2. Créer les codes et les liens', 'creerLiens')
+    .addItem('Changer l\'adresse des liens', 'changerAdresse')
+    .addSeparator()
+    .addItem('Mettre à jour le récap et la liste du traiteur', 'majRecap')
+    .addItem('Remettre en forme l\'onglet Invités', 'styliserInvites')
+    .addItem('M\'envoyer un e-mail de test', 'testEmail')
+    .addToUi();
+}
+
+function preparerFeuille() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(ONGLET);
+  if (!sh) sh = ss.insertSheet(ONGLET, 0);
+  sh.getRange(1, 1, 1, ENTETES.length).setValues([ENTETES]);
+  styliserInvites();
+  SpreadsheetApp.getUi().alert('C\'est prêt ! Écris une ligne par faire-part dans la colonne B ' +
+    '(ex. « Marie et Paul Dupont »), puis lance « 2. Créer les codes et les liens ».');
+}
+
+function creerLiens() {
+  const ui = SpreadsheetApp.getUi();
+  const props = PropertiesService.getScriptProperties();
+  let url = props.getProperty('URL_APPLI');
+  if (!url) {
+    const r = ui.prompt('Adresse de l\'application',
+      'Colle ici l\'adresse de la page (ex. https://….github.io/rsvp-mariage/) :', ui.ButtonSet.OK_CANCEL);
+    if (r.getSelectedButton() !== ui.Button.OK) return;
+    url = r.getResponseText().trim();
+    if (!/^https:\/\/\S+$/.test(url)) {
+      ui.alert('Cette adresse doit commencer par https://');
+      return;
+    }
+    props.setProperty('URL_APPLI', url);
+  }
+  const sh = SpreadsheetApp.getActive().getSheetByName(ONGLET);
+  if (!sh) { ui.alert('Lance d\'abord « 1. Préparer l\'onglet Invités ».'); return; }
+  const n = sh.getLastRow() - 1;
+  if (n < 1) { ui.alert('Ajoute d\'abord tes faire-parts dans la colonne B.'); return; }
+  const data = sh.getRange(2, 1, n, C.lien).getValues();
+  const pris = new Set(data.map(r => String(r[0])));
+  let crees = 0;
+  data.forEach(r => {
+    if (!String(r[C.noms - 1]).trim()) return;
+    if (!r[0]) { let c; do { c = nouveauCode(); } while (pris.has(c)); pris.add(c); r[0] = c; crees++; }
+    r[C.lien - 1] = url + '?id=' + r[0];
+    if (!r[C.statut - 1]) r[C.statut - 1] = '';
+  });
+  sh.getRange(2, 1, n, C.lien).setValues(data.map(r => r.slice(0, C.lien)));
+  data.forEach((r, i) => { if (String(r[C.noms - 1]).trim() && !sh.getRange(i + 2, C.statut).getValue())
+    sh.getRange(i + 2, C.statut).setValue('Pas encore répondu'); });
+  ui.alert(crees + ' nouveau(x) lien(s) créé(s). Les liens sont dans la colonne D.');
+}
+
+function changerAdresse() {
+  PropertiesService.getScriptProperties().deleteProperty('URL_APPLI');
+  creerLiens();   // redemande l'adresse et met à jour tous les liens (les codes ne changent pas)
+}
+
+function nouveauCode() {
+  const a = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let c = '';
+  for (let i = 0; i < 7; i++) c += a[Math.floor(Math.random() * a.length)];
+  return c;
+}
+
+// ---------- La page web ----------
+function lireFaireP(code) {
+  const ligne = trouver(code);
+  if (!ligne) return { erreur: true };
+  const sh = feuille();
+  const v = sh.getRange(ligne, 1, 1, ENTETES.length).getValues()[0];
+  let rep = null;
+  try { rep = v[C.json - 1] ? JSON.parse(v[C.json - 1]) : null; } catch (err) {}
+  if (rep) { rep.par = String(v[C.par - 1] || ''); rep.maj = formatDate(v[C.maj - 1]); }
+  return { code: code, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep };
+}
+
+// Appelée par la page hébergée sur GitHub (évite le bug Google des comptes multiples)
+function doPost(e) {
+  let res;
+  try {
+    const p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const code = String(p.id || '').trim().toLowerCase();
+    if (p.action === 'get') res = lireFaireP(code);
+    else if (p.action === 'save') res = enregistrer(code, p.reponse || {});
+    else res = { erreur: true, message: 'Action inconnue' };
+  } catch (err) {
+    res = { erreur: true, message: String(err && err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  const code = String((e && e.parameter && e.parameter.id) || '').trim().toLowerCase();
+  const data = lireFaireP(code);
+  const t = HtmlService.createTemplateFromFile('Index');
+  t.data = JSON.stringify(data).replace(/</g, '\\u003c');
+  return t.evaluate()
+    .setTitle('RSVP · Victor & Valiha')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// Appelée par la page quand un invité envoie le questionnaire
+function enregistrer(code, r) {
+  code = String(code || '').trim().toLowerCase();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ligne = trouver(code);
+    if (!ligne) throw new Error('Faire-part introuvable');
+    const sh = feuille();
+    const max = Number(sh.getRange(ligne, C.max).getValue()) || MAX_PAR_DEFAUT;
+    const t = (s, n) => String(s == null ? '' : s).slice(0, n || 200).trim();
+    const oui = r && r.presence === 'Oui';
+    const nb = oui ? Math.min(Math.max(parseInt(r.nb, 10) || 1, 1), max) : 0;
+    const pers = oui ? (Array.isArray(r.personnes) ? r.personnes : []).slice(0, nb).map(p => ({
+      nom: t(p.nom, 120), age: t(p.age, 20), regime: t(p.regime, 40), autre: t(p.autre), allergie: t(p.allergie)
+    })) : [];
+    const propre = { nom: t(r.nom, 120), presence: oui ? 'Oui' : 'Non', nb: nb, personnes: pers,
+      email: oui ? t(r.email, 120) : '', message: t(r.message, 2000) };
+    if (!propre.nom) throw new Error('Nom manquant');
+    const lignes = pers.map((p, i) => (i === 0 ? propre.nom : p.nom) + (p.age ? ' (' + p.age + ' ans)' : '') +
+      ' : ' + (p.regime === 'Autre' ? 'Autre, ' + p.autre : p.regime) + (p.allergie ? ' · ALLERGIE : ' + p.allergie : ''));
+    const maintenant = new Date();
+    sh.getRange(ligne, C.statut, 1, C.json - C.statut + 1).setValues([[
+      oui ? 'Vient' : 'Ne vient pas', oui ? nb : 0, sur(lignes.join('\n')), sur(propre.email),
+      sur(propre.message), sur(propre.nom), maintenant, JSON.stringify(propre)
+    ]]);
+    const noms = String(sh.getRange(ligne, C.noms).getValue());
+    try { majRecap(); } catch (err) { console.error(err); }
+    if (EMAIL_ALERTE) {
+      try { envoyerAlerte(noms, propre); } catch (err) { console.error(err); }   // ne bloque jamais la réponse
+    }
+    return { maj: formatDate(maintenant) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------- Mise en forme ----------
+const BLEU = '#1d4fa0', CITRON = '#f6c928', VERT = '#3d7a3a', ENCRE = '#14264d', PALE = '#f5f8fd';
+
+function styliserInvites() {
+  const sh = feuille(); if (!sh) return;
+  const n = Math.max(sh.getMaxRows(), 2);
+  sh.setFrozenRows(1); sh.setFrozenColumns(2);
+  sh.getRange(1, 1, 1, ENTETES.length).setFontWeight('bold').setBackground(BLEU).setFontColor('#ffffff')
+    .setFontFamily('Montserrat').setFontSize(10).setWrap(true).setVerticalAlignment('middle');
+  sh.setRowHeight(1, 44);
+  const corps = sh.getRange(2, 1, n - 1, ENTETES.length);
+  corps.setFontFamily('Montserrat').setFontSize(10).setFontColor(ENCRE).setVerticalAlignment('top');
+  sh.getRange(2, C.pers, n - 1, 1).setWrap(true);
+  sh.getRange(2, C.msg, n - 1, 1).setWrap(true);
+  sh.getRange(2, C.noms, n - 1, 1).setFontWeight('bold');
+  sh.getRange(2, C.code, n - 1, 1).setFontColor('#8a97b0');
+  sh.getRange(2, C.nb, n - 1, 1).setHorizontalAlignment('center');
+  sh.getRange(2, C.maj, n - 1, 1).setNumberFormat('d/MM/yyyy HH:mm');
+  const larg = { 1: 80, 2: 220, 3: 90, 4: 200, 5: 130, 6: 70, 7: 420, 8: 190, 9: 260, 10: 150, 11: 130 };
+  Object.keys(larg).forEach(c => sh.setColumnWidth(Number(c), larg[c]));
+  sh.hideColumns(C.json);
+  // Couleur de la colonne Réponse
+  const col = sh.getRange(2, C.statut, n - 1, 1);
+  col.setBackground(null).setFontWeight('bold').setHorizontalAlignment('center');
+  const regle = (txt, fond, encre) => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(txt)
+    .setBackground(fond).setFontColor(encre).setRanges([col]).build();
+  sh.setConditionalFormatRules([regle('Vient', '#dcefd8', VERT), regle('Ne vient pas', '#f8dada', '#b3261e'),
+    regle('Pas encore répondu', '#fff4c9', '#8a6d00')]);
+  sh.getBandings().forEach(b => b.remove());
+  sh.getRange(1, 1, n, C.maj).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, true, false)
+    .setHeaderRowColor(BLEU).setFirstRowColor('#ffffff').setSecondRowColor(PALE);
+}
+
+// ---------- Récap + liste du traiteur ----------
+function lignesInvites() {
+  const sh = feuille(); if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, ENTETES.length).getValues()
+    .filter(v => String(v[C.noms - 1]).trim())
+    .map(v => { let r = null; try { r = v[C.json - 1] ? JSON.parse(v[C.json - 1]) : null; } catch (e) {}
+      return { noms: String(v[C.noms - 1]), rep: r }; });
+}
+
+function majRecap() {
+  const ss = SpreadsheetApp.getActive();
+  const inv = lignesInvites();
+  const pers = [];
+  inv.forEach(f => { if (f.rep && f.rep.presence === 'Oui') f.rep.personnes.forEach((p, i) => pers.push({
+    fp: f.noms, nom: i === 0 ? f.rep.nom : p.nom, age: p.age,
+    regime: p.regime === 'Autre' ? 'Autre : ' + p.autre : p.regime, allergie: p.allergie })); });
+
+  // --- Liste du traiteur : une ligne par personne ---
+  let sl = ss.getSheetByName('Liste traiteur') || ss.insertSheet('Liste traiteur');
+  sl.clear(); sl.getBandings().forEach(b => b.remove());
+  const t = [['Prénom et nom', 'Faire-part', 'Âge (enfant)', 'Régime alimentaire', 'Allergie grave']]
+    .concat(pers.sort((a, b) => a.fp.localeCompare(b.fp)).map(p => [sur(p.nom), sur(p.fp), sur(p.age), sur(p.regime), sur(p.allergie)]));
+  sl.getRange(1, 1, t.length, 5).setValues(t).setFontFamily('Montserrat').setFontSize(10).setFontColor(ENCRE).setVerticalAlignment('top');
+  sl.getRange(1, 1, 1, 5).setFontWeight('bold').setFontColor('#ffffff').setBackground(BLEU);
+  if (t.length > 1) {
+    sl.getRange(1, 1, t.length, 5).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, true, false)
+      .setHeaderRowColor(BLEU).setFirstRowColor('#ffffff').setSecondRowColor(PALE);
+    t.slice(1).forEach((r, i) => { if (r[4]) sl.getRange(i + 2, 5).setBackground('#f8dada').setFontColor('#b3261e').setFontWeight('bold'); });
+  }
+  sl.setFrozenRows(1); [200, 220, 90, 180, 260].forEach((w, i) => sl.setColumnWidth(i + 1, w));
+
+  // --- Récap ---
+  let sr = ss.getSheetByName('Récap') || ss.insertSheet('Récap', 0);
+  sr.getRange(1, 1, sr.getMaxRows(), sr.getMaxColumns()).breakApart();
+  sr.clear(); sr.setHiddenGridlines(true);
+  const repondu = inv.filter(f => f.rep), oui = repondu.filter(f => f.rep.presence === 'Oui');
+  const enfants = pers.filter(p => p.age);
+  const compte = {}; pers.forEach(p => { const k = p.regime.indexOf('Autre') === 0 ? 'Autre' : p.regime; compte[k] = (compte[k] || 0) + 1; });
+  const allergies = pers.filter(p => p.allergie);
+  sr.setColumnWidth(1, 24); sr.setColumnWidths(2, 4, 170);
+  const all = sr.getRange(1, 1, 60, 6); all.setFontFamily('Montserrat').setFontColor(ENCRE).setVerticalAlignment('middle');
+  sr.getRange('B2').setValue('Victor & Valiha · 30 avril 2027').setFontSize(22).setFontWeight('bold').setFontColor(BLEU).setFontFamily('Playfair Display');
+  sr.getRange('B3').setValue('Récap des réponses, mis à jour le ' + formatDate(new Date())).setFontColor('#6b7a99').setFontSize(10);
+  sr.getRange('B4:E4').setBackground(CITRON); sr.setRowHeight(4, 4);
+  const tuiles = [['Personnes attendues', pers.length, BLEU], ['Faire-parts « oui »', oui.length, VERT],
+    ['Ne viennent pas', repondu.length - oui.length, '#b3261e'], ['Pas encore répondu', inv.length - repondu.length, '#8a6d00']];
+  tuiles.forEach((x, i) => {
+    sr.getRange(6, 2 + i).setValue(x[1]).setFontSize(30).setFontWeight('bold').setFontColor(x[2]).setHorizontalAlignment('center').setBackground(PALE);
+    sr.getRange(7, 2 + i).setValue(x[0]).setFontSize(10).setFontColor('#4f6182').setHorizontalAlignment('center').setBackground(PALE);
+  });
+  sr.setRowHeight(6, 56);
+  let r = 9;
+  const titre = txt => { sr.getRange(r, 2).setValue(txt).setFontSize(13).setFontWeight('bold').setFontColor(VERT); r++; };
+  titre('Régimes alimentaires');
+  ['Je mange de tout', 'Végétarien', 'Végétalien', 'Vegan', 'Autre'].forEach(k => {
+    sr.getRange(r, 2).setValue(k); sr.getRange(r, 3).setValue(compte[k] || 0).setFontWeight('bold'); r++; });
+  r++; titre('Allergies graves (' + allergies.length + ')');
+  if (!allergies.length) { sr.getRange(r, 2).setValue('Aucune pour l\'instant').setFontColor('#6b7a99'); r++; }
+  allergies.forEach(p => { sr.getRange(r, 2).setValue(sur(p.nom)).setFontWeight('bold');
+    sr.getRange(r, 3, 1, 2).merge().setValue(sur(p.allergie)).setFontColor('#b3261e'); r++; });
+  r++; titre('Enfants (' + enfants.length + ')');
+  enfants.forEach(p => { sr.getRange(r, 2).setValue(sur(p.nom)); sr.getRange(r, 3).setValue(sur(p.age) + ' ans'); r++; });
+  r++; sr.getRange(r, 2, 1, 4).merge().setValue('Le détail par personne est dans l\'onglet « Liste traiteur », le détail par faire-part dans « Invités ».')
+    .setFontColor('#6b7a99').setFontSize(10).setWrap(true);
+}
+
+// ---------- E-mail à chaque réponse ----------
+function envoyerAlerte(noms, r) {
+  const e = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const oui = r.presence === 'Oui';
+  const lignes = r.personnes.map((p, i) => {
+    const reg = p.regime === 'Autre' ? 'Autre : ' + p.autre : p.regime;
+    return '<tr><td style="padding:10px 12px;border-bottom:1px solid #e3eaf6"><b>' + e(i === 0 ? r.nom : p.nom) + '</b>' +
+      (p.age ? ' <span style="color:#6b7a99">(' + e(p.age) + ' ans)</span>' : '') + '</td>' +
+      '<td style="padding:10px 12px;border-bottom:1px solid #e3eaf6">' + e(reg) + '</td>' +
+      '<td style="padding:10px 12px;border-bottom:1px solid #e3eaf6;color:#b3261e;font-weight:bold">' + e(p.allergie || '') + '</td></tr>';
+  }).join('');
+  const html =
+    '<div style="background:#eef3fb;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#14264d">' +
+    '<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:10px;overflow:hidden;border-top:6px solid #f6c928">' +
+    '<div style="background:#1d4fa0;color:#fff;padding:18px 24px;font-family:Georgia,serif;font-size:22px">Victor <span style="color:#f6c928">&amp;</span> Valiha</div>' +
+    '<div style="padding:24px">' +
+    '<div style="font-size:13px;color:#6b7a99">Nouvelle réponse pour le faire-part</div>' +
+    '<div style="font-size:20px;font-weight:bold;margin:4px 0 14px">' + e(noms) + '</div>' +
+    '<span style="display:inline-block;padding:6px 14px;border-radius:999px;font-weight:bold;' +
+    (oui ? 'background:#dcefd8;color:#3d7a3a">Vient · ' + r.nb + ' personne' + (r.nb > 1 ? 's' : '') : 'background:#f8dada;color:#b3261e">Ne vient pas') + '</span>' +
+    '<p style="margin:14px 0 0;font-size:14px;color:#4f6182">Rempli par <b>' + e(r.nom) + '</b>' + (r.email ? ' · ' + e(r.email) : '') + '</p>' +
+    (lignes ? '<table style="width:100%;border-collapse:collapse;margin-top:18px;font-size:14px">' +
+      '<tr style="background:#f5f8fd;color:#4f6182;font-size:12px;text-align:left"><th style="padding:8px 12px">Personne</th><th style="padding:8px 12px">Régime</th><th style="padding:8px 12px">Allergie grave</th></tr>' +
+      lignes + '</table>' : '') +
+    (r.message ? '<div style="margin-top:20px;padding:14px 16px;background:#fff8dc;border-left:4px solid #3d7a3a;border-radius:6px;font-style:italic">« ' + e(r.message) + ' »</div>' : '') +
+    '<p style="margin:24px 0 0"><a href="' + SpreadsheetApp.getActive().getUrl() + '" style="display:inline-block;background:#1d4fa0;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold">Voir toutes les réponses</a></p>' +
+    '</div></div></div>';
+  const texte = 'Faire-part : ' + noms + '\nRempli par : ' + r.nom + '\n' + (oui ? 'Vient, ' + r.nb + ' personne(s)' : 'Ne vient pas') +
+    (r.message ? '\nMessage : ' + r.message : '');
+  MailApp.sendEmail({ to: EMAIL_ALERTE, subject: (oui ? '💛 RSVP oui (' + r.nb + ') : ' : 'RSVP non : ') + noms,
+    body: texte, htmlBody: html, name: 'RSVP Victor & Valiha' });
+}
+
+function testEmail() {
+  if (!EMAIL_ALERTE) { SpreadsheetApp.getUi().alert('Écris d\'abord ton adresse tout en haut de Code.gs (EMAIL_ALERTE).'); return; }
+  envoyerAlerte('Marie et Paul Dupont (TEST)', { nom: 'Marie Dupont', presence: 'Oui', nb: 2, email: 'marie@exemple.fr',
+    message: 'Trop hâte de faire la fête avec vous !', personnes: [{ regime: 'Vegan', allergie: '' },
+    { nom: 'Paul Dupont', age: '', regime: 'Je mange de tout', allergie: 'Noix' }] });
+  SpreadsheetApp.getUi().alert('E-mail de test envoyé à ' + EMAIL_ALERTE);
+}
+
+// ---------- Outils ----------
+function feuille() { return SpreadsheetApp.getActive().getSheetByName(ONGLET); }
+function trouver(code) {
+  if (!/^[a-z0-9]{4,12}$/.test(code)) return 0;
+  const sh = feuille(); if (!sh || sh.getLastRow() < 2) return 0;
+  const codes = sh.getRange(2, C.code, sh.getLastRow() - 1, 1).getValues();
+  for (let i = 0; i < codes.length; i++) if (String(codes[i][0]).toLowerCase() === code) return i + 2;
+  return 0;
+}
+// Empêche qu'un texte tapé par un invité soit pris pour une formule
+function sur(s) { s = String(s || ''); return /^[=+\-@]/.test(s) ? "'" + s : s; }
+function formatDate(d) {
+  return d instanceof Date ? Utilities.formatDate(d, FUSEAU, "d/MM/yyyy 'à' HH'h'mm") : '';
+}
