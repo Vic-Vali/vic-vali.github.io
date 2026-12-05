@@ -320,27 +320,29 @@ function recapHtml(e) {
 }
 
 // Le Google Sheet exporté en fichier Excel (.xlsx)
-// DriveApp.getFiles() : cette ligne en commentaire sert à demander l'autorisation d'exporter le fichier.
+let ERREUR_PJ = '';
 function piecesJointes() {
   try {
     SpreadsheetApp.flush();
     const id = SpreadsheetApp.getActive().getId();
+    DriveApp.getFileById(id);   // demande l'autorisation Google Drive, nécessaire pour l'export
     const rep = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + id + '/export?format=xlsx',
       { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
-    if (rep.getResponseCode() !== 200) return [];
+    if (rep.getResponseCode() !== 200) { ERREUR_PJ = 'export refusé (code ' + rep.getResponseCode() + ')'; return []; }
     return [rep.getBlob().setName('RSVP mariage Victor & Valiha.xlsx')];
-  } catch (err) { console.error(err); return []; }
+  } catch (err) { ERREUR_PJ = String(err && err.message || err); console.error(err); return []; }
 }
 
 function envoyerExcel() {
   if (!EMAIL_ALERTE) { SpreadsheetApp.getUi().alert('Écris d\'abord ton adresse tout en haut de Code.gs (EMAIL_ALERTE).'); return; }
   majRecap();
+  const pj = piecesJointes();
   const e = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   MailApp.sendEmail({ to: EMAIL_ALERTE, subject: 'RSVP : le point + fichier Excel', name: 'RSVP Victor & Valiha',
     body: 'Le fichier Excel des réponses est en pièce jointe.',
     htmlBody: '<div style="font-family:Helvetica,Arial,sans-serif;color:#14264d;max-width:560px">' + recapHtml(e) + '</div>',
-    attachments: piecesJointes() });
-  SpreadsheetApp.getUi().alert('Envoyé à ' + EMAIL_ALERTE);
+    attachments: pj });
+  SpreadsheetApp.getUi().alert('Envoyé à ' + EMAIL_ALERTE + (ERREUR_PJ ? '\n\n⚠️ Sans pièce jointe : ' + ERREUR_PJ : ''));
 }
 
 function testEmail() {
