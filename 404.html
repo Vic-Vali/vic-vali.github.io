@@ -157,8 +157,8 @@ const TEMOINS=['audr04','lall06','niri05','flor23'];
 const BRUNCH=['laur29','laur30','yaci31','kent32','paul33','greg34','isay35','vinc36','cole37','celi38','nath39','isce40','emel41','isma42'];
 const ORN='<div class="orn" aria-hidden="true"><i></i></div>';
 const MAP=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
-const ADR={mairie:['Mairie','Place de la Mairie, 13250 Saint-Chamas'],clos:['Clos des Eyssauts','Route de Saint-Chamas, 13450 Grans'],brunch:['Brunch','451 avenue Adam de Craponne, 13250 Saint-Chamas']};
-const adrList=k=>'<ul class="adr">'+k.map(x=>`<li><b>${ADR[x][0]}</b>${ADR[x][1]}<br><a href="${MAP(ADR[x][1])}" target="_blank" rel="noopener">Voir sur la carte →</a></li>`).join('')+'</ul>';
+const ADR={mairie:['Mairie','Place de la Mairie, 13250 Saint-Chamas','Mairie de Saint-Chamas, Place de la Mairie, 13250 Saint-Chamas'],clos:['Clos des Eyssauts','Route de Saint-Chamas, 13450 Grans','Domaine du Clos des Eyssauts, Grans'],brunch:['Brunch','451 avenue Adam de Craponne, 13250 Saint-Chamas','451 avenue Adam de Craponne, 13250 Saint-Chamas']};
+const adrList=k=>'<ul class="adr">'+k.map(x=>`<li><b>${ADR[x][0]}</b>${ADR[x][1]}<br><a href="${MAP(ADR[x][2])}" target="_blank" rel="noopener">Voir sur la carte →</a></li>`).join('')+'</ul>';
 const PARK_BRUNCH='<p>Le jour du brunch, les places devant la maison sont limitées (environ 6). En conséquence, elles seront réservées aux personnes à mobilité réduite uniquement. Pour les autres, le parking du Lidl sera ouvert et se situe à 200 mètres à pied de la maison. Préférez, si vous le pouvez, la marche ou le vélo.</p>';
 function infosHTML(type,contact){
   const mail=contact?`<p>Pour nous contacter, privilégiez les mails à l'adresse suivante :<br><a class="mail" href="mailto:${esc(contact)}">${esc(contact)}</a></p>`+ORN:'';
