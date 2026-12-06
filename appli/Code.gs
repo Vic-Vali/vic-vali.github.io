@@ -359,21 +359,22 @@ function testEmail() {
 }
 
 // ---------- Outils ----------
-// Lit l'onglet « Numéros utiles » (Rôle | Nom | Téléphone) ; le crée s'il n'existe pas
+// Lit l'onglet « Numéros utiles » (Rôle | Nom | Téléphone | E-mail) ; le crée s'il n'existe pas
 function numerosUtiles() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(ONGLET_NUMEROS);
   if (!sh) {
     sh = ss.insertSheet(ONGLET_NUMEROS);
-    sh.getRange(1, 1, 1, 3).setValues([['Rôle', 'Nom', 'Téléphone']]).setFontWeight('bold');
-    sh.setFrozenRows(1); sh.setColumnWidths(1, 3, 200);
+    sh.getRange(1, 1, 1, 4).setValues([['Rôle', 'Nom', 'Téléphone', 'E-mail']]).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.setColumnWidths(1, 4, 200);
     sh.getRange('C:C').setNumberFormat('@');
     return [];
   }
+  if (!sh.getRange(1, 4).getValue()) sh.getRange(1, 4).setValue('E-mail').setFontWeight('bold');
   if (sh.getLastRow() < 2) return [];
-  return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues()
-    .filter(r => r[0] || r[1] || r[2])
-    .map(r => ({ role: r[0], nom: r[1], tel: r[2] }));
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues()
+    .filter(r => r[0] || r[1] || r[2] || r[3])
+    .map(r => ({ role: r[0], nom: r[1], tel: r[2], mail: r[3] }));
 }
 
 function feuille() { return SpreadsheetApp.getActive().getSheetByName(ONGLET); }

@@ -86,6 +86,7 @@ header{margin-bottom:18px}
 .infos h3.nt{font:600 24px "Cormorant Garamond",serif;color:var(--green);margin:6px 0 2px}
 .infos p.small{font-size:14px;color:var(--mute);margin-bottom:12px}
 .adr.num a{font-size:17px;letter-spacing:.02em}
+.adr.num a.m{font-size:15px;letter-spacing:0;word-break:break-all}
 .wait{text-align:center;color:var(--mute);padding:30px 0}
 button[disabled]{opacity:.6;cursor:wait}
 </style></head><body>
@@ -166,7 +167,7 @@ const PARK_BRUNCH='<p>Le jour du brunch, les places devant la maison sont limit�
 function numHTML(n){
   if(!n||!n.length)return '';
   return `<h3 class="nt">Numéros utiles</h3><p class="small">Ces personnes (officiant, DJ, photographe…) sont susceptibles de vous appeler avant le mariage. Pensez à enregistrer leur numéro pour les reconnaître.</p><ul class="adr num">`+
-    n.map(x=>{const t=String(x.tel||'').replace(/[^0-9+]/g,'');return `<li><b>${esc(x.role)}</b>${esc(x.nom)}${x.tel?`<br><a href="tel:${esc(t)}">${esc(x.tel)}</a>`:''}</li>`;}).join('')+'</ul>'+ORN;
+    n.map(x=>{const t=String(x.tel||'').replace(/[^0-9+]/g,'');return `<li><b>${esc(x.role)}</b>${esc(x.nom)}${x.tel?`<br><a href="tel:${esc(t)}">${esc(x.tel)}</a>`:''}${x.mail?`<br><a class="m" href="mailto:${esc(x.mail)}">${esc(x.mail)}</a>`:''}</li>`;}).join('')+'</ul>'+ORN;
 }
 function infosHTML(type,contact,numeros){
   const mail=contact?`<p>Pour nous contacter, privilégiez les mails à l'adresse suivante :<br><a class="mail" href="mailto:${esc(contact)}">${esc(contact)}</a></p>`+ORN:'';
@@ -271,7 +272,7 @@ else{
 }
 
 };
-if(isDemo)start({code:'demo',noms:'Marie et Paul Dupont',max:6,reponse:null,numeros:[{role:'Officiant',nom:'Exemple Dupont',tel:'06 00 00 00 00'},{role:'DJ',nom:'Exemple Martin',tel:'06 11 11 11 11'}]},false);
+if(isDemo)start({code:'demo',noms:'Marie et Paul Dupont',max:6,reponse:null,numeros:[{role:'Officiant',nom:'Exemple Dupont',tel:'06 00 00 00 00',mail:'officiant@exemple.fr'},{role:'DJ',nom:'Exemple Martin',tel:'06 11 11 11 11'}]},false);
 else if(!code)start({erreur:true},true);
 else{
   const t=setTimeout(()=>{$('wait').textContent="C'est un peu long… vérifiez votre connexion, puis rechargez la page.";},12000);
