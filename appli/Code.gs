@@ -15,6 +15,10 @@ const MAX_PAR_DEFAUT = 6;
 // Codes des témoins : eux seuls voient l'onglet « Numéros utiles » sur le site
 const TEMOINS = ['audr04', 'lall06', 'niri05', 'flor23'];
 const ONGLET_NUMEROS = 'Numéros utiles';
+// Liens des albums photo : à remplir ici (dans Apps Script seulement) le moment venu.
+// Tant qu'ils sont vides, l'espace photo du site reste fermé (cadenas).
+const PHOTOS_MARIAGE = '';
+const PHOTOS_BRUNCH = '';
 const FUSEAU = 'Europe/Paris';
 const ENTETES = ['Code', 'Noms sur le faire-part', 'Personnes max (facultatif)', 'Lien du QR code',
   'Réponse', 'Nombre', 'Personnes, régimes et allergies', 'E-mail', 'Message', 'Rempli par',
@@ -101,7 +105,7 @@ function lireFaireP(code) {
   let rep = null;
   try { rep = v[C.json - 1] ? JSON.parse(v[C.json - 1]) : null; } catch (err) {}
   if (rep) { rep.par = String(v[C.par - 1] || ''); rep.maj = formatDate(v[C.maj - 1]); }
-  return { code: code, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE,
+  return { code: code, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE, photos: { mariage: PHOTOS_MARIAGE, brunch: PHOTOS_BRUNCH },
     numeros: TEMOINS.indexOf(String(code).toLowerCase()) >= 0 ? numerosUtiles() : [] };
 }
 
