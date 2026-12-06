@@ -83,6 +83,9 @@ header{margin-bottom:18px}
 .adr li{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
 .adr b{display:block;font:italic 600 19px "Cormorant Garamond",serif;color:var(--blue)}
 .adr a{color:var(--green);font-size:14px;font-weight:500}
+.infos h3.nt{font:600 24px "Cormorant Garamond",serif;color:var(--green);margin:6px 0 2px}
+.infos p.small{font-size:14px;color:var(--mute);margin-bottom:12px}
+.adr.num a{font-size:17px;letter-spacing:.02em}
 .wait{text-align:center;color:var(--mute);padding:30px 0}
 button[disabled]{opacity:.6;cursor:wait}
 </style></head><body>
@@ -160,7 +163,12 @@ const MAP=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompone
 const ADR={mairie:['Mairie','Place de la Mairie, 13250 Saint-Chamas','Mairie de Saint-Chamas, Place de la Mairie, 13250 Saint-Chamas'],clos:['Clos des Eyssauts','Route de Saint-Chamas, 13450 Grans','Domaine du Clos des Eyssauts, Grans'],brunch:['Brunch','451 avenue Adam de Craponne, 13250 Saint-Chamas','451 avenue Adam de Craponne, 13250 Saint-Chamas']};
 const adrList=k=>'<ul class="adr">'+k.map(x=>`<li><b>${ADR[x][0]}</b>${ADR[x][1]}<br><a href="${MAP(ADR[x][2])}" target="_blank" rel="noopener">Voir sur la carte →</a></li>`).join('')+'</ul>';
 const PARK_BRUNCH='<p>Le jour du brunch, les places devant la maison sont limitées (environ 6). En conséquence, elles seront réservées aux personnes à mobilité réduite uniquement. Pour les autres, le parking du Lidl sera ouvert et se situe à 200 mètres à pied de la maison. Préférez, si vous le pouvez, la marche ou le vélo.</p>';
-function infosHTML(type,contact){
+function numHTML(n){
+  if(!n||!n.length)return '';
+  return `<h3 class="nt">Numéros utiles</h3><p class="small">Les personnes à joindre le jour J (officiant, DJ, photographe…).</p><ul class="adr num">`+
+    n.map(x=>{const t=String(x.tel||'').replace(/[^0-9+]/g,'');return `<li><b>${esc(x.role)}</b>${esc(x.nom)}${x.tel?`<br><a href="tel:${esc(t)}">${esc(x.tel)}</a>`:''}</li>`;}).join('')+'</ul>'+ORN;
+}
+function infosHTML(type,contact,numeros){
   const mail=contact?`<p>Pour nous contacter, privilégiez les mails à l'adresse suivante :<br><a class="mail" href="mailto:${esc(contact)}">${esc(contact)}</a></p>`+ORN:'';
   if(type==='brunch') return `<h2>Informations utiles</h2>
 <p>Vous êtes conviés au <span class="hl">Brunch Al Sole</span>, qui aura lieu à partir de <span class="hl">11h00</span> à Saint-Chamas (13), 451 avenue Adam de Craponne.</p>
@@ -169,7 +177,7 @@ function infosHTML(type,contact){
   const heb=type==='temoin'
     ?'<p>En tant que témoins, votre hébergement est pris en charge par nos soins du <span class="hl">jeudi 29 avril au dimanche 2 mai</span>.</p>'
     :"<p>Nous ne proposons pas d'hébergement pour la nuit du mariage : pensez à réserver votre logement à proximité.</p>";
-  return `<h2>Informations utiles</h2>${mail}
+  return `<h2>Informations utiles</h2>${type==='temoin'?numHTML(numeros):''}${mail}
 <p>Pour vos déplacements, privilégiez le covoiturage. Des parkings publics sont à votre disposition dans la ville de Saint-Chamas. Pour le lieu de réception, il y a un parking juste devant le Clos des Eyssauts.</p>${ORN}${heb}${ORN}
 <p>Respirez l'air de la Provence en visitant Saint-Chamas et ses alentours.</p>${ORN}${PARK_BRUNCH}${ORN}${adrList(['mairie','clos','brunch'])}`;
 }
@@ -257,13 +265,13 @@ else{
   if(boot.noms){$('pourNoms').textContent=boot.noms;show('pour',true);}
   const c=String(boot.code||'').toLowerCase(),qv=new URLSearchParams(location.search).get('v');
   const type=qv||(TEMOINS.includes(c)?'temoin':BRUNCH.includes(c)?'brunch':'invite');
-  $('pI').innerHTML=infosHTML(type,boot.contact||'');show('tabs',true);
+  $('pI').innerHTML=infosHTML(type,boot.contact||'',boot.numeros);show('tabs',true);
   if(location.hash==='#infos')tab(true);
   fill(boot.reponse);show('f',true);
 }
 
 };
-if(isDemo)start({code:'demo',noms:'Marie et Paul Dupont',max:6,reponse:null},false);
+if(isDemo)start({code:'demo',noms:'Marie et Paul Dupont',max:6,reponse:null,numeros:[{role:'Officiant',nom:'Exemple Dupont',tel:'06 00 00 00 00'},{role:'DJ',nom:'Exemple Martin',tel:'06 11 11 11 11'}]},false);
 else if(!code)start({erreur:true},true);
 else{
   const t=setTimeout(()=>{$('wait').textContent="C'est un peu long… vérifiez votre connexion, puis rechargez la page.";},12000);

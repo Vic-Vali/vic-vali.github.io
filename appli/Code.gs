@@ -12,6 +12,9 @@ const EMAIL_ALERTE = '';   // à remplir seulement dans Apps Script, pas sur Git
 
 const ONGLET = 'Invités';
 const MAX_PAR_DEFAUT = 6;
+// Codes des témoins : eux seuls voient l'onglet « Numéros utiles » sur le site
+const TEMOINS = ['audr04', 'lall06', 'niri05', 'flor23'];
+const ONGLET_NUMEROS = 'Numéros utiles';
 const FUSEAU = 'Europe/Paris';
 const ENTETES = ['Code', 'Noms sur le faire-part', 'Personnes max (facultatif)', 'Lien du QR code',
   'Réponse', 'Nombre', 'Personnes, régimes et allergies', 'E-mail', 'Message', 'Rempli par',
@@ -24,6 +27,7 @@ function onOpen() {
     .addItem('1. Préparer l\'onglet Invités', 'preparerFeuille')
     .addItem('2. Créer les codes et les liens', 'creerLiens')
     .addItem('Changer l\'adresse des liens', 'changerAdresse')
+    .addItem('Créer l\'onglet Numéros utiles (témoins)', 'numerosUtiles')
     .addSeparator()
     .addItem('Mettre à jour le récap et la liste du traiteur', 'majRecap')
     .addItem('Remettre en forme l\'onglet Invités', 'styliserInvites')
@@ -97,7 +101,8 @@ function lireFaireP(code) {
   let rep = null;
   try { rep = v[C.json - 1] ? JSON.parse(v[C.json - 1]) : null; } catch (err) {}
   if (rep) { rep.par = String(v[C.par - 1] || ''); rep.maj = formatDate(v[C.maj - 1]); }
-  return { code: code, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE };
+  return { code: code, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE,
+    numeros: TEMOINS.indexOf(String(code).toLowerCase()) >= 0 ? numerosUtiles() : [] };
 }
 
 // Appelée par la page hébergée sur GitHub (évite le bug Google des comptes multiples)
@@ -354,6 +359,23 @@ function testEmail() {
 }
 
 // ---------- Outils ----------
+// Lit l'onglet « Numéros utiles » (Rôle | Nom | Téléphone) ; le crée s'il n'existe pas
+function numerosUtiles() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(ONGLET_NUMEROS);
+  if (!sh) {
+    sh = ss.insertSheet(ONGLET_NUMEROS);
+    sh.getRange(1, 1, 1, 3).setValues([['Rôle', 'Nom', 'Téléphone']]).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.setColumnWidths(1, 3, 200);
+    sh.getRange('C:C').setNumberFormat('@');
+    return [];
+  }
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues()
+    .filter(r => r[0] || r[1] || r[2])
+    .map(r => ({ role: r[0], nom: r[1], tel: r[2] }));
+}
+
 function feuille() { return SpreadsheetApp.getActive().getSheetByName(ONGLET); }
 function trouver(code) {
   if (!/^[a-z0-9]{4,12}$/.test(code)) return 0;
