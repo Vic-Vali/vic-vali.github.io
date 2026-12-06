@@ -165,7 +165,7 @@ const adrList=k=>'<ul class="adr">'+k.map(x=>`<li><b>${ADR[x][0]}</b>${ADR[x][1]
 const PARK_BRUNCH='<p>Le jour du brunch, les places devant la maison sont limitées (environ 6). En conséquence, elles seront réservées aux personnes à mobilité réduite uniquement. Pour les autres, le parking du Lidl sera ouvert et se situe à 200 mètres à pied de la maison. Préférez, si vous le pouvez, la marche ou le vélo.</p>';
 function numHTML(n){
   if(!n||!n.length)return '';
-  return `<h3 class="nt">Numéros utiles</h3><p class="small">Ces personnes (officiant, DJ, photographe…) sont susceptibles de vous appeler, avant ou pendant le mariage. Pensez à enregistrer leur numéro pour les reconnaître.</p><ul class="adr num">`+
+  return `<h3 class="nt">Numéros utiles</h3><p class="small">Ces personnes (officiant, DJ, photographe…) sont susceptibles de vous appeler avant le mariage. Pensez à enregistrer leur numéro pour les reconnaître.</p><ul class="adr num">`+
     n.map(x=>{const t=String(x.tel||'').replace(/[^0-9+]/g,'');return `<li><b>${esc(x.role)}</b>${esc(x.nom)}${x.tel?`<br><a href="tel:${esc(t)}">${esc(x.tel)}</a>`:''}</li>`;}).join('')+'</ul>'+ORN;
 }
 function infosHTML(type,contact,numeros){
