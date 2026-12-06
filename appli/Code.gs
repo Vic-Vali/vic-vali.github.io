@@ -97,7 +97,7 @@ function lireFaireP(code) {
   let rep = null;
   try { rep = v[C.json - 1] ? JSON.parse(v[C.json - 1]) : null; } catch (err) {}
   if (rep) { rep.par = String(v[C.par - 1] || ''); rep.maj = formatDate(v[C.maj - 1]); }
-  return { code: code, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep };
+  return { code: code, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE };
 }
 
 // Appelée par la page hébergée sur GitHub (évite le bug Google des comptes multiples)
