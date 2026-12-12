@@ -119,7 +119,7 @@ function lireFaireP(code) {
     apercu: { mariage: type === 'brunch' ? null : P.apercu.mariage, brunch: P.apercu.brunch }, liens: liensDe(P.textes[tm], g.liens) } : {};
   return { code: code, type: type, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE,
     photos: ph, merci: g.merci.ouvert && g.merci[tm] ? { texte: g.merci[tm], liens: liensDe(g.merci[tm], g.liens) } : {},
-    numeros: type === 'temoin' || type === 'chef' ? numerosUtiles() : [] };
+    numeros: type === 'temoin' || type === 'chef' ? numerosUtiles() : [], infos: lireInfos() };
 }
 
 function typeDe(code) {
@@ -130,7 +130,7 @@ function typeDe(code) {
 // Réglages des onglets Photos et Remerciements (modifiés par les mariés depuis le site)
 function reglages() {
   let g = {};
-  try { g = JSON.parse(PropertiesService.getScriptProperties().getProperty('REGLAGES') || '{}'); } catch (err) {}
+  try { g = JSON.parse(lireStock('REGLAGES') || PropertiesService.getScriptProperties().getProperty('REGLAGES') || '{}'); } catch (err) {}
   const ph = g.photos || {}, me = g.merci || {}, t = x => String(x || '').slice(0, 4000);
   return {
     photos: { ouvert: !!ph.ouvert, textes: { invite: t((ph.textes || {}).invite || ph.texte), temoin: t((ph.textes || {}).temoin || ph.texte), brunch: t((ph.textes || {}).brunch || ph.texte) },
@@ -161,9 +161,15 @@ function admin(code, p) {
     g.liens = {};
     [g.photos.textes.invite, g.photos.textes.temoin, g.photos.textes.brunch, g.merci.invite, g.merci.temoin, g.merci.brunch]
       .forEach(t => urlsDe(t).forEach(u => { if (Object.keys(g.liens).length < 20 && !g.liens[u]) g.liens[u] = apercuLien(u); }));
-    PropertiesService.getScriptProperties().setProperty('REGLAGES', JSON.stringify(g));
+    ecrireStock('REGLAGES', JSON.stringify(g));
   }
   if (p.apercu !== undefined) return { ok: true, apercu: apercuLien(p.apercu) };
+  if (p.infos !== undefined) {   // textes d'Infos pratiques (null = revenir aux textes d'origine)
+    const j = p.infos ? JSON.stringify(p.infos) : '';
+    if (j.length > 45000) return { erreur: true, message: 'Textes trop longs' };
+    ecrireStock('INFOS', j);
+    return { ok: true, infos: lireInfos() };
+  }
   const out = { ok: true, reglages: reglages() };
   if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); }
   return out;
@@ -177,6 +183,26 @@ function tableau() {
       nb: v[C.nb - 1], pers: v[C.pers - 1], email: v[C.email - 1], msg: v[C.msg - 1], par: v[C.par - 1], maj: v[C.maj - 1], type: typeDe(v[C.code - 1]) }))
     .filter(r => String(r.noms).trim());
 }
+
+// Petit stockage dans un onglet caché « Réglages site » (colonne A = clé, B = valeur)
+function stock() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Réglages site');
+  if (!sh) { sh = ss.insertSheet('Réglages site'); sh.getRange(1, 1, 1, 2).setValues([['Clé', 'Valeur (ne pas modifier à la main)']]); sh.hideSheet(); }
+  return sh;
+}
+function lireStock(cle) {
+  const sh = stock(), n = sh.getLastRow(); if (n < 2) return '';
+  const v = sh.getRange(2, 1, n - 1, 2).getValues().find(r => r[0] === cle);
+  return v ? String(v[1] || '') : '';
+}
+function ecrireStock(cle, val) {
+  const sh = stock(), n = sh.getLastRow();
+  const keys = n < 2 ? [] : sh.getRange(2, 1, n - 1, 1).getValues().map(r => r[0]);
+  const i = keys.indexOf(cle);
+  sh.getRange(i >= 0 ? i + 2 : n + 1, 1, 1, 2).setNumberFormat('@').setValues([[cle, val]]);
+}
+function lireInfos() { try { const j = lireStock('INFOS'); return j ? JSON.parse(j) : null; } catch (err) { return null; } }
 
 // Aperçu d'un lien (photo de couverture + titre), comme dans WhatsApp
 function apercuLien(url) {
