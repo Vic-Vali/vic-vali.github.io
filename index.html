@@ -96,6 +96,10 @@ a.album:hover{border-color:var(--green)}
 .infos h3.nt{font:600 24px "Cormorant Garamond",serif;color:var(--green);margin:6px 0 2px}
 .infos p.small{font-size:14px;color:var(--mute);margin-bottom:12px}
 .adr.num a{font-size:17px;letter-spacing:.02em}
+.subtabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px auto 18px}
+.subtabs button{width:auto;margin:0;min-height:38px;padding:0 9px;font-size:13px;white-space:nowrap;background:var(--soft);color:var(--blue);border:1px solid var(--line);box-shadow:none}
+.subtabs button[aria-pressed=true]{background:color-mix(in srgb,var(--lemon) 35%,var(--card));border-color:var(--green);font-weight:600}
+.sp>h3.nt:first-child{margin-top:0}
 .regles{list-style:none;padding:0;margin:8px auto 14px;max-width:520px;display:grid;gap:8px;text-align:left}
 .regles li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--lemon) 14%,var(--card));border:1px solid var(--line);font-size:15px;line-height:1.45}
 .regles b{display:block;font-weight:600;color:var(--blue);font-size:15.5px;margin-bottom:2px}
@@ -223,18 +227,24 @@ const REGLES_BRUNCH=[
  ['🅿️','Stationnement','Ne vous garez pas devant les entrées des voisins.']];
 const regles=(t,l)=>`<h3 class="nt">${t}</h3><ul class="regles">`+l.map(r=>`<li><span class="ri" aria-hidden="true">${r[0]}</span><span><b>${r[1]}</b>${r[2]}</span></li>`).join('')+'</ul>';
 const reglesHTML=type=>'<h3 class="nt" style="font-size:28px;margin-top:4px">Pour que la fête reste belle</h3><p class="small">Quelques règles à respecter, merci à tous !</p>'+(type==='brunch'?'':regles('À la mairie',REGLES_MAIRIE)+regles('Le jour du mariage',REGLES_MARIAGE.concat(REGLES_MARIAGE_PLUS)))+regles('Le jour du brunch',REGLES_BRUNCH)+ORN;
-function infosHTML(type,contact,numeros){
+function wrapSub(regl,adr){return '</div><div class="sp hidden" data-sp="1">'+regl.replace(/<div class="orn"[^>]*><i><\/i><\/div>$/,'')+'</div><div class="sp hidden" data-sp="2">'+adr+'</div>';}
+const SUBNAV='<h2>Informations utiles</h2><nav class="subtabs"><button type="button" data-st="0" aria-pressed="true">Conseils pratiques</button><button type="button" data-st="1" aria-pressed="false">À respecter</button><button type="button" data-st="2" aria-pressed="false">Adresses</button></nav><div class="sp" data-sp="0">';
+document.addEventListener('click',e=>{const b=e.target.closest('.subtabs button');if(!b)return;const k=b.dataset.st;
+  document.querySelectorAll('.subtabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.sp').forEach(x=>x.classList.toggle('hidden',x.dataset.sp!==k));});
+function infosHTML(type,contact,numeros){return SUBNAV+infosBody(type,contact,numeros);}
+function infosBody(type,contact,numeros){
   const mail=contact?`<p>Pour nous contacter, privilégiez les mails à l'adresse suivante :<br><a class="mail" href="mailto:${esc(contact)}">${esc(contact)}</a></p>`+ORN:'';
-  if(type==='brunch') return `<h2>Informations utiles</h2>
+  if(type==='brunch') return `
 <p>Vous êtes conviés au <span class="hl">Brunch Al Sole</span>, qui aura lieu à partir de <span class="hl">11h00</span> à Saint-Chamas (13), 451 avenue Adam de Craponne.</p>
 <p style="margin-top:10px">Si vous le souhaitez, vous pouvez débuter votre journée par la découverte de la ville et de son marché saturnal.</p>${ORN}${mail}
-<p>Pour vos déplacements, privilégiez le covoiturage. Des parkings publics sont à votre disposition dans la ville de Saint-Chamas.</p>${ORN}${PARK_BRUNCH}${ORN}${reglesHTML(type)}${adrList(['brunch'])}`;
+<p>Pour vos déplacements, privilégiez le covoiturage. Des parkings publics sont à votre disposition dans la ville de Saint-Chamas.</p>${ORN}${PARK_BRUNCH}`+wrapSub(reglesHTML(type),adrList(['brunch']));
   const heb=type==='temoin'
     ?'<p>En tant que témoins, votre hébergement est pris en charge par nos soins du <span class="hl">jeudi 29 avril au dimanche 2 mai</span>.</p>'
     :"<p>Nous ne proposons pas d'hébergement pour la nuit du mariage : pensez à réserver votre logement à proximité.</p>";
-  return `<h2>Informations utiles</h2>${type==='temoin'?numHTML(numeros):''}${mail}
+  return `${type==='temoin'?numHTML(numeros):''}${mail}
 <p>Pour vos déplacements, privilégiez le covoiturage. Des parkings publics sont à votre disposition dans la ville de Saint-Chamas. Pour le lieu de réception, il y a un parking juste devant le Clos des Eyssauts.</p>${ORN}${heb}${ORN}
-<p>Respirez l'air de la Provence en visitant Saint-Chamas et ses alentours.</p>${ORN}${PARK_BRUNCH}${ORN}${reglesHTML(type)}${adrList(['mairie','clos','brunch'])}`;
+<p>Respirez l'air de la Provence en visitant Saint-Chamas et ses alentours.</p>${ORN}${PARK_BRUNCH}`+wrapSub(reglesHTML(type),adrList(['mairie','clos','brunch']));
 }
 const LOCK='<svg class="lock" viewBox="0 0 84 96" aria-hidden="true"><path d="M22 42V30a20 20 0 0 1 40 0v12" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round"/><rect x="8" y="40" width="68" height="52" rx="10" fill="var(--blue)"/><circle cx="42" cy="62" r="7" fill="#fdf8e6"/><path d="M39 64h6l2 14h-10z" fill="#fdf8e6"/><path d="M60 52c4-6 10-6 12 0" stroke="#fdf8e6" stroke-width="2" fill="none" opacity=".35"/></svg>';
 function photosHTML(type,ph){
