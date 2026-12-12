@@ -71,6 +71,8 @@ header{margin-bottom:18px}
 .tabs button[aria-selected=true]{background:var(--blue);color:#fff;box-shadow:inset 0 -2px 0 rgb(0 0 0/.15)}
 :root[data-theme=dark] .tabs button[aria-selected=true]{color:#191c12}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-selected=true]{color:#191c12}}
+:root[data-theme=dark] .tabs button:not([aria-selected=true]),:root[data-theme=dark] button.ghost,:root[data-theme=dark] .chef .pv button:not([aria-pressed=true]),:root[data-theme=dark] .subtabs button{color:var(--blue)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button:not([aria-selected=true]),:root:not([data-theme=light]) button.ghost,:root:not([data-theme=light]) .chef .pv button:not([aria-pressed=true]),:root:not([data-theme=light]) .subtabs button{color:var(--blue)}}
 .infos{text-align:center}
 @media(max-width:440px){.tabs{gap:2px}.tabs button{font-size:14px;padding:0 9px}}
 @media(max-width:400px){.tabs button{font-size:13px;padding:0 6px}.tabs .lk{font-size:10px}}
@@ -288,18 +290,19 @@ function photosHTML(type,ph){
   ph=ph||{};
   const ap=ph.apercu||{};
   const al=(k,titre,dates)=>{const u=ph[k],a=ap[k];if(!u)return `<div class="album off"><span class="ic" aria-hidden="true">🔒</span><span><b>${titre}</b><small>${dates}</small></span></div>`;
-    if(a&&a.image)return `<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${titre}</b>${a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;
-    return `<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span><b>${titre}</b>${a&&a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;};
+    if(a&&a.image)return `<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${titre}</b>${a.titre?`<small class="ogt">${esc(unent(a.titre))}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;
+    return `<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span><b>${titre}</b>${a&&a.titre?`<small class="ogt">${esc(unent(a.titre))}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;};
   const list=(type==='brunch'?[]:[al('mariage','Photos du mariage','Bientôt disponible')]).concat([al('brunch','Photos du brunch','Bientôt disponible')]);
   const open=list.some(x=>x.startsWith('<a'))||!!ph.texte;
   return (open?'<h2>Photos</h2>'+(ph.texte?'<div class="mtxt" style="text-align:center">'+txt(ph.texte)+'</div>'+linkCards(ph.texte,ph.liens):'<p>Revivez ces beaux moments avec nous !</p>'):LOCK+'<h2 style="margin-top:4px">Photos</h2><p>Cet espace est fermé pour l\'instant.<br>Les photos '+(type==='brunch'?'du brunch':'du mariage et du brunch')+' seront ajoutées ici après la fête : revenez nous voir avec le même QR code !</p>')+'<div class="albums">'+list.join('')+'</div>';
 }
+const unent=x=>String(x||'').replace(/&(amp|lt|gt|quot|#39|#x27|apos);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'",'#x27':"'",apos:"'"}[k]));
 const URLS=t=>(String(t||'').match(/https:\/\/[^\s<>"]+/g)||[]).map(u=>u.replace(/[.,;:!?)»]+$/,''));
 function linkCards(t,liens){
   liens=liens||{};const seen={};
   const c=URLS(t).filter(u=>liens[u]&&!seen[u]&&(seen[u]=1)).map(u=>{const a=liens[u],dom=u.replace(/^https:\/\/(www\.)?/,'').split('/')[0];
-    return a.image?`<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${esc(a.titre||dom)}</b><small>${esc(dom)} →</small></span></a>`
-      :`<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">🔗</span><span><b>${esc(a.titre||dom)}</b><small>${esc(dom)} →</small></span></a>`;});
+    return a.image?`<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${esc(unent(a.titre)||dom)}</b><small>${esc(dom)} →</small></span></a>`
+      :`<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">🔗</span><span><b>${esc(unent(a.titre)||dom)}</b><small>${esc(dom)} →</small></span></a>`;});
   return c.length?'<div class="albums">'+c.join('')+'</div>':'';
 }
 function merciHTML(me){

@@ -171,7 +171,7 @@ function admin(code, p) {
 function apercuLien(url) {
   url = String(url || '').trim();
   if (!/^https:\/\//i.test(url)) return null;
-  const cache = CacheService.getScriptCache(), cle = 'ap' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, url));
+  const cache = CacheService.getScriptCache(), cle = 'ap2' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, url));
   const c = cache.get(cle); if (c) return JSON.parse(c);
   let res = null;
   try {
@@ -179,7 +179,8 @@ function apercuLien(url) {
     const h = r.getContentText().slice(0, 300000);
     const meta = k => { const m = h.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + k + '["\'][^>]*content=["\']([^"\']*)', 'i')) || h.match(new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name)=["\']' + k + '["\']', 'i')); return m ? m[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"') : ''; };
     const img = meta('og:image'), titre = meta('og:title') || ((h.match(/<title>([^<]*)/i) || [])[1] || '');
-    res = { titre: titre.trim().slice(0, 150), image: /^https:\/\//i.test(img) ? img : '' };
+    const dec = x => String(x || '').replace(/&amp;/g, '&').replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    res = { titre: dec(titre).trim().slice(0, 150), image: /^https:\/\//i.test(img) ? img : '' };
   } catch (err) { res = { titre: '', image: '' }; }
   cache.put(cle, JSON.stringify(res), 21600);
   return res;
