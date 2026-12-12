@@ -195,9 +195,9 @@ const ADR={mairie:['Mairie','Place de la Mairie, 13250 Saint-Chamas','Mairie de 
 const adrList=k=>'<ul class="adr">'+k.map(x=>`<li><b>${ADR[x][0]}</b>${ADR[x][1]}<br><a href="${MAP(ADR[x][2])}" target="_blank" rel="noopener">Voir sur la carte →</a></li>`).join('')+'</ul>';
 const PARK_BRUNCH='<p>Le jour du brunch, les places devant la maison sont limitées (environ 6). En conséquence, elles seront réservées aux personnes à mobilité réduite uniquement. Pour les autres, le parking du Lidl sera ouvert et se situe à 200 mètres à pied de la maison. Préférez, si vous le pouvez, la marche ou le vélo.</p>';
 function numHTML(n){
-  if(!n||!n.length)return '';
-  return `<h3 class="nt">Numéros utiles</h3><p class="small">Ces personnes (officiant, DJ, photographe…) sont susceptibles de vous appeler avant le mariage. Pensez à enregistrer leur numéro pour les reconnaître.</p><ul class="adr num">`+
-    n.map(x=>{const t=String(x.tel||'').replace(/[^0-9+]/g,'');return `<li><b>${esc(x.role)}</b>${esc(x.nom)}${x.tel?`<br><a href="tel:${esc(t)}">${esc(x.tel)}</a>`:''}${x.mail?`<br><a class="m" href="mailto:${esc(x.mail)}">${esc(x.mail)}</a>`:''}</li>`;}).join('')+'</ul>'+ORN;
+  if(!n||!n.length)return '<p class="small" style="margin-top:12px">Les coordonnées des prestataires seront bientôt ajoutées ici.</p>';
+  return `<p class="small" style="margin-top:12px">Ces personnes (officiant, DJ, photographe…) sont susceptibles de vous appeler avant le mariage. Pensez à enregistrer leur numéro pour les reconnaître.</p><ul class="adr num">`+
+    n.map(x=>{const t=String(x.tel||'').replace(/[^0-9+]/g,'');return `<li><b>${esc(x.role)}</b>${esc(x.nom)}${x.tel?`<br><a href="tel:${esc(t)}">${esc(x.tel)}</a>`:''}${x.mail?`<br><a class="m" href="mailto:${esc(x.mail)}">${esc(x.mail)}</a>`:''}</li>`;}).join('')+'</ul>';
 }
 const REGLES_MAIRIE=[
  ['⏰','Arrivez 15 minutes en avance','La cérémonie commence à l\'heure : la mairie ne peut pas attendre les retardataires.'],
@@ -239,7 +239,7 @@ const REGLES_BRUNCH=[
 const regles=(t,l)=>`<h3 class="nt">${t}</h3><ul class="regles">`+l.map(r=>`<li><span class="ri" aria-hidden="true">${r[0]}</span><span><b>${r[1]}</b>${r[2]}</span></li>`).join('')+'</ul>';
 const reglesHTML=type=>'<h3 class="nt" style="font-size:28px;margin-top:4px">Pour que la fête reste belle</h3><p class="small">Quelques règles à respecter, merci à tous !</p>'+(type==='brunch'?'':regles('À la mairie',REGLES_MAIRIE)+regles('Le jour du mariage',REGLES_MARIAGE.concat(REGLES_MARIAGE_PLUS)))+regles('Le jour du brunch',REGLES_BRUNCH)+ORN;
 const acc=(ic,t,sub)=>`</div></details><details class="acc"><summary><span class="ai" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${sub}</small></span></summary><div class="accb">`;
-function wrapSub(regl,adr){return acc('⚠️','À respecter','Les règles à la mairie, au mariage et au brunch')+regl.replace(/<div class="orn"[^>]*><i><\/i><\/div>$/,'')+acc('📍','Adresses','Mairie, lieu de réception, brunch')+adr+'</div></details></div>';}
+function wrapSub(regl,adr,presta){return (presta?acc('📇','Prestataires','Officiant, DJ, photographe… leurs coordonnées')+presta:'')+acc('⚠️','À respecter','Les règles à la mairie, au mariage et au brunch')+regl.replace(/<div class="orn"[^>]*><i><\/i><\/div>$/,'')+acc('📍','Adresses','Mairie, lieu de réception, brunch')+adr+'</div></details></div>';}
 const SUBNAV='<h2>Informations utiles</h2><p class="small">Touchez une rubrique pour l\'ouvrir.</p><div class="accs"><details class="acc"><summary><span class="ai" aria-hidden="true">💡</span><span><b>Conseils pratiques</b><small>Contact, déplacements, parking, hébergement</small></span></summary><div class="accb">';
 function infosHTML(type,contact,numeros){return SUBNAV+infosBody(type,contact,numeros);}
 function infosBody(type,contact,numeros){
@@ -251,9 +251,9 @@ function infosBody(type,contact,numeros){
   const heb=type==='temoin'
     ?'<p>En tant que témoins, votre hébergement est pris en charge par nos soins du <span class="hl">jeudi 29 avril au dimanche 2 mai</span>.</p>'
     :"<p>Nous ne proposons pas d'hébergement pour la nuit du mariage : pensez à réserver votre logement à proximité.</p>";
-  return `${type==='temoin'?numHTML(numeros):''}${mail}
+  return `${mail}
 <p>Pour vos déplacements, privilégiez le covoiturage. Des parkings publics sont à votre disposition dans la ville de Saint-Chamas. Pour le lieu de réception, il y a un parking juste devant le Clos des Eyssauts.</p>${ORN}${heb}${ORN}
-<p>Respirez l'air de la Provence en visitant Saint-Chamas et ses alentours.</p>${ORN}${PARK_BRUNCH}`+wrapSub(reglesHTML(type),adrList(['mairie','clos','brunch']));
+<p>Respirez l'air de la Provence en visitant Saint-Chamas et ses alentours.</p>${ORN}${PARK_BRUNCH}`+wrapSub(reglesHTML(type),adrList(['mairie','clos','brunch']),type==='temoin'?numHTML(numeros):'');
 }
 const LOCK='<svg class="lock" viewBox="0 0 84 96" aria-hidden="true"><path d="M22 42V30a20 20 0 0 1 40 0v12" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round"/><rect x="8" y="40" width="68" height="52" rx="10" fill="var(--blue)"/><circle cx="42" cy="62" r="7" fill="#fdf8e6"/><path d="M39 64h6l2 14h-10z" fill="#fdf8e6"/><path d="M60 52c4-6 10-6 12 0" stroke="#fdf8e6" stroke-width="2" fill="none" opacity=".35"/></svg>';
 function photosHTML(type,ph){
