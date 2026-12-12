@@ -161,17 +161,19 @@ function admin(code, p) {
     g.liens = {};
     [g.photos.textes.invite, g.photos.textes.temoin, g.photos.textes.brunch, g.merci.invite, g.merci.temoin, g.merci.brunch]
       .forEach(t => urlsDe(t).forEach(u => { if (Object.keys(g.liens).length < 20 && !g.liens[u]) g.liens[u] = apercuLien(u); }));
+    try { journal('Mariés', 'Photos / Merci modifiés', diffReglages(reglages(), g)); } catch (err) {}
     ecrireStock('REGLAGES', JSON.stringify(g));
   }
   if (p.apercu !== undefined) return { ok: true, apercu: apercuLien(p.apercu) };
   if (p.infos !== undefined) {   // textes d'Infos pratiques (null = revenir aux textes d'origine)
     const j = p.infos ? JSON.stringify(p.infos) : '';
     if (j.length > 45000) return { erreur: true, message: 'Textes trop longs' };
+    try { journal('Mariés', p.infos ? 'Infos pratiques modifiées' : 'Infos pratiques remises comme au départ', p.infos ? (p.resume ? String(p.resume).slice(0, 500) : diffInfos(lireInfos(), p.infos)) : ''); } catch (err) {}
     ecrireStock('INFOS', j);
     return { ok: true, infos: lireInfos() };
   }
   const out = { ok: true, reglages: reglages() };
-  if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); }
+  if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); out.historique = historique(); }
   return out;
 }
 
@@ -182,6 +184,39 @@ function tableau() {
     .map((v, i) => ({ ligne: i + 2, code: v[C.code - 1], noms: v[C.noms - 1], max: v[C.max - 1], lien: v[C.lien - 1], statut: v[C.statut - 1],
       nb: v[C.nb - 1], pers: v[C.pers - 1], email: v[C.email - 1], msg: v[C.msg - 1], par: v[C.par - 1], maj: v[C.maj - 1], type: typeDe(v[C.code - 1]) }))
     .filter(r => String(r.noms).trim());
+}
+
+// ---------- Historique des modifications (onglet caché « Historique ») ----------
+function journal(qui, quoi, detail) {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Historique');
+  if (!sh) { sh = ss.insertSheet('Historique'); sh.getRange(1, 1, 1, 4).setValues([['Date', 'Qui', 'Quoi', 'Détail']]).setFontWeight('bold'); sh.setFrozenRows(1); sh.hideSheet(); }
+  sh.insertRowAfter(1);
+  sh.getRange(2, 1, 1, 4).setValues([[new Date(), sur(qui), sur(quoi), sur(String(detail || '').slice(0, 1000))]]);
+}
+function historique() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('Historique');
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, Math.min(sh.getLastRow() - 1, 300), 4).getValues()
+    .map(r => ({ date: formatDate(r[0]), qui: String(r[1]), quoi: String(r[2]), detail: String(r[3]) }));
+}
+function diffReglages(a, b) {
+  const d = [], G = { invite: 'invités', temoin: 'témoins', brunch: 'brunch' };
+  if (a.photos.ouvert !== b.photos.ouvert) d.push(b.photos.ouvert ? 'Photos ouvertes à tous' : 'Photos refermées');
+  Object.keys(G).forEach(k => { if (a.photos.textes[k] !== b.photos.textes[k]) d.push('texte Photos (' + G[k] + ')'); });
+  if (a.photos.mariage !== b.photos.mariage) d.push('lien album mariage');
+  if (a.photos.brunch !== b.photos.brunch) d.push('lien album brunch');
+  if (a.merci.ouvert !== b.merci.ouvert) d.push(b.merci.ouvert ? 'Remerciements ouverts' : 'Remerciements refermés');
+  Object.keys(G).forEach(k => { if (a.merci[k] !== b.merci[k]) d.push('texte Merci (' + G[k] + ')'); });
+  return d.join(' · ') || 'Aucun changement';
+}
+function diffInfos(a, b) {
+  a = a || {}; b = b || {};
+  const d = [], s = x => JSON.stringify(x === undefined ? null : x), G = { invite: 'invités', temoin: 'témoins', brunch: 'brunch' };
+  Object.keys(G).forEach(k => { if (s((a.conseils || {})[k]) !== s((b.conseils || {})[k])) d.push('Conseils (' + G[k] + ')'); });
+  ['mairie', 'mariage', 'brunch'].forEach(k => { if (s((a.regles || {})[k]) !== s((b.regles || {})[k])) d.push('Règles ' + k); });
+  if (s(a.adresses) !== s(b.adresses)) d.push('Adresses');
+  return d.join(' · ') || 'Aucun changement';
 }
 
 // Petit stockage dans un onglet caché « Réglages site » (colonne A = clé, B = valeur)
@@ -283,11 +318,14 @@ function enregistrer(code, r) {
     const lignes = pers.map((p, i) => (i === 0 ? propre.nom : p.nom) + (p.age ? ' (' + p.age + ' ans)' : '') +
       ' : ' + (p.regime === 'Autre' ? 'Autre, ' + p.autre : p.regime) + (p.allergie ? ' · ALLERGIE : ' + p.allergie : ''));
     const maintenant = new Date();
+    const avant = String(sh.getRange(ligne, C.json).getValue() || '');
     sh.getRange(ligne, C.statut, 1, C.json - C.statut + 1).setValues([[
       oui ? 'Vient' : 'Ne vient pas', oui ? nb : 0, sur(lignes.join('\n')), sur(propre.email),
       sur(propre.message), sur(propre.nom), maintenant, JSON.stringify(propre)
     ]]);
     const noms = String(sh.getRange(ligne, C.noms).getValue());
+    try { journal(propre.nom + ' (' + code.toUpperCase() + ')', avant ? 'A modifié sa réponse' : 'A répondu',
+      (oui ? 'Vient · ' + nb + ' personne' + (nb > 1 ? 's' : '') : 'Ne vient pas') + ' · faire-part : ' + noms); } catch (err) { console.error(err); }
     try { majRecap(); } catch (err) { console.error(err); }
     if (EMAIL_ALERTE) {
       try { envoyerAlerte(noms, propre); } catch (err) { console.error(err); }   // ne bloque jamais la réponse

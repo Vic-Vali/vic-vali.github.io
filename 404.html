@@ -140,6 +140,12 @@ table.xl{border-collapse:collapse;font-size:13px;text-align:left;min-width:900px
 .pour{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;margin-top:8px}
 .pour label{display:flex;gap:5px;align-items:center}
 .linkbtn{display:block;width:auto;margin:12px 0 0;min-height:36px;padding:0;background:none;box-shadow:none;color:var(--mute);font-size:13.5px;text-decoration:underline}
+.hist{list-style:none;padding:0;margin:0 auto;max-width:560px;display:grid;gap:6px;text-align:left}
+.hist li{padding:9px 12px;border-left:3px solid var(--line);background:var(--soft);border-radius:4px;font-size:14.5px}
+.hist li.m{border-left-color:#c9a227}
+.hist small{display:block;color:var(--mute);font-size:12.5px}
+.hist b{color:var(--blue);font-weight:600}
+.hist span{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
 .pvn{max-width:560px;margin:14px auto 0;padding:9px 12px;border-radius:8px;font-size:14px;background:#fdf1cf;border:1px solid #e6cf86;color:#6b5513}
 .pvn.on{background:color-mix(in srgb,var(--green) 10%,var(--card));border-color:color-mix(in srgb,var(--green) 40%,var(--card));color:var(--green)}
 @media(max-width:480px){.tabs .lg{display:none}}
@@ -415,7 +421,7 @@ function tab(k){[['tQ','pQ'],['tI','pI'],['tP','pP'],['tM','pM'],['tT','pT']].fo
 $('tQ').addEventListener('click',()=>tab(0));$('tI').addEventListener('click',()=>tab(1));$('tP').addEventListener('click',()=>tab(2));$('tM').addEventListener('click',()=>tab(3));$('tT').addEventListener('click',()=>tab(4));
 // ---------- Onglet « Infos techniques » (mariés uniquement) ----------
 const BASE='https://vic-vali.github.io/';
-let TAB=null,SHEET='',TQ='',TV='liens';
+let TAB=null,SHEET='',TQ='',TV='liens',HIST=[];
 const TYP={chef:'Mariés',temoin:'Témoin',brunch:'Brunch',invite:''};
 const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
@@ -427,12 +433,15 @@ function techHead(){
   return `<h2>Infos techniques</h2><p class="small">Réservé à vous deux : tous les faire-parts, leurs liens et leurs réponses.</p>
   <div class="tiles4">${tile(n,'faire-parts')}${tile(oui.length,'viennent','oui')}${tile(pers,'personnes','oui')}${tile(non,'ne viennent pas','non')}${tile(n-oui.length-non,'pas encore répondu','att')}</div>
   <div class="tbar"><input type="search" id="tq" placeholder="🔍 Rechercher un nom, un code…" value="${esc(TQ)}" autocomplete="off">
-  <div class="pv seg" role="group" aria-label="Affichage"><button type="button" data-tv="liens" aria-pressed="${TV==='liens'}">Liens</button><button type="button" data-tv="tableau" aria-pressed="${TV==='tableau'}">Tableau</button></div></div>
+  <div class="pv seg" role="group" aria-label="Affichage"><button type="button" data-tv="liens" aria-pressed="${TV==='liens'}">Liens</button><button type="button" data-tv="tableau" aria-pressed="${TV==='tableau'}">Tableau</button><button type="button" data-tv="historique" aria-pressed="${TV==='historique'}">Historique</button></div></div>
   <div id="tlist"></div>
   <div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="ghost" id="trefresh" style="width:auto;margin:0">↻ Actualiser</button>${SHEET?`<a class="ghostlink" href="${esc(SHEET)}" target="_blank" rel="noopener">Ouvrir le Google Sheet →</a>`:''}</div>`;
 }
 function techList(){
   const q=TQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  if(TV==='historique'){const h=HIST.filter(x=>!q||[x.date,x.qui,x.quoi,x.detail].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
+    if(!h.length)return '<p class="small" style="margin-top:14px">'+(HIST.length?'Aucun résultat.':'Aucune modification pour l\'instant.')+'</p>';
+    return '<p class="small" style="margin:12px 0 6px">Les plus récentes en premier</p><ul class="hist">'+h.map(x=>`<li class="${x.qui==='Mariés'?'m':''}"><small>${esc(x.date)}</small><b>${esc(x.qui)}</b> · ${esc(x.quoi)}${x.detail?`<span>${esc(x.detail)}</span>`:''}</li>`).join('')+'</ul>';}
   const rows=TAB.filter(r=>!q||[r.code,r.noms,r.email,r.par,r.pers,r.msg,stTxt(r.statut),TYP[r.type]].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
   if(!rows.length)return '<p class="small" style="margin-top:14px">Aucun résultat.</p>';
   const badge=r=>`<span class="st ${stCls(r.statut)}">${stTxt(r.statut)}${stCls(r.statut)==='oui'&&r.nb?' · '+esc(r.nb):''}</span>`;
@@ -443,6 +452,10 @@ function techList(){
   return `<p class="small" style="margin:12px 0 6px">${rows.length} ligne(s) · faites glisser le tableau sur le côté →</p><div class="tw"><table class="xl"><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
     rows.map(r=>`<tr><td>${esc(String(r.code).toUpperCase())}</td><td class="nm">${esc(r.noms)}</td><td>${badge(r)}</td><td>${esc(r.nb)}</td><td class="pl">${esc(r.pers)}</td><td>${esc(r.email)}</td><td class="pl">${esc(r.msg)}</td><td>${esc(r.par)}</td><td>${esc(r.maj)}</td><td><a href="${esc(lienDe(r))}" target="_blank" rel="noopener">${esc(String(r.code).toUpperCase())}</a></td></tr>`).join('')+'</tbody></table></div>';
 }
+const DEMO_HIST=[{date:'12/12/2026 à 21h05',qui:'Mariés',quoi:'Infos pratiques modifiées',detail:'Conseils (invités) · Règles mariage'},
+ {date:'12/12/2026 à 20h10',qui:'Valiha (VICT02)',quoi:'A répondu',detail:'Vient · 2 personnes · faire-part : Victor PINKAS et Valiha MACON'},
+ {date:'11/12/2026 à 09h40',qui:'Nirina (NIRI05)',quoi:'A répondu',detail:'Ne vient pas · faire-part : Nirina MACON'},
+ {date:'10/12/2026 à 18h02',qui:'Audrey (AUDR04)',quoi:'A modifié sa réponse',detail:'Vient · 2 personnes · faire-part : Audrey MACON et Clément SAAS'}];
 const DEMO_TAB=[{code:'vict02',noms:'Victor PINKAS et Valiha MACON',statut:'Vient',nb:'2',pers:'Victor : Je mange de tout\nValiha : Végétarien',email:'',msg:'',par:'Valiha',maj:'12/12/2026 à 20h10',type:'chef'},
  {code:'audr04',noms:'Audrey MACON et Clément SAAS',statut:'Vient',nb:'2',pers:'Audrey : Je mange de tout\nClément : Vegan · ALLERGIE : noix',email:'audrey@exemple.fr',msg:'Trop hâte !',par:'Audrey',maj:'10/12/2026 à 18h02',type:'temoin'},
  {code:'niri05',noms:'Nirina MACON',statut:'Ne vient pas',nb:'0',pers:'',email:'',msg:'Désolée, on pensera fort à vous',par:'Nirina',maj:'11/12/2026 à 09h40',type:'temoin'},
@@ -490,7 +503,7 @@ function setupChef(boot,live,lockTab){
   const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};SAVED=JSON.parse(JSON.stringify(REGL));};
   const vide={photos:{ouvert:false,textes:{invite:'',temoin:'',brunch:''},mariage:'',brunch:'',apercu:{mariage:null,brunch:null}},merci:{ouvert:false,invite:'',temoin:'',brunch:''}};
   const call=extra=>live?api(Object.assign({action:'admin',id:boot.code,mdp:MDP},extra))
-    :Promise.resolve({ok:true,reglages:JSON.parse(JSON.stringify((extra&&extra.reglages)||REGL||vide)),tableau:extra&&extra.tableau?DEMO_TAB:undefined});
+    :Promise.resolve({ok:true,reglages:JSON.parse(JSON.stringify((extra&&extra.reglages)||REGL||vide)),tableau:extra&&extra.tableau?DEMO_TAB:undefined,historique:extra&&extra.tableau?DEMO_HIST:undefined});
   const pubI=()=>{const live=JSON.stringify(INF)===JSON.stringify(SAVED_INF);
     $('pubI').innerHTML=`<div class="pvn ${live?'on':''}">${live?'✓ C\'est ce que voient vos invités':'👀 Aperçu : vos invités ne voient pas encore ces changements. Cliquez sur « Enregistrer » pour les mettre en ligne.'}</div>`+infosHTML(EI.aud,boot.contact||'',boot.numeros,INF);
     $('pubI').querySelectorAll('.acc').forEach(d=>{if(d.querySelector('summary b').textContent===SECS[EI.sec])d.open=true;});};
@@ -514,14 +527,18 @@ function setupChef(boot,live,lockTab){
     else if(b.classList.contains('chefsave')||b.id==='resetI'){
       const reset=b.id==='resetI';if(reset&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sûr ? Cliquez encore pour tout remettre comme au départ';return;}
       b.disabled=true;const o=$('cokI');if(o){o.className='';o.textContent='Enregistrement…';}
-      (live?call({infos:reset?null:INF}):Promise.resolve({infos:reset?null:clone(INF)}))
-        .then(d=>{INF=infosDe(d.infos);SAVED_INF=clone(INF);boot.infos=d.infos;renderI();const k=$('cokI');k.className='ok';k.textContent=reset?'✓ Textes d\'origine remis':'✓ Enregistré, c\'est en ligne';})
+      const G={invite:'invités',temoin:'témoins',brunch:'brunch'},S=x=>JSON.stringify(x),ch=[];
+      Object.keys(G).forEach(k=>{if(S(SAVED_INF.conseils[k])!==S(INF.conseils[k]))ch.push('Conseils ('+G[k]+')');});
+      ['mairie','mariage','brunch'].forEach(k=>{if(S(SAVED_INF.regles[k])!==S(INF.regles[k]))ch.push('Règles '+k);});
+      if(S(SAVED_INF.adresses)!==S(INF.adresses))ch.push('Adresses');
+      (live?call({infos:reset?null:INF,resume:ch.join(' · ')||'Aucun changement'}):Promise.resolve({infos:reset?null:clone(INF)}))
+        .then(d=>{INF=infosDe(d.infos);SAVED_INF=clone(INF);boot.infos=d.infos;renderI();if(live){TAB=null;renderT();}const k=$('cokI');k.className='ok';k.textContent=reset?'✓ Textes d\'origine remis':'✓ Enregistré, c\'est en ligne';})
         .catch(err=>{b.disabled=false;const k=$('cokI');if(k){k.className='ko';k.textContent="L'enregistrement n'a pas marché : "+((err&&err.message)||err);}});return;}
     else return;
     renderI();});
   const renderT=()=>{const t=$('pT');
     if(!TAB){t.innerHTML='<h2>Infos techniques</h2><p class="wait">Chargement…</p>';
-      call({tableau:true}).then(d=>{TAB=d.tableau||[];SHEET=d.sheet||'';renderT();}).catch(e=>{t.innerHTML='<h2>Infos techniques</h2><p class="small">Impossible de charger la liste : '+esc((e&&e.message)||e)+'</p>';});return;}
+      call({tableau:true}).then(d=>{TAB=d.tableau||[];SHEET=d.sheet||'';HIST=d.historique||[];renderT();}).catch(e=>{t.innerHTML='<h2>Infos techniques</h2><p class="small">Impossible de charger la liste : '+esc((e&&e.message)||e)+'</p>';});return;}
     t.innerHTML=techHead();$('tlist').innerHTML=techList();};
   $('pT').addEventListener('input',e=>{if(e.target.id==='tq'){TQ=e.target.value;$('tlist').innerHTML=techList();}});
   $('pT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -541,7 +558,7 @@ function setupChef(boot,live,lockTab){
       else if(t.classList.contains('chefvoir'))$('pub'+w).scrollIntoView({behavior:'smooth',block:'start'});
       else if(t.dataset.pv){readForm();pv[w]=t.dataset.pv;render();}
       else if(t.classList.contains('chefsave')){readForm();t.disabled=true;const ok=$('cok'+w);ok.className='';ok.textContent='Enregistrement…';
-        call({reglages:REGL}).then(d=>{got(d);render();const o=$('cok'+w);o.className='ok';o.textContent='✓ Enregistré, c\'est en ligne';})
+        call({reglages:REGL}).then(d=>{got(d);if(live)TAB=null;render();const o=$('cok'+w);o.className='ok';o.textContent='✓ Enregistré, c\'est en ligne';})
           .catch(e=>{t.disabled=false;ok.className='ko';ok.textContent="L'enregistrement n'a pas marché : "+((e&&e.message)||e);});}
     });
     $('p'+w).addEventListener('input',e=>{if(!e.target.closest('.chef')||e.target.id==='mdp'+w)return;readForm();$('pub'+w).innerHTML=w==='P'?pubPhotos(pv.P):pubMerci(pv.M);if(e.target.tagName==='TEXTAREA')fetchLiens(w);const o=$('cok'+w);if(o){o.className='';o.textContent='';}const b=$('p'+w).querySelector('.chefsave');if(b)b.disabled=false;});
