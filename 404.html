@@ -294,7 +294,7 @@ function merciHTML(me){
 const AUD={invite:'Invités',temoin:'Témoins',brunch:'Brunch'};
 const AUDL={invite:'les invités',temoin:'les témoins',brunch:'les invités du brunch'};
 let REGL=null,MDP='';
-try{MDP=sessionStorage.getItem('mdpChefs')||'';}catch(e){}
+try{MDP=localStorage.getItem('mdpChefs')||'';}catch(e){}
 function chefLogin(w){
   return `<div class="chef"><h3>👑 Espace des mariés</h3><p class="small" style="text-align:left;margin:0">Vous seuls voyez ce cadre. Entrez votre mot de passe pour gérer les onglets Photos et Merci.</p>
   <div class="q row"><input type="password" id="mdp${w}" autocomplete="current-password" placeholder="Mot de passe" style="flex:1 1 180px"><button type="button" class="chefgo" style="width:auto;margin:0">Déverrouiller</button></div><div class="ko" id="cerr${w}"></div></div>`;
@@ -334,7 +334,7 @@ function setupChef(boot,live,lockTab){
   const call=extra=>live?api(Object.assign({action:'admin',id:boot.code,mdp:MDP},extra))
     :Promise.resolve({ok:true,reglages:JSON.parse(JSON.stringify((extra&&extra.reglages)||REGL||vide))});
   const login=w=>{const m=$('mdp'+w).value;if(!m)return;MDP=m;$('cerr'+w).textContent='…';
-    call().then(d=>{REGL=d.reglages;try{sessionStorage.setItem('mdpChefs',MDP);}catch(e){}render();})
+    call().then(d=>{REGL=d.reglages;try{localStorage.setItem('mdpChefs',MDP);}catch(e){}render();})
       .catch(e=>{MDP='';$('cerr'+w).textContent=(e&&e.message)||'Erreur';});};
   ['P','M'].forEach(w=>{
     $('p'+w).addEventListener('click',e=>{
@@ -347,7 +347,7 @@ function setupChef(boot,live,lockTab){
     });
     $('p'+w).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mdp'+w)login(w);});
   });
-  if(MDP&&live)call().then(d=>{REGL=d.reglages;render();}).catch(()=>{MDP='';render();});else render();
+  if(MDP&&live)call().then(d=>{REGL=d.reglages;render();}).catch(()=>{MDP='';try{localStorage.removeItem('mdpChefs');}catch(e){}render();});else render();
 }
 const start=(boot,live)=>{
 show('demo',!live);
