@@ -15,8 +15,16 @@ const MAX_PAR_DEFAUT = 6;
 // Codes des témoins : eux seuls voient l'onglet « Numéros utiles » sur le site
 const TEMOINS = ['audr04', 'lall06', 'niri05', 'flor23'];
 const ONGLET_NUMEROS = 'Numéros utiles';
-// Liens des albums photo : à remplir ici (dans Apps Script seulement) le moment venu.
-// Tant qu'ils sont vides, l'espace photo du site reste fermé (cadenas).
+// Codes des invités du brunch uniquement
+const BRUNCH = ['laur29', 'laur30', 'yaci31', 'kent32', 'paul33', 'greg34', 'isay35', 'vinc36', 'cole37',
+  'celi38', 'nath39', 'isce40', 'emel41', 'isma42'];
+// « Chefs du mariage » (les mariés) : mêmes infos que les témoins + gestion des onglets Photos et Remerciements
+const CHEFS = ['vict02'];
+// Mot de passe demandé aux mariés pour modifier Photos / Remerciements depuis le site.
+// À remplir seulement dans Apps Script, JAMAIS sur GitHub. Vide = modification impossible.
+const MDP_CHEFS = '';
+// Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
+// Ceux-ci servent seulement de valeur par défaut.
 const PHOTOS_MARIAGE = '';
 const PHOTOS_BRUNCH = '';
 const FUSEAU = 'Europe/Paris';
@@ -105,8 +113,45 @@ function lireFaireP(code) {
   let rep = null;
   try { rep = v[C.json - 1] ? JSON.parse(v[C.json - 1]) : null; } catch (err) {}
   if (rep) { rep.par = String(v[C.par - 1] || ''); rep.maj = formatDate(v[C.maj - 1]); }
-  return { code: code, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE, photos: { mariage: PHOTOS_MARIAGE, brunch: PHOTOS_BRUNCH },
-    numeros: TEMOINS.indexOf(String(code).toLowerCase()) >= 0 ? numerosUtiles() : [] };
+  const type = typeDe(code), g = reglages();
+  const ph = g.photos.ouvert ? { texte: g.photos.texte, mariage: type === 'brunch' ? '' : g.photos.mariage, brunch: g.photos.brunch } : {};
+  const tm = type === 'chef' ? 'temoin' : type;
+  return { code: code, type: type, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE,
+    photos: ph, merci: g.merci.ouvert && g.merci[tm] ? { texte: g.merci[tm] } : {},
+    numeros: type === 'temoin' || type === 'chef' ? numerosUtiles() : [] };
+}
+
+function typeDe(code) {
+  code = String(code || '').toLowerCase();
+  return CHEFS.indexOf(code) >= 0 ? 'chef' : TEMOINS.indexOf(code) >= 0 ? 'temoin' : BRUNCH.indexOf(code) >= 0 ? 'brunch' : 'invite';
+}
+
+// Réglages des onglets Photos et Remerciements (modifiés par les mariés depuis le site)
+function reglages() {
+  let g = {};
+  try { g = JSON.parse(PropertiesService.getScriptProperties().getProperty('REGLAGES') || '{}'); } catch (err) {}
+  const ph = g.photos || {}, me = g.merci || {}, t = x => String(x || '').slice(0, 4000);
+  return {
+    photos: { ouvert: !!ph.ouvert, texte: t(ph.texte), mariage: t(ph.mariage || PHOTOS_MARIAGE), brunch: t(ph.brunch || PHOTOS_BRUNCH) },
+    merci: { ouvert: !!me.ouvert, invite: t(me.invite), temoin: t(me.temoin), brunch: t(me.brunch) }
+  };
+}
+
+function admin(code, p) {
+  if (typeDe(code) !== 'chef' || !trouver(code)) return { erreur: true, message: 'Accès réservé aux mariés' };
+  if (!MDP_CHEFS) return { erreur: true, message: 'Aucun mot de passe défini dans Code.gs (MDP_CHEFS)' };
+  const cache = CacheService.getScriptCache(), n = Number(cache.get('essais') || 0);
+  if (n >= 10) return { erreur: true, message: 'Trop d\'essais, réessayez dans 10 minutes' };
+  if (String(p.mdp || '') !== MDP_CHEFS) { cache.put('essais', String(n + 1), 600); return { erreur: true, message: 'Mot de passe incorrect' }; }
+  if (p.reglages) {
+    const r = p.reglages, url = x => /^https?:\/\//i.test(String(x || '').trim()) ? String(x).trim() : '';
+    const g = {
+      photos: { ouvert: !!(r.photos && r.photos.ouvert), texte: String(r.photos && r.photos.texte || ''), mariage: url(r.photos && r.photos.mariage), brunch: url(r.photos && r.photos.brunch) },
+      merci: { ouvert: !!(r.merci && r.merci.ouvert), invite: String(r.merci && r.merci.invite || ''), temoin: String(r.merci && r.merci.temoin || ''), brunch: String(r.merci && r.merci.brunch || '') }
+    };
+    PropertiesService.getScriptProperties().setProperty('REGLAGES', JSON.stringify(g));
+  }
+  return { ok: true, reglages: reglages() };
 }
 
 // Appelée par la page hébergée sur GitHub (évite le bug Google des comptes multiples)
@@ -117,6 +162,7 @@ function doPost(e) {
     const code = String(p.id || '').trim().toLowerCase();
     if (p.action === 'get') res = lireFaireP(code);
     else if (p.action === 'save') res = enregistrer(code, p.reponse || {});
+    else if (p.action === 'admin') res = admin(code, p);
     else res = { erreur: true, message: 'Action inconnue' };
   } catch (err) {
     res = { erreur: true, message: String(err && err.message || err) };

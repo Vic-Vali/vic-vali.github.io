@@ -72,8 +72,27 @@ header{margin-bottom:18px}
 :root[data-theme=dark] .tabs button[aria-selected=true]{color:#191c12}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-selected=true]{color:#191c12}}
 .infos{text-align:center}
-@media(max-width:440px){.tabs button{font-size:14px;padding:0 6px}}
-@media(max-width:400px){.tabs .lg{display:none}}
+@media(max-width:440px){.tabs{gap:2px}.tabs button{font-size:14px;padding:0 9px}}
+@media(max-width:400px){.tabs button{font-size:13px;padding:0 6px}.tabs .lk{font-size:10px}}
+.tabs button{width:auto;flex:1 0 auto}
+@media(max-width:350px){.tabs button{font-size:12px;padding:0 4px}}
+.mtxt{max-width:520px;margin:10px auto 0;text-align:left}
+.mtxt p{margin:0 0 10px}
+.mtxt a{color:var(--green);font-weight:500;word-break:break-all}
+.sign{font:italic 600 26px "Cormorant Garamond",serif;color:var(--blue);margin-top:14px}
+.chef{max-width:560px;margin:28px auto 0;padding:16px;border:2px dashed #c9a227;border-radius:12px;background:color-mix(in srgb,var(--lemon) 10%,var(--card));text-align:left}
+.chef h3{font:600 23px "Cormorant Garamond",serif;color:var(--blue);margin:0 0 4px}
+.chef .q{margin:12px 0}
+.chef label.sw{display:flex;gap:10px;align-items:center;font-weight:500;cursor:pointer}
+.chef label.sw input{width:22px;height:22px;accent-color:var(--blue)}
+.chef textarea{min-height:110px}
+.chef .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chef .ok{color:var(--green);font-weight:500;font-size:14px}
+.chef .ko{color:#a33;font-size:14px}
+.chef .pv{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.chef .pv button{width:auto;margin:0;min-height:36px;padding:0 10px;font-size:13px;background:var(--soft);color:var(--blue);border:1px solid var(--line);box-shadow:none}
+.chef .pv button[aria-pressed=true]{background:var(--blue);color:#fff}
+@media(max-width:480px){.tabs .lg{display:none}}
 .lock{display:block;width:84px;height:auto;margin:22px auto 6px}
 .albums{display:grid;gap:12px;max-width:520px;margin:20px auto 0}
 .album{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--soft);text-align:left;text-decoration:none;color:var(--ink)}
@@ -130,7 +149,7 @@ button[disabled]{opacity:.6;cursor:wait}
   <svg class="sep" viewBox="0 0 200 26" aria-hidden="true"><path d="M14 14C50 9 80 16 100 13S150 9 186 13" stroke="#7b4a3c" stroke-width="1.3" fill="none" stroke-linecap="round"/><g transform="translate(30 13) rotate(-150) scale(0.8)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(48 11) rotate(-40) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#8c8a2c"/></g><g transform="translate(66 13) rotate(30) scale(0.75)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#2f6e2c"/></g><g transform="translate(84 10) rotate(-60) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(116 10) rotate(-120) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(134 13) rotate(150) scale(0.75)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#2f6e2c"/></g><g transform="translate(152 11) rotate(-140) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#8c8a2c"/></g><g transform="translate(170 13) rotate(-30) scale(0.8)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(100 13)"><g fill="#fffdf6" stroke="#e2dabd" stroke-width=".5"><ellipse cy="-3" rx="2.2" ry="3.2"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(72)"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(144)"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(216)"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(288)"/></g><circle r="1.7" fill="#f2c418"/></g></svg>
   <div class="invit hidden" id="pour"><span class="k">Ce questionnaire est pour</span><strong id="pourNoms"></strong></div>
 </header>
-<nav class="tabs hidden" id="tabs" role="tablist"><button type="button" role="tab" id="tQ" aria-selected="true">Questionnaire</button><button type="button" role="tab" id="tI" aria-selected="false">Infos<span class="lg"> pratiques</span></button><button type="button" role="tab" id="tP" aria-selected="false">Photos <span aria-hidden="true">🔒</span></button></nav>
+<nav class="tabs hidden" id="tabs" role="tablist"><button type="button" role="tab" id="tQ" aria-selected="true">Questionnaire</button><button type="button" role="tab" id="tI" aria-selected="false">Infos<span class="lg"> pratiques</span></button><button type="button" role="tab" id="tP" aria-selected="false">Photos<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tM" aria-selected="false">Merci<span class="lk" aria-hidden="true"> 🔒</span></button></nav>
 <div id="pQ">
   <p class="when">Merci de nous faire parvenir votre réponse avant le 15 février 2027</p>
   <p class="tip">Veuillez compléter un seul questionnaire pour toutes les personnes mentionnées dans votre faire-part.</p>
@@ -171,6 +190,7 @@ button[disabled]{opacity:.6;cursor:wait}
 </div>
 <div id="pI" class="hidden infos"></div>
 <div id="pP" class="hidden infos"></div>
+<div id="pM" class="hidden infos"></div>
 </div></div>
 
 <script>{
@@ -248,24 +268,87 @@ function infosBody(type,contact,numeros){
 <p>Vous êtes conviés au <span class="hl">Brunch Al Sole</span>, qui aura lieu à partir de <span class="hl">11h00</span> à Saint-Chamas (13), 451 avenue Adam de Craponne.</p>
 <p style="margin-top:10px">Si vous le souhaitez, vous pouvez débuter votre journée par la découverte de la ville et de son marché saturnal.</p>${ORN}${mail}
 <p>Pour vos déplacements, privilégiez le covoiturage. Des parkings publics sont à votre disposition dans la ville de Saint-Chamas.</p>${ORN}${PARK_BRUNCH}`+wrapSub(reglesHTML(type),adrList(['brunch']));
-  const heb=type==='temoin'
+  const heb=type==='chef'?'':type==='temoin'
     ?'<p>En tant que témoins, votre hébergement est pris en charge par nos soins du <span class="hl">jeudi 29 avril au dimanche 2 mai</span>.</p>'
     :"<p>Nous ne proposons pas d'hébergement pour la nuit du mariage : pensez à réserver votre logement à proximité.</p>";
   return `${mail}
-<p>Pour vos déplacements, privilégiez le covoiturage. Des parkings publics sont à votre disposition dans la ville de Saint-Chamas. Pour le lieu de réception, il y a un parking juste devant le Clos des Eyssauts.</p>${ORN}${heb}${ORN}
-<p>Respirez l'air de la Provence en visitant Saint-Chamas et ses alentours.</p>${ORN}${PARK_BRUNCH}`+wrapSub(reglesHTML(type),adrList(['mairie','clos','brunch']),type==='temoin'?numHTML(numeros):'');
+<p>Pour vos déplacements, privilégiez le covoiturage. Des parkings publics sont à votre disposition dans la ville de Saint-Chamas. Pour le lieu de réception, il y a un parking juste devant le Clos des Eyssauts.</p>${ORN}${heb?heb+ORN:''}
+<p>Respirez l'air de la Provence en visitant Saint-Chamas et ses alentours.</p>${ORN}${PARK_BRUNCH}`+wrapSub(reglesHTML(type),adrList(['mairie','clos','brunch']),type==='temoin'||type==='chef'?numHTML(numeros):'');
 }
 const LOCK='<svg class="lock" viewBox="0 0 84 96" aria-hidden="true"><path d="M22 42V30a20 20 0 0 1 40 0v12" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round"/><rect x="8" y="40" width="68" height="52" rx="10" fill="var(--blue)"/><circle cx="42" cy="62" r="7" fill="#fdf8e6"/><path d="M39 64h6l2 14h-10z" fill="#fdf8e6"/><path d="M60 52c4-6 10-6 12 0" stroke="#fdf8e6" stroke-width="2" fill="none" opacity=".35"/></svg>';
+const txt=t=>String(t||'').trim().split(/\n+/).filter(l=>l.trim()).map(l=>'<p>'+esc(l).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)+'</p>').join('');
 function photosHTML(type,ph){
   ph=ph||{};
   const al=(k,titre,dates)=>{const u=ph[k];return u?`<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span><b>${titre}</b><small>Ouvrir l'album →</small></span></a>`
     :`<div class="album off"><span class="ic" aria-hidden="true">🔒</span><span><b>${titre}</b><small>${dates}</small></span></div>`;};
   const list=(type==='brunch'?[]:[al('mariage','Photos du mariage','Bientôt disponible')]).concat([al('brunch','Photos du brunch','Bientôt disponible')]);
-  const open=list.some(x=>x.startsWith('<a'));
-  return (open?'<h2>Photos</h2><p>Revivez ces beaux moments avec nous !</p>':LOCK+'<h2 style="margin-top:4px">Photos</h2><p>Cet espace est fermé pour l\'instant.<br>Les photos '+(type==='brunch'?'du brunch':'du mariage et du brunch')+' seront ajoutées ici après la fête : revenez nous voir avec le même QR code !</p>')+'<div class="albums">'+list.join('')+'</div>';
+  const open=list.some(x=>x.startsWith('<a'))||!!ph.texte;
+  return (open?'<h2>Photos</h2>'+(ph.texte?'<div class="mtxt" style="text-align:center">'+txt(ph.texte)+'</div>':'<p>Revivez ces beaux moments avec nous !</p>'):LOCK+'<h2 style="margin-top:4px">Photos</h2><p>Cet espace est fermé pour l\'instant.<br>Les photos '+(type==='brunch'?'du brunch':'du mariage et du brunch')+' seront ajoutées ici après la fête : revenez nous voir avec le même QR code !</p>')+'<div class="albums">'+list.join('')+'</div>';
 }
-function tab(k){[['tQ','pQ'],['tI','pI'],['tP','pP']].forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===k);show(pn,i===k);});}
-$('tQ').addEventListener('click',()=>tab(0));$('tI').addEventListener('click',()=>tab(1));$('tP').addEventListener('click',()=>tab(2));
+function merciHTML(me){
+  me=me||{};
+  if(!me.texte)return LOCK+'<h2 style="margin-top:4px">Remerciements</h2><p>Cet espace est fermé pour l\'instant.<br>Un petit mot de notre part vous attendra ici après la fête : revenez nous voir avec le même QR code !</p>';
+  return '<h2>Merci</h2>'+ORN+'<div class="mtxt">'+txt(me.texte)+'</div><p class="sign">Victor &amp; Valiha</p>';
+}
+// ---------- Espace des mariés (chefs du mariage) ----------
+const AUD={invite:'Invités',temoin:'Témoins',brunch:'Brunch'};
+const AUDL={invite:'les invités',temoin:'les témoins',brunch:'les invités du brunch'};
+let REGL=null,MDP='';
+try{MDP=sessionStorage.getItem('mdpChefs')||'';}catch(e){}
+function chefLogin(w){
+  return `<div class="chef"><h3>👑 Espace des mariés</h3><p class="small" style="text-align:left;margin:0">Vous seuls voyez ce cadre. Entrez votre mot de passe pour gérer les onglets Photos et Merci.</p>
+  <div class="q row"><input type="password" id="mdp${w}" autocomplete="current-password" placeholder="Mot de passe" style="flex:1 1 180px"><button type="button" class="chefgo" style="width:auto;margin:0">Déverrouiller</button></div><div class="ko" id="cerr${w}"></div></div>`;
+}
+const pvBtns=()=>'<div class="q pv" role="group" aria-label="Aperçu"><span class="small" style="margin-right:4px">Voir comme :</span>'+Object.keys(AUD).map(k=>`<button type="button" data-pv="${k}">${AUD[k]}</button>`).join('')+'</div>';
+function chefPhotos(){const p=REGL.photos;return `<div class="chef"><h3>👑 Gérer les photos</h3><p class="small" style="text-align:left;margin:0">Vous seuls voyez ce cadre. Au-dessus : ce que voient vos invités.</p>
+  ${pvBtns()}
+  <div class="q"><label class="sw"><input type="checkbox" id="cpOuv" ${p.ouvert?'checked':''}> Ouvrir l'espace photos pour tout le monde</label></div>
+  <div class="q"><label for="cpTxt">Votre texte</label><textarea id="cpTxt" maxlength="4000" placeholder="Ex. : Merci d'avoir été là ! Voici les photos de notre journée…">${esc(p.texte)}</textarea></div>
+  <div class="q"><label for="cpMar">Lien de l'album du mariage</label><input type="text" id="cpMar" inputmode="url" placeholder="https://…" value="${esc(p.mariage)}"><small>Les invités du brunch ne le voient pas.</small></div>
+  <div class="q"><label for="cpBru">Lien de l'album du brunch</label><input type="text" id="cpBru" inputmode="url" placeholder="https://…" value="${esc(p.brunch)}"></div>
+  <div class="row"><button type="button" class="chefsave" style="width:auto;margin:0">Enregistrer</button><span id="cokP"></span></div></div>`;}
+function chefMerci(){const m=REGL.merci;return `<div class="chef"><h3>👑 Gérer les remerciements</h3><p class="small" style="text-align:left;margin:0">Vous seuls voyez ce cadre. Un texte par groupe : un groupe sans texte reste fermé.</p>
+  ${pvBtns()}
+  <div class="q"><label class="sw"><input type="checkbox" id="cmOuv" ${m.ouvert?'checked':''}> Ouvrir les remerciements</label></div>
+  ${Object.keys(AUD).map(k=>`<div class="q"><label for="cm_${k}">Pour ${AUDL[k]}</label><textarea id="cm_${k}" maxlength="4000">${esc(m[k])}</textarea></div>`).join('')}
+  <div class="row"><button type="button" class="chefsave" style="width:auto;margin:0">Enregistrer</button><span id="cokM"></span></div></div>`;}
+function readForm(){
+  const v=id=>$(id)?$(id).value.trim():'';
+  if($('cpOuv'))REGL.photos={ouvert:$('cpOuv').checked,texte:v('cpTxt'),mariage:v('cpMar'),brunch:v('cpBru')};
+  if($('cmOuv'))REGL.merci={ouvert:$('cmOuv').checked,invite:v('cm_invite'),temoin:v('cm_temoin'),brunch:v('cm_brunch')};
+}
+const pubPhotos=aud=>{const p=REGL.photos;return photosHTML(aud,p.ouvert?{texte:p.texte,mariage:aud==='brunch'?'':p.mariage,brunch:p.brunch}:{});};
+const pubMerci=aud=>{const m=REGL.merci;return merciHTML(m.ouvert&&m[aud]?{texte:m[aud]}:{});};
+function tab(k){[['tQ','pQ'],['tI','pI'],['tP','pP'],['tM','pM']].forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===k);show(pn,i===k);});}
+$('tQ').addEventListener('click',()=>tab(0));$('tI').addEventListener('click',()=>tab(1));$('tP').addEventListener('click',()=>tab(2));$('tM').addEventListener('click',()=>tab(3));
+function setupChef(boot,live,lockTab){
+  const pv={P:'invite',M:'temoin'};
+  const render=()=>{
+    if(!REGL){['P','M'].forEach(w=>{if(!$('mdp'+w))$('p'+w).insertAdjacentHTML('beforeend',chefLogin(w));});return;}
+    $('pP').innerHTML=pubPhotos(pv.P)+chefPhotos();
+    $('pM').innerHTML=pubMerci(pv.M)+chefMerci();
+    ['P','M'].forEach(w=>$('p'+w).querySelectorAll('[data-pv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===pv[w])));
+    lockTab('tP',REGL.photos.ouvert);lockTab('tM',REGL.merci.ouvert);
+  };
+  const vide={photos:{ouvert:false,texte:'',mariage:'',brunch:''},merci:{ouvert:false,invite:'',temoin:'',brunch:''}};
+  const call=extra=>live?api(Object.assign({action:'admin',id:boot.code,mdp:MDP},extra))
+    :Promise.resolve({ok:true,reglages:JSON.parse(JSON.stringify((extra&&extra.reglages)||REGL||vide))});
+  const login=w=>{const m=$('mdp'+w).value;if(!m)return;MDP=m;$('cerr'+w).textContent='…';
+    call().then(d=>{REGL=d.reglages;try{sessionStorage.setItem('mdpChefs',MDP);}catch(e){}render();})
+      .catch(e=>{MDP='';$('cerr'+w).textContent=(e&&e.message)||'Erreur';});};
+  ['P','M'].forEach(w=>{
+    $('p'+w).addEventListener('click',e=>{
+      const t=e.target.closest('button');if(!t)return;
+      if(t.classList.contains('chefgo'))login(w);
+      else if(t.dataset.pv){readForm();pv[w]=t.dataset.pv;render();}
+      else if(t.classList.contains('chefsave')){readForm();t.disabled=true;const ok=$('cok'+w);ok.className='';ok.textContent='Enregistrement…';
+        call({reglages:REGL}).then(d=>{REGL=d.reglages;render();const o=$('cok'+w);o.className='ok';o.textContent='✓ Enregistré, c\'est en ligne';})
+          .catch(e=>{t.disabled=false;ok.className='ko';ok.textContent="L'enregistrement n'a pas marché : "+((e&&e.message)||e);});}
+    });
+    $('p'+w).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mdp'+w)login(w);});
+  });
+  if(MDP&&live)call().then(d=>{REGL=d.reglages;render();}).catch(()=>{MDP='';render();});else render();
+}
 const start=(boot,live)=>{
 show('demo',!live);
 const MAX=Math.min(Math.max(+boot.max||6,1),10);
@@ -347,9 +430,14 @@ if(boot.erreur){show('oops',true);}
 else{
   if(boot.noms){$('pourNoms').textContent=boot.noms;show('pour',true);}
   const c=String(boot.code||'').toLowerCase(),qv=new URLSearchParams(location.search).get('v');
-  const type=qv||(TEMOINS.includes(c)?'temoin':BRUNCH.includes(c)?'brunch':'invite');
-  $('pI').innerHTML=infosHTML(type,boot.contact||'',boot.numeros);$('pP').innerHTML=photosHTML(type,boot.photos);show('tabs',true);
-  if(location.hash==='#infos')tab(1);if(location.hash==='#photos')tab(2);
+  const type=qv||boot.type||(TEMOINS.includes(c)?'temoin':BRUNCH.includes(c)?'brunch':'invite');
+  $('pI').innerHTML=infosHTML(type,boot.contact||'',boot.numeros);
+  const lockTab=(t,open)=>$(t).querySelector('.lk').style.display=open?'none':'';
+  $('pP').innerHTML=photosHTML(type==='chef'?'temoin':type,boot.photos);$('pM').innerHTML=merciHTML(boot.merci);
+  lockTab('tP',/class="album" href|class="mtxt"/.test($('pP').innerHTML));lockTab('tM',!!(boot.merci&&boot.merci.texte));
+  show('tabs',true);
+  if(type==='chef')setupChef(boot,live,lockTab);
+  if(location.hash==='#infos')tab(1);if(location.hash==='#photos')tab(2);if(location.hash==='#merci')tab(3);
   fill(boot.reponse);show('f',true);
 }
 

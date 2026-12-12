@@ -50,3 +50,12 @@ Ne modifie pas la dernière colonne (cachée) : elle sert à réafficher les ré
 ## Si tu modifies le code plus tard
 Déployer > Gérer les déploiements > crayon > Version : « Nouvelle version » > Déployer.
 L'adresse ne change pas, donc les QR codes restent bons.
+
+## Espace des mariés (onglets Photos et Merci)
+
+- Le lien de votre faire-part (code VICT02) vous donne le rôle « chefs du mariage » : vous voyez les mêmes infos que les témoins (dont les prestataires) et, en bas des onglets **Photos** et **Merci**, un cadre « 👑 Espace des mariés ».
+- Il faut un mot de passe : il se règle dans Code.gs, ligne `const MDP_CHEFS = '...'` (dans Apps Script uniquement, jamais sur GitHub). Après un changement : Déployer → Gérer les déploiements → crayon → Nouvelle version.
+- **Photos** : case « Ouvrir l'espace photos pour tout le monde », votre texte, le lien de l'album du mariage et celui du brunch (les invités du brunch ne voient que le brunch). Enregistrer → c'est en ligne tout de suite.
+- **Merci** : case « Ouvrir les remerciements » et un texte pour les invités, un pour les témoins, un pour les invités du brunch. Un groupe sans texte garde le cadenas.
+- Les boutons « Voir comme » montrent ce que voit chaque groupe.
+- Les réglages sont gardés dans Apps Script (Paramètres du projet → Propriétés du script → REGLAGES).
