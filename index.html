@@ -103,6 +103,11 @@ header{margin-bottom:18px}
 .album .ic{flex:none;font-size:26px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--lemon) 30%,var(--card))}
 .album.off{opacity:.75}
 a.album:hover{border-color:var(--green)}
+.album.big{display:block;padding:0;overflow:hidden}
+.album.big img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--soft)}
+.album.big .albt{display:block;padding:12px 16px 14px}
+.album small{display:block}
+.album .ogt{color:var(--ink);font-size:14.5px}
 .infos h2{font:400 clamp(34px,9vw,46px)/1.1 Italiana,serif;color:var(--blue);margin:22px 0 6px}
 .infos p{margin:0 auto;max-width:520px;text-wrap:pretty}
 .infos .orn{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto}
@@ -278,11 +283,13 @@ function infosBody(type,contact,numeros){
 <p>Respirez l'air de la Provence en visitant Saint-Chamas et ses alentours.</p>${ORN}${PARK_BRUNCH}`+wrapSub(reglesHTML(type),adrList(['mairie','clos','brunch']),type==='temoin'||type==='chef'?numHTML(numeros):'');
 }
 const LOCK='<svg class="lock" viewBox="0 0 84 96" aria-hidden="true"><path d="M22 42V30a20 20 0 0 1 40 0v12" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round"/><rect x="8" y="40" width="68" height="52" rx="10" fill="var(--blue)"/><circle cx="42" cy="62" r="7" fill="#fdf8e6"/><path d="M39 64h6l2 14h-10z" fill="#fdf8e6"/><path d="M60 52c4-6 10-6 12 0" stroke="#fdf8e6" stroke-width="2" fill="none" opacity=".35"/></svg>';
-const txt=t=>String(t||'').trim().split(/\n+/).filter(l=>l.trim()).map(l=>'<p>'+esc(l).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)+'</p>').join('');
+const txt=t=>String(t||'').trim().split(/\n+/).filter(l=>l.trim()).map(l=>'<p>'+esc(l).replace(/ ([!?:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)+'</p>').join('');
 function photosHTML(type,ph){
   ph=ph||{};
-  const al=(k,titre,dates)=>{const u=ph[k];return u?`<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span><b>${titre}</b><small>Ouvrir l'album →</small></span></a>`
-    :`<div class="album off"><span class="ic" aria-hidden="true">🔒</span><span><b>${titre}</b><small>${dates}</small></span></div>`;};
+  const ap=ph.apercu||{};
+  const al=(k,titre,dates)=>{const u=ph[k],a=ap[k];if(!u)return `<div class="album off"><span class="ic" aria-hidden="true">🔒</span><span><b>${titre}</b><small>${dates}</small></span></div>`;
+    if(a&&a.image)return `<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${titre}</b>${a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;
+    return `<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span><b>${titre}</b>${a&&a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;};
   const list=(type==='brunch'?[]:[al('mariage','Photos du mariage','Bientôt disponible')]).concat([al('brunch','Photos du brunch','Bientôt disponible')]);
   const open=list.some(x=>x.startsWith('<a'))||!!ph.texte;
   return (open?'<h2>Photos</h2>'+(ph.texte?'<div class="mtxt" style="text-align:center">'+txt(ph.texte)+'</div>':'<p>Revivez ces beaux moments avec nous !</p>'):LOCK+'<h2 style="margin-top:4px">Photos</h2><p>Cet espace est fermé pour l\'instant.<br>Les photos '+(type==='brunch'?'du brunch':'du mariage et du brunch')+' seront ajoutées ici après la fête : revenez nous voir avec le même QR code !</p>')+'<div class="albums">'+list.join('')+'</div>';
@@ -302,10 +309,10 @@ function chefLogin(w){
   <div class="q row"><input type="password" id="mdp${w}" autocomplete="current-password" placeholder="Mot de passe" style="flex:1 1 180px"><button type="button" class="chefgo" style="width:auto;margin:0">Déverrouiller</button></div><div class="ko" id="cerr${w}"></div></div>`;
 }
 const pvBtns=()=>'<div class="q pv" role="group" aria-label="Aperçu"><span class="small" style="margin-right:4px">Voir comme :</span>'+Object.keys(AUD).map(k=>`<button type="button" data-pv="${k}">${AUD[k]}</button>`).join('')+'</div>';
-function chefPhotos(){const p=REGL.photos;return `<div class="chef"><h3>👑 Gérer les photos</h3><p class="small" style="text-align:left;margin:0">Vous seuls voyez ce cadre. Au-dessus : ce que voient vos invités.</p>
+function chefPhotos(){const p=REGL.photos;return `<div class="chef"><h3>👑 Gérer les photos</h3><p class="small" style="text-align:left;margin:0">Vous seuls voyez ce cadre. Au-dessus : l'aperçu de ce que verront vos invités. L'aperçu de l'album apparaît quand vous collez un lien.</p>
   ${pvBtns()}
   <div class="q"><label class="sw"><input type="checkbox" id="cpOuv" ${p.ouvert?'checked':''}> Ouvrir l'espace photos pour tout le monde</label></div>
-  <div class="q"><label for="cpTxt">Votre texte</label><textarea id="cpTxt" maxlength="4000" placeholder="Ex. : Merci d'avoir été là ! Voici les photos de notre journée…">${esc(p.texte)}</textarea></div>
+  ${Object.keys(AUD).map(k=>`<div class="q"><label for="cp_${k}">Texte pour ${AUDL[k]}</label><textarea id="cp_${k}" maxlength="4000" placeholder="Ex. : Merci d'avoir été là ! Voici les photos de notre journée…">${esc(p.textes[k])}</textarea></div>`).join('')}
   <div class="q"><label for="cpMar">Lien de l'album du mariage</label><input type="text" id="cpMar" inputmode="url" placeholder="https://…" value="${esc(p.mariage)}"><small>Les invités du brunch ne le voient pas.</small></div>
   <div class="q"><label for="cpBru">Lien de l'album du brunch</label><input type="text" id="cpBru" inputmode="url" placeholder="https://…" value="${esc(p.brunch)}"></div>
   <div class="row"><button type="button" class="ghost chefvoir" style="width:auto;margin:0">Voir l'aperçu ↑</button><button type="button" class="chefsave" style="width:auto;margin:0">Enregistrer</button><span id="cokP"></span></div></div>`;}
@@ -316,14 +323,16 @@ function chefMerci(){const m=REGL.merci;return `<div class="chef"><h3>👑 Gére
   <div class="row"><button type="button" class="ghost chefvoir" style="width:auto;margin:0">Voir l'aperçu ↑</button><button type="button" class="chefsave" style="width:auto;margin:0">Enregistrer</button><span id="cokM"></span></div></div>`;}
 function readForm(){
   const v=id=>$(id)?$(id).value.trim():'';
-  if($('cpOuv'))REGL.photos={ouvert:$('cpOuv').checked,texte:v('cpTxt'),mariage:v('cpMar'),brunch:v('cpBru')};
+  if($('cpOuv')){const ap=REGL.photos.apercu||{};REGL.photos={ouvert:$('cpOuv').checked,textes:{invite:v('cp_invite'),temoin:v('cp_temoin'),brunch:v('cp_brunch')},mariage:v('cpMar'),brunch:v('cpBru'),
+    apercu:{mariage:v('cpMar')?ap.mariage||null:null,brunch:v('cpBru')?ap.brunch||null:null}};}
   if($('cmOuv'))REGL.merci={ouvert:$('cmOuv').checked,invite:v('cm_invite'),temoin:v('cm_temoin'),brunch:v('cm_brunch')};
 }
 let SAVED=null;
+const DEMO_IMG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7b8"/><stop offset="1" stop-color="#f1d58a"/></linearGradient></defs><rect width="320" height="180" fill="url(#s)"/><circle cx="240" cy="60" r="26" fill="#fff4c4"/><path d="M0 130Q80 100 160 120T320 110V180H0Z" fill="#a9b97f"/><path d="M0 150Q100 130 200 145T320 140V180H0Z" fill="#7f9658"/><path d="M60 140C64 110 66 90 70 70C74 90 76 110 80 140Z" fill="#34502f"/><path d="M250 138C253 115 255 100 258 85C261 100 263 115 266 138Z" fill="#34502f"/><text x="160" y="40" text-anchor="middle" font-family="serif" font-size="18" fill="#4d6b26">exemple</text></svg>');
 const same=k=>JSON.stringify(REGL[k])===JSON.stringify(SAVED&&SAVED[k]);
 const pvNote=(k,shown)=>{const live=same(k)&&REGL[k].ouvert;
   return `<div class="pvn ${live?'on':''}">${live?'✓ C\'est ce que voient vos invités':'👀 Aperçu : vos invités ne voient pas encore ça.'+(REGL[k].ouvert?' Cliquez sur « Enregistrer » pour le mettre en ligne.':' Cochez « Ouvrir… » puis « Enregistrer » pour le mettre en ligne.')}</div>`;};
-const pubPhotos=aud=>{const p=REGL.photos,has=p.texte||p.mariage||p.brunch;return pvNote('photos')+photosHTML(aud,has?{texte:p.texte,mariage:aud==='brunch'?'':p.mariage,brunch:p.brunch}:{});};
+const pubPhotos=aud=>{const p=REGL.photos,has=p.textes[aud]||p.mariage||p.brunch;return pvNote('photos')+photosHTML(aud,has?{texte:p.textes[aud],mariage:aud==='brunch'?'':p.mariage,brunch:p.brunch,apercu:p.apercu}:{});};
 const pubMerci=aud=>{const m=REGL.merci;return pvNote('merci')+merciHTML(m[aud]?{texte:m[aud]}:{});};
 function tab(k){[['tQ','pQ'],['tI','pI'],['tP','pP'],['tM','pM']].forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===k);show(pn,i===k);});}
 $('tQ').addEventListener('click',()=>tab(0));$('tI').addEventListener('click',()=>tab(1));$('tP').addEventListener('click',()=>tab(2));$('tM').addEventListener('click',()=>tab(3));
@@ -337,7 +346,7 @@ function setupChef(boot,live,lockTab){
     lockTab('tP',SAVED.photos.ouvert);lockTab('tM',SAVED.merci.ouvert);
   };
   const got=d=>{REGL=d.reglages;SAVED=JSON.parse(JSON.stringify(REGL));};
-  const vide={photos:{ouvert:false,texte:'',mariage:'',brunch:''},merci:{ouvert:false,invite:'',temoin:'',brunch:''}};
+  const vide={photos:{ouvert:false,textes:{invite:'',temoin:'',brunch:''},mariage:'',brunch:'',apercu:{mariage:null,brunch:null}},merci:{ouvert:false,invite:'',temoin:'',brunch:''}};
   const call=extra=>live?api(Object.assign({action:'admin',id:boot.code,mdp:MDP},extra))
     :Promise.resolve({ok:true,reglages:JSON.parse(JSON.stringify((extra&&extra.reglages)||REGL||vide))});
   const login=w=>{const m=$('mdp'+w).value;if(!m)return;MDP=m;$('cerr'+w).textContent='…';
@@ -354,7 +363,12 @@ function setupChef(boot,live,lockTab){
           .catch(e=>{t.disabled=false;ok.className='ko';ok.textContent="L'enregistrement n'a pas marché : "+((e&&e.message)||e);});}
     });
     $('p'+w).addEventListener('input',e=>{if(!e.target.closest('.chef')||e.target.id==='mdp'+w)return;readForm();$('pub'+w).innerHTML=w==='P'?pubPhotos(pv.P):pubMerci(pv.M);const o=$('cok'+w);if(o){o.className='';o.textContent='';}const b=$('p'+w).querySelector('.chefsave');if(b)b.disabled=false;});
-    $('p'+w).addEventListener('change',e=>{if(e.target.type==='checkbox'){readForm();$('pub'+w).innerHTML=w==='P'?pubPhotos(pv.P):pubMerci(pv.M);}});
+    $('p'+w).addEventListener('change',e=>{
+      const lk={cpMar:'mariage',cpBru:'brunch'}[e.target.id];
+      if(lk){const u=e.target.value.trim();readForm();REGL.photos.apercu[lk]=null;$('pubP').innerHTML=pubPhotos(pv.P);if(!/^https:\/\//i.test(u))return;
+        (live?call({apercu:u}):Promise.resolve({apercu:{titre:'Album partagé · '+u.replace(/^https:\/\//,'').slice(0,40),image:DEMO_IMG}}))
+          .then(d=>{if(!REGL||REGL.photos[lk]!==u)return;REGL.photos.apercu[lk]=d.apercu;$('pubP').innerHTML=pubPhotos(pv.P);}).catch(()=>{});}
+      if(e.target.type==='checkbox'){readForm();$('pub'+w).innerHTML=w==='P'?pubPhotos(pv.P):pubMerci(pv.M);}});
     $('p'+w).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mdp'+w)login(w);});
   });
   if(MDP&&live)call().then(d=>{got(d);render();}).catch(()=>{MDP='';try{localStorage.removeItem('mdpChefs');}catch(e){}render();});else render();

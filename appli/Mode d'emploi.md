@@ -55,7 +55,9 @@ L'adresse ne change pas, donc les QR codes restent bons.
 
 - Le lien de votre faire-part (code VICT02) vous donne le rôle « chefs du mariage » : vous voyez les mêmes infos que les témoins (dont les prestataires) et, en bas des onglets **Photos** et **Merci**, un cadre « 👑 Espace des mariés ».
 - Il faut un mot de passe : il se règle dans Code.gs, ligne `const MDP_CHEFS = '...'` (dans Apps Script uniquement, jamais sur GitHub). Après un changement : Déployer → Gérer les déploiements → crayon → Nouvelle version.
-- **Photos** : case « Ouvrir l'espace photos pour tout le monde », votre texte, le lien de l'album du mariage et celui du brunch (les invités du brunch ne voient que le brunch). Enregistrer → c'est en ligne tout de suite.
+- **Photos** : case « Ouvrir l'espace photos pour tout le monde », un texte par groupe (invités / témoins / brunch), le lien de l'album du mariage et celui du brunch (les invités du brunch ne voient que le brunch). Quand vous collez un lien, l'aperçu de l'album (photo de couverture + titre) s'affiche. Enregistrer → c'est en ligne tout de suite.
+- Les aperçus de liens demandent une autorisation Google une seule fois : dans l'éditeur Apps Script, choisir la fonction `autoriserApercus` puis Exécuter, et accepter.
+- Tout ce que vous tapez s'affiche en aperçu au-dessus (bandeau jaune) ; rien n'est visible des invités avant « Enregistrer » avec la case cochée (bandeau vert).
 - **Merci** : case « Ouvrir les remerciements » et un texte pour les invités, un pour les témoins, un pour les invités du brunch. Un groupe sans texte garde le cadenas.
 - Les boutons « Voir comme » montrent ce que voit chaque groupe.
 - Les réglages sont gardés dans Apps Script (Paramètres du projet → Propriétés du script → REGLAGES).

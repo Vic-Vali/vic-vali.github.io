@@ -114,8 +114,9 @@ function lireFaireP(code) {
   try { rep = v[C.json - 1] ? JSON.parse(v[C.json - 1]) : null; } catch (err) {}
   if (rep) { rep.par = String(v[C.par - 1] || ''); rep.maj = formatDate(v[C.maj - 1]); }
   const type = typeDe(code), g = reglages();
-  const ph = g.photos.ouvert ? { texte: g.photos.texte, mariage: type === 'brunch' ? '' : g.photos.mariage, brunch: g.photos.brunch } : {};
-  const tm = type === 'chef' ? 'temoin' : type;
+  const tm = type === 'chef' ? 'temoin' : type, P = g.photos;
+  const ph = P.ouvert ? { texte: P.textes[tm], mariage: type === 'brunch' ? '' : P.mariage, brunch: P.brunch,
+    apercu: { mariage: type === 'brunch' ? null : P.apercu.mariage, brunch: P.apercu.brunch } } : {};
   return { code: code, type: type, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE,
     photos: ph, merci: g.merci.ouvert && g.merci[tm] ? { texte: g.merci[tm] } : {},
     numeros: type === 'temoin' || type === 'chef' ? numerosUtiles() : [] };
@@ -132,7 +133,8 @@ function reglages() {
   try { g = JSON.parse(PropertiesService.getScriptProperties().getProperty('REGLAGES') || '{}'); } catch (err) {}
   const ph = g.photos || {}, me = g.merci || {}, t = x => String(x || '').slice(0, 4000);
   return {
-    photos: { ouvert: !!ph.ouvert, texte: t(ph.texte), mariage: t(ph.mariage || PHOTOS_MARIAGE), brunch: t(ph.brunch || PHOTOS_BRUNCH) },
+    photos: { ouvert: !!ph.ouvert, textes: { invite: t((ph.textes || {}).invite || ph.texte), temoin: t((ph.textes || {}).temoin || ph.texte), brunch: t((ph.textes || {}).brunch || ph.texte) },
+      mariage: t(ph.mariage || PHOTOS_MARIAGE), brunch: t(ph.brunch || PHOTOS_BRUNCH), apercu: { mariage: (ph.apercu || {}).mariage || null, brunch: (ph.apercu || {}).brunch || null } },
     merci: { ouvert: !!me.ouvert, invite: t(me.invite), temoin: t(me.temoin), brunch: t(me.brunch) }
   };
 }
@@ -145,14 +147,38 @@ function admin(code, p) {
   if (String(p.mdp || '') !== MDP_CHEFS) { cache.put('essais', String(n + 1), 600); return { erreur: true, message: 'Mot de passe incorrect' }; }
   if (p.reglages) {
     const r = p.reglages, url = x => /^https?:\/\//i.test(String(x || '').trim()) ? String(x).trim() : '';
+    const rp = r.photos || {}, tx = rp.textes || {}, mar = url(rp.mariage), bru = url(rp.brunch);
     const g = {
-      photos: { ouvert: !!(r.photos && r.photos.ouvert), texte: String(r.photos && r.photos.texte || ''), mariage: url(r.photos && r.photos.mariage), brunch: url(r.photos && r.photos.brunch) },
+      photos: { ouvert: !!rp.ouvert, textes: { invite: String(tx.invite || ''), temoin: String(tx.temoin || ''), brunch: String(tx.brunch || '') },
+        mariage: mar, brunch: bru, apercu: { mariage: apercuLien(mar), brunch: apercuLien(bru) } },
       merci: { ouvert: !!(r.merci && r.merci.ouvert), invite: String(r.merci && r.merci.invite || ''), temoin: String(r.merci && r.merci.temoin || ''), brunch: String(r.merci && r.merci.brunch || '') }
     };
     PropertiesService.getScriptProperties().setProperty('REGLAGES', JSON.stringify(g));
   }
+  if (p.apercu !== undefined) return { ok: true, apercu: apercuLien(p.apercu) };
   return { ok: true, reglages: reglages() };
 }
+
+// Aperçu d'un lien (photo de couverture + titre), comme dans WhatsApp
+function apercuLien(url) {
+  url = String(url || '').trim();
+  if (!/^https:\/\//i.test(url)) return null;
+  const cache = CacheService.getScriptCache(), cle = 'ap' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, url));
+  const c = cache.get(cle); if (c) return JSON.parse(c);
+  let res = null;
+  try {
+    const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; facebookexternalhit/1.1)' } });
+    const h = r.getContentText().slice(0, 300000);
+    const meta = k => { const m = h.match(new RegExp('<meta[^>]+(?:property|name)=["\']' + k + '["\'][^>]*content=["\']([^"\']*)', 'i')) || h.match(new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name)=["\']' + k + '["\']', 'i')); return m ? m[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"') : ''; };
+    const img = meta('og:image'), titre = meta('og:title') || ((h.match(/<title>([^<]*)/i) || [])[1] || '');
+    res = { titre: titre.trim().slice(0, 150), image: /^https:\/\//i.test(img) ? img : '' };
+  } catch (err) { res = { titre: '', image: '' }; }
+  cache.put(cle, JSON.stringify(res), 21600);
+  return res;
+}
+
+// À lancer une fois depuis l'éditeur (bouton Exécuter) pour autoriser les aperçus de liens
+function autoriserApercus() { Logger.log(JSON.stringify(apercuLien('https://www.google.com'))); }
 
 // Appelée par la page hébergée sur GitHub (évite le bug Google des comptes multiples)
 function doPost(e) {
