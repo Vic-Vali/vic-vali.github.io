@@ -164,7 +164,18 @@ function admin(code, p) {
     PropertiesService.getScriptProperties().setProperty('REGLAGES', JSON.stringify(g));
   }
   if (p.apercu !== undefined) return { ok: true, apercu: apercuLien(p.apercu) };
-  return { ok: true, reglages: reglages() };
+  const out = { ok: true, reglages: reglages() };
+  if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); }
+  return out;
+}
+
+// Onglet « Infos techniques » des mariés : tous les faire-parts, leurs liens et leurs réponses
+function tableau() {
+  const sh = feuille(); if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, C.maj).getDisplayValues()
+    .map((v, i) => ({ ligne: i + 2, code: v[C.code - 1], noms: v[C.noms - 1], max: v[C.max - 1], lien: v[C.lien - 1], statut: v[C.statut - 1],
+      nb: v[C.nb - 1], pers: v[C.pers - 1], email: v[C.email - 1], msg: v[C.msg - 1], par: v[C.par - 1], maj: v[C.maj - 1], type: typeDe(v[C.code - 1]) }))
+    .filter(r => String(r.noms).trim());
 }
 
 // Aperçu d'un lien (photo de couverture + titre), comme dans WhatsApp

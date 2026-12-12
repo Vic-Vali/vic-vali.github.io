@@ -36,7 +36,7 @@ h2{font:600 26px/1.15 "Cormorant Garamond",serif;margin:34px 0 4px;color:var(--g
 .q>label,.q>.lab{display:block;font-weight:500;margin-bottom:6px}
 .q small{display:block;color:var(--mute);font-size:14px;margin:-4px 0 8px}
 .req{color:var(--blue)}
-input[type=text],input[type=email],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:11px 12px;min-height:44px}
+input[type=text],input[type=email],input[type=search],input[type=password],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:11px 12px;min-height:44px}
 textarea{min-height:84px;resize:vertical}
 input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
 .opts{display:grid;gap:6px}
@@ -71,12 +71,16 @@ header{margin-bottom:18px}
 .tabs button[aria-selected=true]{background:var(--blue);color:#fff;box-shadow:inset 0 -2px 0 rgb(0 0 0/.15)}
 :root[data-theme=dark] .tabs button[aria-selected=true]{color:#191c12}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-selected=true]{color:#191c12}}
+:root[data-theme=dark] .xl th,:root[data-theme=dark] .pv button[aria-pressed=true]{color:#191c12}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .xl th,:root:not([data-theme=light]) .pv button[aria-pressed=true]{color:#191c12}}
 :root[data-theme=dark] .tabs button:not([aria-selected=true]),:root[data-theme=dark] button.ghost,:root[data-theme=dark] .chef .pv button:not([aria-pressed=true]),:root[data-theme=dark] .subtabs button{color:var(--blue)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button:not([aria-selected=true]),:root:not([data-theme=light]) button.ghost,:root:not([data-theme=light]) .chef .pv button:not([aria-pressed=true]),:root:not([data-theme=light]) .subtabs button{color:var(--blue)}}
 .infos{text-align:center}
 @media(max-width:440px){.tabs{gap:2px}.tabs button{font-size:14px;padding:0 9px}}
 @media(max-width:400px){.tabs button{font-size:13px;padding:0 6px}.tabs .lk{font-size:10px}}
 .tabs button{width:auto;flex:1 0 auto}
+@media(max-width:440px){.tabs.five button{padding:0 5px}}
+@media(max-width:400px){.tabs.five button{font-size:12px;padding:0 3px}.tabs.five .lk{display:none}}
 @media(max-width:350px){.tabs button{font-size:12px;padding:0 4px}}
 .mtxt{max-width:520px;margin:10px auto 0;text-align:left}
 .mtxt p{margin:0 0 10px}
@@ -94,6 +98,34 @@ header{margin-bottom:18px}
 .chef .pv{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .chef .pv button{width:auto;margin:0;min-height:36px;padding:0 10px;font-size:13px;background:var(--soft);color:var(--blue);border:1px solid var(--line);box-shadow:none}
 .chef .pv button[aria-pressed=true]{background:var(--blue);color:#fff}
+.tiles4{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;max-width:560px;margin:14px auto}
+.tile{padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.tile b{display:block;font:600 28px/1.1 "Cormorant Garamond",serif;color:var(--blue)}
+.tile small{color:var(--mute);font-size:12.5px}
+.tile.oui b{color:#2f7a2a}.tile.non b{color:#b3261e}.tile.att b{color:#8a6d00}
+.tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:560px;margin:0 auto}
+.tbar input{flex:1 1 220px}
+.tbar .seg{display:flex;gap:4px}
+.pv.seg button{width:auto;margin:0;min-height:40px;padding:0 14px;font-size:14px;background:var(--soft);color:var(--blue);border:1px solid var(--line);box-shadow:none}
+.pv.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.tl{list-style:none;padding:0;margin:12px auto 0;max-width:560px;display:grid;gap:8px;text-align:left}
+.tl li{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--soft)}
+.tlh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tlh b{font-weight:600;color:var(--blue)}
+.tl small{display:block;color:var(--mute);font-size:13px;margin:2px 0 6px}
+.tll{display:flex;gap:8px;align-items:center}
+.tll a{flex:1;min-width:0;color:var(--green);font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tll .cp{width:auto;margin:0;min-height:34px;padding:0 12px;font-size:13px;box-shadow:none}
+.st{flex:none;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.st.oui{background:#dff0d6;color:#2f6b25}.st.non{background:#f8dcd8;color:#a3241b}.st.att{background:#fff1c2;color:#7a5f00}
+.tw{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch}
+table.xl{border-collapse:collapse;font-size:13px;text-align:left;min-width:900px;background:var(--card)}
+.xl th{position:sticky;top:0;background:var(--blue);color:#fff;font-weight:600;padding:8px;white-space:nowrap}
+.xl td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.xl tr:nth-child(even) td{background:var(--soft)}
+.xl td.nm{font-weight:500;min-width:160px}.xl td.pl{white-space:pre-line;min-width:200px}
+.xl a{color:var(--green);font-weight:500}
+.ghostlink{display:inline-flex;align-items:center;min-height:48px;padding:0 6px;color:var(--green);font-weight:500}
 .pvn{max-width:560px;margin:14px auto 0;padding:9px 12px;border-radius:8px;font-size:14px;background:#fdf1cf;border:1px solid #e6cf86;color:#6b5513}
 .pvn.on{background:color-mix(in srgb,var(--green) 10%,var(--card));border-color:color-mix(in srgb,var(--green) 40%,var(--card));color:var(--green)}
 @media(max-width:480px){.tabs .lg{display:none}}
@@ -158,7 +190,7 @@ button[disabled]{opacity:.6;cursor:wait}
   <svg class="sep" viewBox="0 0 200 26" aria-hidden="true"><path d="M14 14C50 9 80 16 100 13S150 9 186 13" stroke="#7b4a3c" stroke-width="1.3" fill="none" stroke-linecap="round"/><g transform="translate(30 13) rotate(-150) scale(0.8)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(48 11) rotate(-40) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#8c8a2c"/></g><g transform="translate(66 13) rotate(30) scale(0.75)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#2f6e2c"/></g><g transform="translate(84 10) rotate(-60) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(116 10) rotate(-120) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(134 13) rotate(150) scale(0.75)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#2f6e2c"/></g><g transform="translate(152 11) rotate(-140) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#8c8a2c"/></g><g transform="translate(170 13) rotate(-30) scale(0.8)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(100 13)"><g fill="#fffdf6" stroke="#e2dabd" stroke-width=".5"><ellipse cy="-3" rx="2.2" ry="3.2"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(72)"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(144)"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(216)"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(288)"/></g><circle r="1.7" fill="#f2c418"/></g></svg>
   <div class="invit hidden" id="pour"><span class="k">Ce questionnaire est pour</span><strong id="pourNoms"></strong></div>
 </header>
-<nav class="tabs hidden" id="tabs" role="tablist"><button type="button" role="tab" id="tQ" aria-selected="true">Questionnaire</button><button type="button" role="tab" id="tI" aria-selected="false">Infos<span class="lg"> pratiques</span></button><button type="button" role="tab" id="tP" aria-selected="false">Photos<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tM" aria-selected="false">Merci<span class="lk" aria-hidden="true"> 🔒</span></button></nav>
+<nav class="tabs hidden" id="tabs" role="tablist"><button type="button" role="tab" id="tQ" aria-selected="true">Questionnaire</button><button type="button" role="tab" id="tI" aria-selected="false">Infos<span class="lg"> pratiques</span></button><button type="button" role="tab" id="tP" aria-selected="false">Photos<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tM" aria-selected="false">Merci<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tT" aria-selected="false" class="hidden" aria-label="Infos techniques">🛠️<span class="lg"> Infos tech.</span></button></nav>
 <div id="pQ">
   <p class="when">Merci de nous faire parvenir votre réponse avant le 15 février 2027</p>
   <p class="tip">Veuillez compléter un seul questionnaire pour toutes les personnes mentionnées dans votre faire-part.</p>
@@ -200,6 +232,7 @@ button[disabled]{opacity:.6;cursor:wait}
 <div id="pI" class="hidden infos"></div>
 <div id="pP" class="hidden infos"></div>
 <div id="pM" class="hidden infos"></div>
+<div id="pT" class="hidden infos"></div>
 </div></div>
 
 <script>{
@@ -354,12 +387,49 @@ const pvNote=(k,shown)=>{const live=same(k)&&REGL[k].ouvert;
   return `<div class="pvn ${live?'on':''}">${live?'✓ C\'est ce que voient vos invités':'👀 Aperçu : vos invités ne voient pas encore ça.'+(REGL[k].ouvert?' Cliquez sur « Enregistrer » pour le mettre en ligne.':' Cochez « Ouvrir… » puis « Enregistrer » pour le mettre en ligne.')}</div>`;};
 const pubPhotos=aud=>{const p=REGL.photos,has=p.textes[aud]||p.mariage||p.brunch;return pvNote('photos')+photosHTML(aud,has?{texte:p.textes[aud],mariage:aud==='brunch'?'':p.mariage,brunch:p.brunch,apercu:p.apercu,liens:REGL.liens}:{});};
 const pubMerci=aud=>{const m=REGL.merci;return pvNote('merci')+merciHTML(m[aud]?{texte:m[aud],liens:REGL.liens}:{});};
-function tab(k){[['tQ','pQ'],['tI','pI'],['tP','pP'],['tM','pM']].forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===k);show(pn,i===k);});}
-$('tQ').addEventListener('click',()=>tab(0));$('tI').addEventListener('click',()=>tab(1));$('tP').addEventListener('click',()=>tab(2));$('tM').addEventListener('click',()=>tab(3));
+function tab(k){[['tQ','pQ'],['tI','pI'],['tP','pP'],['tM','pM'],['tT','pT']].forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===k);show(pn,i===k);});}
+$('tQ').addEventListener('click',()=>tab(0));$('tI').addEventListener('click',()=>tab(1));$('tP').addEventListener('click',()=>tab(2));$('tM').addEventListener('click',()=>tab(3));$('tT').addEventListener('click',()=>tab(4));
+// ---------- Onglet « Infos techniques » (mariés uniquement) ----------
+const BASE='https://vic-vali.github.io/';
+let TAB=null,SHEET='',TQ='',TV='liens';
+const TYP={chef:'Mariés',temoin:'Témoin',brunch:'Brunch',invite:''};
+const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
+const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
+const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
+function techHead(){
+  const n=TAB.length,oui=TAB.filter(r=>stCls(r.statut)==='oui'),non=TAB.filter(r=>stCls(r.statut)==='non').length;
+  const pers=oui.reduce((a,r)=>a+(parseInt(r.nb,10)||0),0);
+  const tile=(v,l,c)=>`<div class="tile ${c||''}"><b>${v}</b><small>${l}</small></div>`;
+  return `<h2>Infos techniques</h2><p class="small">Réservé à vous deux : tous les faire-parts, leurs liens et leurs réponses.</p>
+  <div class="tiles4">${tile(n,'faire-parts')}${tile(oui.length,'viennent','oui')}${tile(pers,'personnes','oui')}${tile(non,'ne viennent pas','non')}${tile(n-oui.length-non,'pas encore répondu','att')}</div>
+  <div class="tbar"><input type="search" id="tq" placeholder="🔍 Rechercher un nom, un code…" value="${esc(TQ)}" autocomplete="off">
+  <div class="pv seg" role="group" aria-label="Affichage"><button type="button" data-tv="liens" aria-pressed="${TV==='liens'}">Liens</button><button type="button" data-tv="tableau" aria-pressed="${TV==='tableau'}">Tableau</button></div></div>
+  <div id="tlist"></div>
+  <div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="ghost" id="trefresh" style="width:auto;margin:0">↻ Actualiser</button>${SHEET?`<a class="ghostlink" href="${esc(SHEET)}" target="_blank" rel="noopener">Ouvrir le Google Sheet →</a>`:''}</div>`;
+}
+function techList(){
+  const q=TQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const rows=TAB.filter(r=>!q||[r.code,r.noms,r.email,r.par,r.pers,r.msg,stTxt(r.statut),TYP[r.type]].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
+  if(!rows.length)return '<p class="small" style="margin-top:14px">Aucun résultat.</p>';
+  const badge=r=>`<span class="st ${stCls(r.statut)}">${stTxt(r.statut)}${stCls(r.statut)==='oui'&&r.nb?' · '+esc(r.nb):''}</span>`;
+  if(TV==='liens')return '<ul class="tl">'+rows.map(r=>{const l=lienDe(r);return `<li><div class="tlh"><b>${esc(r.noms)}</b>${badge(r)}</div>
+    <small>${esc(String(r.code).toUpperCase())}${TYP[r.type]?' · '+TYP[r.type]:''}${r.maj?' · répondu le '+esc(r.maj):''}</small>
+    <div class="tll"><a href="${esc(l)}" target="_blank" rel="noopener">${esc(l.replace(/^https:\/\//,''))}</a><button type="button" class="cp" data-cp="${esc(l)}">Copier</button></div></li>`;}).join('')+'</ul>';
+  const H=['Code','Noms sur le faire-part','Réponse','Nb','Personnes, régimes et allergies','E-mail','Message','Rempli par','Mis à jour le','Lien'];
+  return `<p class="small" style="margin:12px 0 6px">${rows.length} ligne(s) · faites glisser le tableau sur le côté →</p><div class="tw"><table class="xl"><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${esc(String(r.code).toUpperCase())}</td><td class="nm">${esc(r.noms)}</td><td>${badge(r)}</td><td>${esc(r.nb)}</td><td class="pl">${esc(r.pers)}</td><td>${esc(r.email)}</td><td class="pl">${esc(r.msg)}</td><td>${esc(r.par)}</td><td>${esc(r.maj)}</td><td><a href="${esc(lienDe(r))}" target="_blank" rel="noopener">${esc(String(r.code).toUpperCase())}</a></td></tr>`).join('')+'</tbody></table></div>';
+}
+const DEMO_TAB=[{code:'vict02',noms:'Victor PINKAS et Valiha MACON',statut:'Vient',nb:'2',pers:'Victor : Je mange de tout\nValiha : Végétarien',email:'',msg:'',par:'Valiha',maj:'12/12/2026 à 20h10',type:'chef'},
+ {code:'audr04',noms:'Audrey MACON et Clément SAAS',statut:'Vient',nb:'2',pers:'Audrey : Je mange de tout\nClément : Vegan · ALLERGIE : noix',email:'audrey@exemple.fr',msg:'Trop hâte !',par:'Audrey',maj:'10/12/2026 à 18h02',type:'temoin'},
+ {code:'niri05',noms:'Nirina MACON',statut:'Ne vient pas',nb:'0',pers:'',email:'',msg:'Désolée, on pensera fort à vous',par:'Nirina',maj:'11/12/2026 à 09h40',type:'temoin'},
+ {code:'laur29',noms:'Laurence et Paul EXEMPLE',statut:'Pas encore répondu',nb:'',pers:'',email:'',msg:'',par:'',maj:'',type:'brunch'},
+ {code:'gaut22',noms:'Gauthier PINKAS',statut:'Pas encore répondu',nb:'',pers:'',email:'',msg:'',par:'',maj:'',type:'invite'}];
 function setupChef(boot,live,lockTab){
+  show('tT',true);$('tabs').classList.add('five');
   const pv={P:'invite',M:'temoin'};
   const render=()=>{
-    if(!REGL){['P','M'].forEach(w=>{if(!$('mdp'+w))$('p'+w).insertAdjacentHTML('beforeend',chefLogin(w));});return;}
+    if(!REGL){['P','M'].forEach(w=>{if(!$('mdp'+w))$('p'+w).insertAdjacentHTML('beforeend',chefLogin(w));});if(!$('mdpT'))$('pT').innerHTML='<h2>Infos techniques</h2>'+chefLogin('T');return;}
+    renderT();
     $('pP').innerHTML='<div id="pubP">'+pubPhotos(pv.P)+'</div>'+chefPhotos();
     $('pM').innerHTML='<div id="pubM">'+pubMerci(pv.M)+'</div>'+chefMerci();
     ['P','M'].forEach(w=>$('p'+w).querySelectorAll('[data-pv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===pv[w])));
@@ -374,7 +444,19 @@ function setupChef(boot,live,lockTab){
   const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};SAVED=JSON.parse(JSON.stringify(REGL));};
   const vide={photos:{ouvert:false,textes:{invite:'',temoin:'',brunch:''},mariage:'',brunch:'',apercu:{mariage:null,brunch:null}},merci:{ouvert:false,invite:'',temoin:'',brunch:''}};
   const call=extra=>live?api(Object.assign({action:'admin',id:boot.code,mdp:MDP},extra))
-    :Promise.resolve({ok:true,reglages:JSON.parse(JSON.stringify((extra&&extra.reglages)||REGL||vide))});
+    :Promise.resolve({ok:true,reglages:JSON.parse(JSON.stringify((extra&&extra.reglages)||REGL||vide)),tableau:extra&&extra.tableau?DEMO_TAB:undefined});
+  const renderT=()=>{const t=$('pT');
+    if(!TAB){t.innerHTML='<h2>Infos techniques</h2><p class="wait">Chargement…</p>';
+      call({tableau:true}).then(d=>{TAB=d.tableau||[];SHEET=d.sheet||'';renderT();}).catch(e=>{t.innerHTML='<h2>Infos techniques</h2><p class="small">Impossible de charger la liste : '+esc((e&&e.message)||e)+'</p>';});return;}
+    t.innerHTML=techHead();$('tlist').innerHTML=techList();};
+  $('pT').addEventListener('input',e=>{if(e.target.id==='tq'){TQ=e.target.value;$('tlist').innerHTML=techList();}});
+  $('pT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('chefgo'))login('T');
+    else if(b.dataset.tv){TV=b.dataset.tv;renderT();}
+    else if(b.id==='trefresh'){TAB=null;renderT();}
+    else if(b.dataset.cp){const done=()=>{b.textContent='✓ Copié';setTimeout(()=>b.textContent='Copier',1500);};
+      if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.cp).then(done,()=>prompt('Copiez le lien :',b.dataset.cp));else prompt('Copiez le lien :',b.dataset.cp);}});
+  $('pT').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mdpT')login('T');});
   const login=w=>{const m=$('mdp'+w).value;if(!m)return;MDP=m;$('cerr'+w).textContent='…';
     call().then(d=>{got(d);try{localStorage.setItem('mdpChefs',MDP);}catch(e){}render();})
       .catch(e=>{MDP='';$('cerr'+w).textContent=(e&&e.message)||'Erreur';});};
