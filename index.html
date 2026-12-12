@@ -289,20 +289,23 @@ const txt=t=>String(t||'').trim().split(/\n+/).filter(l=>l.trim()).map(l=>'<p>'+
 function photosHTML(type,ph){
   ph=ph||{};
   const ap=ph.apercu||{};
-  const al=(k,titre,dates)=>{const u=ph[k],a=ap[k];if(!u)return `<div class="album off"><span class="ic" aria-hidden="true">🔒</span><span><b>${titre}</b><small>${dates}</small></span></div>`;
-    if(a&&a.image)return `<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${titre}</b>${a.titre?`<small class="ogt">${esc(unent(a.titre))}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;
-    return `<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span><b>${titre}</b>${a&&a.titre?`<small class="ogt">${esc(unent(a.titre))}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;};
+  const al=(k,titre,dates)=>{const u=ph[k],a=u?apOf(u,ap[k]):null;if(!u)return `<div class="album off"><span class="ic" aria-hidden="true">🔒</span><span><b>${titre}</b><small>${dates}</small></span></div>`;
+    if(a&&a.image)return `<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${titre}</b>${a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;
+    return `<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span><b>${titre}</b>${a&&a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;};
   const list=(type==='brunch'?[]:[al('mariage','Photos du mariage','Bientôt disponible')]).concat([al('brunch','Photos du brunch','Bientôt disponible')]);
   const open=list.some(x=>x.startsWith('<a'))||!!ph.texte;
   return (open?'<h2>Photos</h2>'+(ph.texte?'<div class="mtxt" style="text-align:center">'+txt(ph.texte)+'</div>'+linkCards(ph.texte,ph.liens):'<p>Revivez ces beaux moments avec nous !</p>'):LOCK+'<h2 style="margin-top:4px">Photos</h2><p>Cet espace est fermé pour l\'instant.<br>Les photos '+(type==='brunch'?'du brunch':'du mariage et du brunch')+' seront ajoutées ici après la fête : revenez nous voir avec le même QR code !</p>')+'<div class="albums">'+list.join('')+'</div>';
 }
 const unent=x=>String(x||'').replace(/&(amp|lt|gt|quot|#39|#x27|apos);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'",'#x27':"'",apos:"'"}[k]));
+const ytId=u=>(String(u||'').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/)||[])[1];
+// Aperçu d'un lien : celui de l'appli Google, sinon miniature YouTube, sinon juste le site
+const apOf=(u,a)=>{a=a||{};const y=ytId(u);return {titre:unent(a.titre)||(y?'Vidéo YouTube':''),image:a.image||(y?'https://i.ytimg.com/vi/'+y+'/hqdefault.jpg':'')};};
 const URLS=t=>(String(t||'').match(/https:\/\/[^\s<>"]+/g)||[]).map(u=>u.replace(/[.,;:!?)»]+$/,''));
 function linkCards(t,liens){
   liens=liens||{};const seen={};
-  const c=URLS(t).filter(u=>liens[u]&&!seen[u]&&(seen[u]=1)).map(u=>{const a=liens[u],dom=u.replace(/^https:\/\/(www\.)?/,'').split('/')[0];
-    return a.image?`<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${esc(unent(a.titre)||dom)}</b><small>${esc(dom)} →</small></span></a>`
-      :`<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">🔗</span><span><b>${esc(unent(a.titre)||dom)}</b><small>${esc(dom)} →</small></span></a>`;});
+  const c=URLS(t).filter(u=>!seen[u]&&(seen[u]=1)).map(u=>{const a=apOf(u,liens[u]),dom=u.replace(/^https:\/\/(www\.)?/,'').split('/')[0];
+    return a.image?`<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${esc(a.titre||dom)}</b><small>${esc(dom)} →</small></span></a>`
+      :`<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">🔗</span><span><b>${esc(a.titre||dom)}</b><small>${a.titre?esc(dom)+' →':'Ouvrir le lien →'}</small></span></a>`;});
   return c.length?'<div class="albums">'+c.join('')+'</div>':'';
 }
 function merciHTML(me){

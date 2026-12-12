@@ -174,6 +174,15 @@ function apercuLien(url) {
   const cache = CacheService.getScriptCache(), cle = 'ap2' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, url));
   const c = cache.get(cle); if (c) return JSON.parse(c);
   let res = null;
+  const yt = (url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/) || [])[1];
+  if (yt) {   // YouTube bloque souvent les robots : on passe par son service officiel d'aperçu
+    try {
+      const o = JSON.parse(UrlFetchApp.fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + yt), { muteHttpExceptions: true }).getContentText());
+      res = { titre: String(o.title || '').slice(0, 150), image: 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' };
+    } catch (err) { res = { titre: 'Vidéo YouTube', image: 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' }; }
+    cache.put(cle, JSON.stringify(res), 21600);
+    return res;
+  }
   try {
     const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; facebookexternalhit/1.1)' } });
     const h = r.getContentText().slice(0, 300000);
