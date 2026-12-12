@@ -194,8 +194,7 @@ const REGLES_MARIAGE=[
 const REGLES_BRUNCH=[
  ['🏡','Respectez la maison','Vous êtes nos invités : prenez soin de la maison, du jardin et du voisinage.'],
  ['🔥','Attention au feu','La Provence est très sensible aux feux de forêt : aucune flamme, et aucun mégot jeté au sol.'],
- ['🎊','Confettis interdits','Les confettis sont interdits.'],
- ['🍋','La décoration reste sur place','Toute la décoration est louée : merci de ne rien emporter.']];
+ ['🎊','Confettis interdits','Les confettis sont interdits.']];
 const regles=(t,l)=>`<h3 class="nt">${t}</h3><ul class="regles">`+l.map(r=>`<li><span class="ri" aria-hidden="true">${r[0]}</span><span><b>${r[1]}</b>${r[2]}</span></li>`).join('')+'</ul>';
 const reglesHTML=type=>'<h3 class="nt" style="font-size:28px;margin-top:4px">Pour que la fête reste belle</h3><p class="small">Quelques règles à respecter, merci à tous !</p>'+(type==='brunch'?'':regles('Le jour du mariage',REGLES_MARIAGE))+regles('Le jour du brunch',REGLES_BRUNCH)+ORN;
 function infosHTML(type,contact,numeros){
