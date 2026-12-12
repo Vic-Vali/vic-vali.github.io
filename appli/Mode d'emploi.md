@@ -61,3 +61,13 @@ L'adresse ne change pas, donc les QR codes restent bons.
 - **Merci** : case « Ouvrir les remerciements » et un texte pour les invités, un pour les témoins, un pour les invités du brunch. Un groupe sans texte garde le cadenas.
 - Les boutons « Voir comme » montrent ce que voit chaque groupe.
 - Les réglages sont gardés dans Apps Script (Paramètres du projet → Propriétés du script → REGLAGES).
+
+## Modifier le site depuis le téléphone (2026-12-12)
+
+- Ouvrez votre lien (VICT02), allez dans Infos, Photos ou Merci, entrez le mot de passe une fois.
+- Touchez le bouton jaune « ✏️ Modifier la page » : tout ce qui se modifie est encadré en pointillés.
+- En haut, choisissez la version (Invités / Témoins / Brunch).
+- Touchez un texte : une fiche s'ouvre en bas, vous voyez le changement en direct derrière. « ✓ Valider » = c'est en ligne. ✕ = on annule.
+- « ＋ Ajouter… » sous chaque liste ; dans la fiche : 🗑 supprimer, ↑ ↓ déplacer.
+- Photos et Merci : bouton « Ouvrir à tous » / « Fermer » en haut.
+- « ✓ Terminer » pour revenir à la page normale.
