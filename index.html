@@ -185,12 +185,14 @@ function numHTML(n){
     n.map(x=>{const t=String(x.tel||'').replace(/[^0-9+]/g,'');return `<li><b>${esc(x.role)}</b>${esc(x.nom)}${x.tel?`<br><a href="tel:${esc(t)}">${esc(x.tel)}</a>`:''}${x.mail?`<br><a class="m" href="mailto:${esc(x.mail)}">${esc(x.mail)}</a>`:''}</li>`;}).join('')+'</ul>'+ORN;
 }
 const REGLES_MAIRIE=[
+ ['📵','Cérémonie sans téléphone','Pendant la cérémonie à la mairie, merci de ranger vos téléphones : ni photos, ni vidéos. Notre photographe s\'en charge.'],
+ ['🏛️','Respectez la mairie','C\'est un lieu public : merci de respecter la salle des mariages, le personnel et les consignes de la mairie.'],
  ['🍚','Pas de riz','Merci de ne pas lancer de riz à la sortie de la mairie.'],
  ['🚯','Rien en plastique à lancer','Pas de confettis, paillettes, serpentins ou canons à confettis en plastique sur les mariés : ils finissent sur la voie publique.'],
  ['🤫','Respectez la tranquillité des habitants','Nous sommes au cœur de Saint-Chamas : pas de klaxons ni de bruit excessif, dans la ville comme dans le cortège.'],
  ['🧨','Pas d\'artifices sur la voie publique','Pétards, fumigènes et feux d\'artifice sont interdits sur la voie publique.']];
 const REGLES_MARIAGE=[
- ['📵','Cérémonies sans téléphone','Pendant les cérémonies, merci de ranger vos téléphones : ni photos, ni vidéos. Notre photographe s\'en charge, et nous partagerons ses photos avec vous.'],
+ ['📵','Cérémonie sans téléphone','Pendant la cérémonie, merci de ranger vos téléphones : ni photos, ni vidéos. Notre photographe s\'en charge, et nous partagerons ses photos avec vous.'],
  ['👗','Le total look blanc','Le total look blanc est réservé à la mariée.'],
  ['🏡','Respectez le lieu de réception','Le Clos des Eyssauts nous ouvre ses portes : prenez soin du domaine, de ses jardins et de la salle de réception.'],
  ['🔥','Zone naturelle protégée','Le domaine est situé dans un espace naturel protégé, très sensible aux feux de forêt : aucun feu ni aucune flamme, et aucun mégot jeté au sol.'],
