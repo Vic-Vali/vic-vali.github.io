@@ -290,7 +290,7 @@ function photosHTML(type,ph){
   ph=ph||{};
   const ap=ph.apercu||{};
   const al=(k,titre,dates)=>{const u=ph[k],a=u?apOf(u,ap[k]):null;if(!u)return `<div class="album off"><span class="ic" aria-hidden="true">🔒</span><span><b>${titre}</b><small>${dates}</small></span></div>`;
-    if(a&&a.image)return `<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${titre}</b>${a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;
+    if(a&&a.image)return `<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="shotOk(this)" onerror="this.remove()"><span class="albt"><b>${titre}</b>${a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;
     return `<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span><b>${titre}</b>${a&&a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;};
   const list=(type==='brunch'?[]:[al('mariage','Photos du mariage','Bientôt disponible')]).concat([al('brunch','Photos du brunch','Bientôt disponible')]);
   const open=list.some(x=>x.startsWith('<a'))||!!ph.texte;
@@ -299,12 +299,16 @@ function photosHTML(type,ph){
 const unent=x=>String(x||'').replace(/&(amp|lt|gt|quot|#39|#x27|apos);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'",'#x27':"'",apos:"'"}[k]));
 const ytId=u=>(String(u||'').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/)||[])[1];
 // Aperçu d'un lien : celui de l'appli Google, sinon miniature YouTube, sinon juste le site
-const apOf=(u,a)=>{a=a||{};const y=ytId(u);return {titre:unent(a.titre)||(y?'Vidéo YouTube':''),image:a.image||(y?'https://i.ytimg.com/vi/'+y+'/hqdefault.jpg':'')};};
+// Sans image de couverture : capture de la première page du site (service gratuit mShots de WordPress)
+const SHOT=u=>'https://s0.wp.com/mshots/v1/'+encodeURIComponent(u)+'?w=800&h=450';
+const apOf=(u,a)=>{a=a||{};const y=ytId(u);return {titre:unent(a.titre)||(y?'Vidéo YouTube':''),image:a.image||(y?'https://i.ytimg.com/vi/'+y+'/hqdefault.jpg':SHOT(u))};};
+// La capture met quelques secondes à se faire la 1re fois : on réessaie tant que l'image d'attente est affichée
+window.shotOk=img=>{if(!/mshots/.test(img.src)||img.naturalWidth>=600)return;const n=+(img.dataset.n||0);if(n>=6)return;img.dataset.n=n+1;setTimeout(()=>{img.src=img.src.replace(/&r=\d+$/,'')+'&r='+(n+1);},3500);};
 const URLS=t=>(String(t||'').match(/https:\/\/[^\s<>"]+/g)||[]).map(u=>u.replace(/[.,;:!?)»]+$/,''));
 function linkCards(t,liens){
   liens=liens||{};const seen={};
   const c=URLS(t).filter(u=>!seen[u]&&(seen[u]=1)).map(u=>{const a=apOf(u,liens[u]),dom=u.replace(/^https:\/\/(www\.)?/,'').split('/')[0];
-    return a.image?`<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${esc(a.titre||dom)}</b><small>${esc(dom)} →</small></span></a>`
+    return a.image?`<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="shotOk(this)" onerror="this.remove()"><span class="albt"><b>${esc(a.titre||dom)}</b><small>${esc(dom)} →</small></span></a>`
       :`<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">🔗</span><span><b>${esc(a.titre||dom)}</b><small>${a.titre?esc(dom)+' →':'Ouvrir le lien →'}</small></span></a>`;});
   return c.length?'<div class="albums">'+c.join('')+'</div>':'';
 }
