@@ -71,8 +71,8 @@ header{margin-bottom:18px}
 .tabs button[aria-selected=true]{background:var(--blue);color:#fff;box-shadow:inset 0 -2px 0 rgb(0 0 0/.15)}
 :root[data-theme=dark] .tabs button[aria-selected=true]{color:#191c12}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-selected=true]{color:#191c12}}
-:root[data-theme=dark] .edb button,:root[data-theme=dark] .linkbtn{color:var(--blue)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .edb button,:root:not([data-theme=light]) .linkbtn{color:var(--blue)}}
+:root[data-theme=dark] .edb button,:root[data-theme=dark] .linkbtn,:root[data-theme=dark] .edh{color:var(--blue)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .edb button,:root:not([data-theme=light]) .linkbtn,:root:not([data-theme=light]) .edh{color:var(--blue)}}
 :root[data-theme=dark] .xl th,:root[data-theme=dark] .pv button[aria-pressed=true]{color:#191c12}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .xl th,:root:not([data-theme=light]) .pv button[aria-pressed=true]{color:#191c12}}
 :root[data-theme=dark] .tabs button:not([aria-selected=true]),:root[data-theme=dark] button.ghost,:root[data-theme=dark] .chef .pv button:not([aria-pressed=true]),:root[data-theme=dark] .subtabs button{color:var(--blue)}
@@ -93,7 +93,7 @@ header{margin-bottom:18px}
 .chef .q{margin:12px 0}
 .chef label.sw{display:flex;gap:10px;align-items:center;font-weight:500;cursor:pointer}
 .chef label.sw input{width:22px;height:22px;accent-color:var(--blue)}
-.chef textarea{min-height:110px}
+.chef textarea{min-height:90px;overflow:hidden}
 .chef .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chef .ok{color:var(--green);font-weight:500;font-size:14px}
 .chef .ko{color:#a33;font-size:14px}
@@ -139,6 +139,21 @@ table.xl{border-collapse:collapse;font-size:13px;text-align:left;min-width:900px
 .chef .add{width:100%;margin-top:6px}
 .pour{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;margin-top:8px}
 .pour label{display:flex;gap:5px;align-items:center}
+.edh{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 0;min-height:48px;padding:8px 12px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;box-shadow:none;font-weight:400;font-size:15px}
+.edh .e{flex:none;font-size:20px}.edh .t{flex:1;min-width:0}.edh .t small{display:block;color:var(--mute);font-size:12.5px}.edh .pen{flex:none;font-size:14px;opacity:.6}
+.ed.open{border-color:#c9a227;box-shadow:0 2px 10px rgb(0 0 0/.06)}
+.ed .tt{min-height:44px;flex:1;min-width:0}
+.emos{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.emos button{width:auto;margin:0;min-height:36px;min-width:36px;padding:0 4px;font-size:19px;background:var(--soft);border:1px solid var(--line);box-shadow:none}
+.okb{width:100%;margin-top:8px}
+.undo{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:#fdf1cf;color:#6b5513;font-size:14px}
+#savebar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;width:min(560px,calc(100% - 20px));padding:10px 12px;border-radius:14px;background:#2b3a14;color:#fff;box-shadow:0 6px 24px rgb(0 0 0/.25);font-size:14px}
+#savebar.hidden{display:none}
+body.sb{padding-bottom:84px}
+#savebar span{flex:1;line-height:1.3}
+#savebar button{width:auto;margin:0;min-height:42px;padding:0 14px;font-size:15px;box-shadow:none}
+#savebar .sb-no{background:none;border:1px solid rgb(255 255 255/.5);color:#fff}
+#savebar .sb-ok{background:#f2d64b;color:#2b3a14}
 .linkbtn{display:block;width:auto;margin:12px 0 0;min-height:36px;padding:0;background:none;box-shadow:none;color:var(--mute);font-size:13.5px;text-decoration:underline}
 .hist{list-style:none;padding:0;margin:0 auto;max-width:560px;display:grid;gap:6px;text-align:left}
 .hist li{padding:9px 12px;border-left:3px solid var(--line);background:var(--soft);border-radius:4px;font-size:14.5px}
@@ -462,7 +477,8 @@ const DEMO_TAB=[{code:'vict02',noms:'Victor PINKAS et Valiha MACON',statut:'Vien
  {code:'laur29',noms:'Laurence et Paul EXEMPLE',statut:'Pas encore répondu',nb:'',pers:'',email:'',msg:'',par:'',maj:'',type:'brunch'},
  {code:'gaut22',noms:'Gauthier PINKAS',statut:'Pas encore répondu',nb:'',pers:'',email:'',msg:'',par:'',maj:'',type:'invite'}];
 // ---------- Édition d'Infos pratiques par les mariés ----------
-let INF=null,SAVED_INF=null;const EI={sec:'conseils',aud:'invite',bloc:'mairie'};
+let INF=null,SAVED_INF=null,LASTDEL=null;const EI={sec:'conseils',aud:'invite',bloc:'mairie',open:-1};
+const EMOS=['📵','🚗','🅿️','⏰','🤫','🔥','🚭','🚬','🍷','🎊','🍚','👗','👶','🐾','🏡','🏛️','🌙','📱','🎶','💃','🍋','📸','✨','⚠️'];
 const SECS={conseils:'Conseils pratiques',regles:'À respecter',adresses:'Adresses'},BLOCS={mairie:'Mairie',mariage:'Mariage',brunch:'Brunch'};
 const curList=()=>EI.sec==='conseils'?INF.conseils[EI.aud]:EI.sec==='regles'?INF.regles[EI.bloc]:INF.adresses;
 const segB=(attr,obj,cur)=>Object.keys(obj).map(k=>`<button type="button" ${attr}="${k}" aria-pressed="${k===cur}">${obj[k]}</button>`).join('');
@@ -471,14 +487,19 @@ function chefInfos(){
   const L=curList();let body='';
   if(EI.sec==='conseils')body=`<p class="small" style="text-align:left;margin:8px 0">Paragraphes pour <b>${AUDL[EI.aud]}</b>. Le mail de contact s'ajoute tout seul en haut.</p>`+
     L.map((p,i)=>`<div class="ed"><textarea data-k="${i}" rows="3">${esc(p)}</textarea>${edBtns(i,L.length)}</div>`).join('')+'<button type="button" class="ghost add" data-act="add">+ Ajouter un paragraphe</button>';
-  else if(EI.sec==='regles')body=`<div class="q pv" role="group" aria-label="Moment">${segB('data-eb',BLOCS,EI.bloc)}</div>`+
-    L.map((r,i)=>`<div class="ed"><div class="edr"><input type="text" data-k="${i}.0" value="${esc(r[0])}" class="emo" aria-label="Emoji" maxlength="8"><input type="text" data-k="${i}.1" value="${esc(r[1])}" placeholder="Titre de la règle" maxlength="120"></div><textarea data-k="${i}.2" rows="2" placeholder="Explication">${esc(r[2])}</textarea>${edBtns(i,L.length)}</div>`).join('')+'<button type="button" class="ghost add" data-act="add">+ Ajouter une règle</button>';
-  else body=L.map((a,i)=>`<div class="ed"><input type="text" data-k="${i}.nom" value="${esc(a.nom)}" placeholder="Nom (ex. : Mairie)" maxlength="80"><input type="text" data-k="${i}.adr" value="${esc(a.adr)}" placeholder="Adresse" maxlength="200" style="margin-top:6px"><input type="text" data-k="${i}.q" value="${esc(a.q)}" placeholder="Recherche sur la carte (facultatif)" maxlength="200" style="margin-top:6px">
-    <div class="pour">Visible pour : ${Object.keys(AUD).map(k=>`<label><input type="checkbox" data-pour="${i}:${k}" ${a.pour.includes(k)?'checked':''}> ${AUD[k]}</label>`).join('')}</div>${edBtns(i,L.length)}</div>`).join('')+'<button type="button" class="ghost add" data-act="add">+ Ajouter une adresse</button>';
+  else if(EI.sec==='regles')body=`<div class="q pv" role="group" aria-label="Moment">${segB('data-eb',BLOCS,EI.bloc)}</div><p class="small" style="text-align:left;margin:4px 0">Touchez une règle pour la modifier.</p>`+
+    L.map((r,i)=>i!==EI.open?`<button type="button" class="edh" data-open="${i}"><span class="e">${esc(r[0])}</span><span class="t">${esc(r[1])||'<i>Nouvelle règle</i>'}</span><span class="pen" aria-hidden="true">✏️</span></button>`
+      :`<div class="ed open"><div class="edr"><input type="text" data-k="${i}.0" value="${esc(r[0])}" class="emo" aria-label="Emoji" maxlength="8"><textarea data-k="${i}.1" rows="1" placeholder="Titre de la règle" maxlength="120" class="tt">${esc(r[1])}</textarea></div>
+      <div class="emos">${EMOS.map(e=>`<button type="button" data-emo="${i}:${e}">${e}</button>`).join('')}</div>
+      <textarea data-k="${i}.2" rows="2" placeholder="Explication">${esc(r[2])}</textarea>${edBtns(i,L.length)}<button type="button" class="ghost okb" data-open="-1">✓ OK</button></div>`).join('')+'<button type="button" class="ghost add" data-act="add">+ Ajouter une règle</button>';
+  else body=L.map((a,i)=>i!==EI.open?`<button type="button" class="edh" data-open="${i}"><span class="e">📍</span><span class="t">${esc(a.nom)||'<i>Nouvelle adresse</i>'}<small>${esc(a.adr)}</small></span><span class="pen" aria-hidden="true">✏️</span></button>`
+    :`<div class="ed open"><input type="text" data-k="${i}.nom" value="${esc(a.nom)}" placeholder="Nom (ex. : Mairie)" maxlength="80"><input type="text" data-k="${i}.adr" value="${esc(a.adr)}" placeholder="Adresse" maxlength="200" style="margin-top:6px"><input type="text" data-k="${i}.q" value="${esc(a.q)}" placeholder="Recherche sur la carte (facultatif)" maxlength="200" style="margin-top:6px">
+    <div class="pour">Visible pour : ${Object.keys(AUD).map(k=>`<label><input type="checkbox" data-pour="${i}:${k}" ${a.pour.includes(k)?'checked':''}> ${AUD[k]}</label>`).join('')}</div>${edBtns(i,L.length)}<button type="button" class="ghost okb" data-open="-1">✓ OK</button></div>`).join('')+'<button type="button" class="ghost add" data-act="add">+ Ajouter une adresse</button>';
   return `<div class="chef"><h3>👑 Modifier les infos pratiques</h3><p class="small" style="text-align:left;margin:0">Vous seuls voyez ce cadre. Au-dessus : l'aperçu. Astuce : écrivez **un mot** entre deux étoiles doubles pour le mettre en valeur.</p>
   <div class="q pv seg" role="group" aria-label="Rubrique">${segB('data-es',SECS,EI.sec)}</div>
   <div class="q pv" role="group" aria-label="Aperçu"><span class="small" style="margin-right:4px">${EI.sec==='conseils'?'Pour :':'Voir comme :'}</span>${segB('data-ea',AUD,EI.aud)}</div>
   ${body}
+  ${LASTDEL?'<div class="undo">Élément supprimé. <button type="button" id="undoDel" class="linkbtn" style="display:inline;margin:0">Annuler</button></div>':''}
   <div class="row" style="margin-top:14px"><button type="button" class="ghost chefvoir" style="width:auto;margin:0">Voir l'aperçu ↑</button><button type="button" class="chefsave" style="width:auto;margin:0">Enregistrer</button><span id="cokI"></span></div>
   <button type="button" class="linkbtn" id="resetI">Remettre les textes d'origine</button></div>`;
 }
@@ -493,6 +514,7 @@ function setupChef(boot,live,lockTab){
     $('pM').innerHTML='<div id="pubM">'+pubMerci(pv.M)+'</div>'+chefMerci();
     ['P','M'].forEach(w=>$('p'+w).querySelectorAll('[data-pv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===pv[w])));
     lockTab('tP',SAVED.photos.ouvert);lockTab('tM',SAVED.merci.ouvert);
+    requestAnimationFrame(()=>document.querySelectorAll('#pP .chef textarea,#pM .chef textarea').forEach(grow));
   };
   let tmo=null;const asked={};
   const fetchLiens=w=>{clearTimeout(tmo);tmo=setTimeout(()=>{if(!REGL)return;REGL.liens=REGL.liens||{};
@@ -515,14 +537,19 @@ function setupChef(boot,live,lockTab){
   $('pI').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mdpI')login('I');});
   $('pI').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.closest('.chef'))return;
     if(b.classList.contains('chefgo')){login('I');return;}
-    if(b.dataset.es){EI.sec=b.dataset.es;}
+    if(!(b.dataset.act==='del'||b.id==='undoDel'))LASTDEL=null;
+    if(b.dataset.open!==undefined){EI.open=+b.dataset.open;}
+    else if(b.dataset.emo){const [i,e]=b.dataset.emo.split(':');curList()[+i][0]=e;}
+    else if(b.dataset.es){EI.sec=b.dataset.es;EI.open=-1;}
     else if(b.dataset.ea){EI.aud=b.dataset.ea;if(EI.sec==='regles'&&EI.aud==='brunch')EI.bloc='brunch';}
-    else if(b.dataset.eb){EI.bloc=b.dataset.eb;if(EI.bloc!=='brunch'&&EI.aud==='brunch')EI.aud='invite';}
+    else if(b.dataset.eb){EI.bloc=b.dataset.eb;EI.open=-1;if(EI.bloc!=='brunch'&&EI.aud==='brunch')EI.aud='invite';}
     else if(b.dataset.act){const L=curList(),i=+b.dataset.i,a=b.dataset.act;
+      if(a==='add')EI.open=L.length;
       if(a==='add')L.push(EI.sec==='conseils'?'':EI.sec==='regles'?['✨','','']:{nom:'',adr:'',q:'',pour:['invite','temoin','brunch']});
-      else if(a==='del')L.splice(i,1);
-      else if(a==='up'&&i>0)L.splice(i-1,0,L.splice(i,1)[0]);
-      else if(a==='down'&&i<L.length-1)L.splice(i+1,0,L.splice(i,1)[0]);}
+      else if(a==='del'){LASTDEL={sec:EI.sec,aud:EI.aud,bloc:EI.bloc,i,v:L.splice(i,1)[0]};EI.open=-1;}
+      else if(a==='up'&&i>0){L.splice(i-1,0,L.splice(i,1)[0]);if(EI.open===i)EI.open=i-1;}
+      else if(a==='down'&&i<L.length-1){L.splice(i+1,0,L.splice(i,1)[0]);if(EI.open===i)EI.open=i+1;}}
+    else if(b.id==='undoDel'&&LASTDEL){Object.assign(EI,{sec:LASTDEL.sec,aud:LASTDEL.aud,bloc:LASTDEL.bloc});curList().splice(LASTDEL.i,0,LASTDEL.v);EI.open=EI.sec==='conseils'?-1:LASTDEL.i;LASTDEL=null;}
     else if(b.classList.contains('chefvoir')){$('pubI').scrollIntoView({behavior:'smooth',block:'start'});return;}
     else if(b.classList.contains('chefsave')||b.id==='resetI'){
       const reset=b.id==='resetI';if(reset&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sûr ? Cliquez encore pour tout remettre comme au départ';return;}
@@ -570,6 +597,18 @@ function setupChef(boot,live,lockTab){
       if(e.target.type==='checkbox'){readForm();$('pub'+w).innerHTML=w==='P'?pubPhotos(pv.P):pubMerci(pv.M);}});
     $('p'+w).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mdp'+w)login(w);});
   });
+  // Barre « Enregistrer » toujours visible en bas dès qu'il y a des changements
+  document.body.insertAdjacentHTML('beforeend','<div id="savebar" class="hidden" role="status"><span>✏️ Modifications non enregistrées</span><button type="button" class="sb-no">Annuler</button><button type="button" class="sb-ok">Enregistrer</button></div>');
+  const curTab=()=>['pP','pM','pI'].find(id=>!$(id).classList.contains('hidden'));
+  const dirty=id=>id==='pI'?!!(INF&&SAVED_INF&&JSON.stringify(INF)!==JSON.stringify(SAVED_INF)):!!(REGL&&SAVED&&!same(id==='pP'?'photos':'merci'));
+  const updBar=()=>{const id=curTab(),on=!!(id&&dirty(id));show('savebar',on);document.body.classList.toggle('sb',on);};
+  ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(updBar,0)));
+  document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'&&e.target.closest('.chef'))grow(e.target);});
+  $('savebar').addEventListener('click',e=>{const b=e.target.closest('button'),id=curTab();if(!b||!id)return;
+    if(b.classList.contains('sb-ok')){const sv=$(id).querySelector('.chefsave');if(sv){sv.disabled=false;sv.click();}}
+    else if(id==='pI'){INF=clone(SAVED_INF);LASTDEL=null;renderI();}
+    else{const k=id==='pP'?'photos':'merci';REGL[k]=clone(SAVED[k]);render();}});
+  window.addEventListener('beforeunload',e=>{if(['pP','pM','pI'].some(dirty)){e.preventDefault();e.returnValue='';}});
   if(MDP&&live)call().then(d=>{got(d);render();}).catch(()=>{MDP='';try{localStorage.removeItem('mdpChefs');}catch(e){}render();});else render();
 }
 const start=(boot,live)=>{
