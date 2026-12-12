@@ -184,6 +184,10 @@ function numHTML(n){
   return `<h3 class="nt">Numéros utiles</h3><p class="small">Ces personnes (officiant, DJ, photographe…) sont susceptibles de vous appeler avant le mariage. Pensez à enregistrer leur numéro pour les reconnaître.</p><ul class="adr num">`+
     n.map(x=>{const t=String(x.tel||'').replace(/[^0-9+]/g,'');return `<li><b>${esc(x.role)}</b>${esc(x.nom)}${x.tel?`<br><a href="tel:${esc(t)}">${esc(x.tel)}</a>`:''}${x.mail?`<br><a class="m" href="mailto:${esc(x.mail)}">${esc(x.mail)}</a>`:''}</li>`;}).join('')+'</ul>'+ORN;
 }
+const REGLES_MAIRIE=[
+ ['🍚','Pas de riz','Merci de ne pas lancer de riz à la sortie de la mairie.'],
+ ['🤫','Respectez la tranquillité des habitants','Nous sommes au cœur de Saint-Chamas : pas de klaxons ni de bruit excessif, dans la ville comme dans le cortège.'],
+ ['🧨','Pas d\'artifices sur la voie publique','Pétards, fumigènes et feux d\'artifice sont interdits sur la voie publique.']];
 const REGLES_MARIAGE=[
  ['📵','Cérémonies sans téléphone','Pendant les cérémonies, merci de ranger vos téléphones : ni photos, ni vidéos. Notre photographe s\'en charge, et nous partagerons ses photos avec vous.'],
  ['👗','Le total look blanc','Le total look blanc est réservé à la mariée.'],
@@ -196,7 +200,7 @@ const REGLES_BRUNCH=[
  ['🔥','Attention au feu','La Provence est très sensible aux feux de forêt : aucune flamme, et aucun mégot jeté au sol.'],
  ['🎊','Confettis interdits','Les confettis sont interdits.']];
 const regles=(t,l)=>`<h3 class="nt">${t}</h3><ul class="regles">`+l.map(r=>`<li><span class="ri" aria-hidden="true">${r[0]}</span><span><b>${r[1]}</b>${r[2]}</span></li>`).join('')+'</ul>';
-const reglesHTML=type=>'<h3 class="nt" style="font-size:28px;margin-top:4px">Pour que la fête reste belle</h3><p class="small">Quelques règles à respecter, merci à tous !</p>'+(type==='brunch'?'':regles('Le jour du mariage',REGLES_MARIAGE))+regles('Le jour du brunch',REGLES_BRUNCH)+ORN;
+const reglesHTML=type=>'<h3 class="nt" style="font-size:28px;margin-top:4px">Pour que la fête reste belle</h3><p class="small">Quelques règles à respecter, merci à tous !</p>'+(type==='brunch'?'':regles('À la mairie',REGLES_MAIRIE)+regles('Le jour du mariage',REGLES_MARIAGE))+regles('Le jour du brunch',REGLES_BRUNCH)+ORN;
 function infosHTML(type,contact,numeros){
   const mail=contact?`<p>Pour nous contacter, privilégiez les mails à l'adresse suivante :<br><a class="mail" href="mailto:${esc(contact)}">${esc(contact)}</a></p>`+ORN:'';
   if(type==='brunch') return `<h2>Informations utiles</h2>
