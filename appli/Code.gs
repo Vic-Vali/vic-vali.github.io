@@ -116,9 +116,9 @@ function lireFaireP(code) {
   const type = typeDe(code), g = reglages();
   const tm = type === 'chef' ? 'temoin' : type, P = g.photos;
   const ph = P.ouvert ? { texte: P.textes[tm], mariage: type === 'brunch' ? '' : P.mariage, brunch: P.brunch,
-    apercu: { mariage: type === 'brunch' ? null : P.apercu.mariage, brunch: P.apercu.brunch } } : {};
+    apercu: { mariage: type === 'brunch' ? null : P.apercu.mariage, brunch: P.apercu.brunch }, liens: liensDe(P.textes[tm], g.liens) } : {};
   return { code: code, type: type, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE,
-    photos: ph, merci: g.merci.ouvert && g.merci[tm] ? { texte: g.merci[tm] } : {},
+    photos: ph, merci: g.merci.ouvert && g.merci[tm] ? { texte: g.merci[tm], liens: liensDe(g.merci[tm], g.liens) } : {},
     numeros: type === 'temoin' || type === 'chef' ? numerosUtiles() : [] };
 }
 
@@ -135,9 +135,14 @@ function reglages() {
   return {
     photos: { ouvert: !!ph.ouvert, textes: { invite: t((ph.textes || {}).invite || ph.texte), temoin: t((ph.textes || {}).temoin || ph.texte), brunch: t((ph.textes || {}).brunch || ph.texte) },
       mariage: t(ph.mariage || PHOTOS_MARIAGE), brunch: t(ph.brunch || PHOTOS_BRUNCH), apercu: { mariage: (ph.apercu || {}).mariage || null, brunch: (ph.apercu || {}).brunch || null } },
-    merci: { ouvert: !!me.ouvert, invite: t(me.invite), temoin: t(me.temoin), brunch: t(me.brunch) }
+    merci: { ouvert: !!me.ouvert, invite: t(me.invite), temoin: t(me.temoin), brunch: t(me.brunch) },
+    liens: g.liens || {}
   };
 }
+
+// Liens écrits dans un texte, avec leur aperçu
+function urlsDe(t) { return (String(t || '').match(/https:\/\/[^\s<>"]+/g) || []).map(u => u.replace(/[.,;:!?)»]+$/, '')); }
+function liensDe(t, liens) { const o = {}; urlsDe(t).forEach(u => { if (liens && liens[u]) o[u] = liens[u]; }); return o; }
 
 function admin(code, p) {
   if (typeDe(code) !== 'chef' || !trouver(code)) return { erreur: true, message: 'Accès réservé aux mariés' };
@@ -153,6 +158,9 @@ function admin(code, p) {
         mariage: mar, brunch: bru, apercu: { mariage: apercuLien(mar), brunch: apercuLien(bru) } },
       merci: { ouvert: !!(r.merci && r.merci.ouvert), invite: String(r.merci && r.merci.invite || ''), temoin: String(r.merci && r.merci.temoin || ''), brunch: String(r.merci && r.merci.brunch || '') }
     };
+    g.liens = {};
+    [g.photos.textes.invite, g.photos.textes.temoin, g.photos.textes.brunch, g.merci.invite, g.merci.temoin, g.merci.brunch]
+      .forEach(t => urlsDe(t).forEach(u => { if (Object.keys(g.liens).length < 20 && !g.liens[u]) g.liens[u] = apercuLien(u); }));
     PropertiesService.getScriptProperties().setProperty('REGLAGES', JSON.stringify(g));
   }
   if (p.apercu !== undefined) return { ok: true, apercu: apercuLien(p.apercu) };

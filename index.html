@@ -292,12 +292,20 @@ function photosHTML(type,ph){
     return `<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📷</span><span><b>${titre}</b>${a&&a.titre?`<small class="ogt">${esc(a.titre)}</small>`:''}<small>Ouvrir l'album →</small></span></a>`;};
   const list=(type==='brunch'?[]:[al('mariage','Photos du mariage','Bientôt disponible')]).concat([al('brunch','Photos du brunch','Bientôt disponible')]);
   const open=list.some(x=>x.startsWith('<a'))||!!ph.texte;
-  return (open?'<h2>Photos</h2>'+(ph.texte?'<div class="mtxt" style="text-align:center">'+txt(ph.texte)+'</div>':'<p>Revivez ces beaux moments avec nous !</p>'):LOCK+'<h2 style="margin-top:4px">Photos</h2><p>Cet espace est fermé pour l\'instant.<br>Les photos '+(type==='brunch'?'du brunch':'du mariage et du brunch')+' seront ajoutées ici après la fête : revenez nous voir avec le même QR code !</p>')+'<div class="albums">'+list.join('')+'</div>';
+  return (open?'<h2>Photos</h2>'+(ph.texte?'<div class="mtxt" style="text-align:center">'+txt(ph.texte)+'</div>'+linkCards(ph.texte,ph.liens):'<p>Revivez ces beaux moments avec nous !</p>'):LOCK+'<h2 style="margin-top:4px">Photos</h2><p>Cet espace est fermé pour l\'instant.<br>Les photos '+(type==='brunch'?'du brunch':'du mariage et du brunch')+' seront ajoutées ici après la fête : revenez nous voir avec le même QR code !</p>')+'<div class="albums">'+list.join('')+'</div>';
+}
+const URLS=t=>(String(t||'').match(/https:\/\/[^\s<>"]+/g)||[]).map(u=>u.replace(/[.,;:!?)»]+$/,''));
+function linkCards(t,liens){
+  liens=liens||{};const seen={};
+  const c=URLS(t).filter(u=>liens[u]&&!seen[u]&&(seen[u]=1)).map(u=>{const a=liens[u],dom=u.replace(/^https:\/\/(www\.)?/,'').split('/')[0];
+    return a.image?`<a class="album big" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="albt"><b>${esc(a.titre||dom)}</b><small>${esc(dom)} →</small></span></a>`
+      :`<a class="album" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">🔗</span><span><b>${esc(a.titre||dom)}</b><small>${esc(dom)} →</small></span></a>`;});
+  return c.length?'<div class="albums">'+c.join('')+'</div>':'';
 }
 function merciHTML(me){
   me=me||{};
   if(!me.texte)return LOCK+'<h2 style="margin-top:4px">Remerciements</h2><p>Cet espace est fermé pour l\'instant.<br>Un petit mot de notre part vous attendra ici après la fête : revenez nous voir avec le même QR code !</p>';
-  return '<h2>Merci</h2>'+ORN+'<div class="mtxt">'+txt(me.texte)+'</div><p class="sign">Victor &amp; Valiha</p>';
+  return '<h2>Merci</h2>'+ORN+'<div class="mtxt">'+txt(me.texte)+'</div>'+linkCards(me.texte,me.liens)+'<p class="sign">Victor &amp; Valiha</p>';
 }
 // ---------- Espace des mariés (chefs du mariage) ----------
 const AUD={invite:'Invités',temoin:'Témoins',brunch:'Brunch'};
@@ -332,8 +340,8 @@ const DEMO_IMG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.
 const same=k=>JSON.stringify(REGL[k])===JSON.stringify(SAVED&&SAVED[k]);
 const pvNote=(k,shown)=>{const live=same(k)&&REGL[k].ouvert;
   return `<div class="pvn ${live?'on':''}">${live?'✓ C\'est ce que voient vos invités':'👀 Aperçu : vos invités ne voient pas encore ça.'+(REGL[k].ouvert?' Cliquez sur « Enregistrer » pour le mettre en ligne.':' Cochez « Ouvrir… » puis « Enregistrer » pour le mettre en ligne.')}</div>`;};
-const pubPhotos=aud=>{const p=REGL.photos,has=p.textes[aud]||p.mariage||p.brunch;return pvNote('photos')+photosHTML(aud,has?{texte:p.textes[aud],mariage:aud==='brunch'?'':p.mariage,brunch:p.brunch,apercu:p.apercu}:{});};
-const pubMerci=aud=>{const m=REGL.merci;return pvNote('merci')+merciHTML(m[aud]?{texte:m[aud]}:{});};
+const pubPhotos=aud=>{const p=REGL.photos,has=p.textes[aud]||p.mariage||p.brunch;return pvNote('photos')+photosHTML(aud,has?{texte:p.textes[aud],mariage:aud==='brunch'?'':p.mariage,brunch:p.brunch,apercu:p.apercu,liens:REGL.liens}:{});};
+const pubMerci=aud=>{const m=REGL.merci;return pvNote('merci')+merciHTML(m[aud]?{texte:m[aud],liens:REGL.liens}:{});};
 function tab(k){[['tQ','pQ'],['tI','pI'],['tP','pP'],['tM','pM']].forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===k);show(pn,i===k);});}
 $('tQ').addEventListener('click',()=>tab(0));$('tI').addEventListener('click',()=>tab(1));$('tP').addEventListener('click',()=>tab(2));$('tM').addEventListener('click',()=>tab(3));
 function setupChef(boot,live,lockTab){
@@ -345,7 +353,13 @@ function setupChef(boot,live,lockTab){
     ['P','M'].forEach(w=>$('p'+w).querySelectorAll('[data-pv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===pv[w])));
     lockTab('tP',SAVED.photos.ouvert);lockTab('tM',SAVED.merci.ouvert);
   };
-  const got=d=>{REGL=d.reglages;SAVED=JSON.parse(JSON.stringify(REGL));};
+  let tmo=null;const asked={};
+  const fetchLiens=w=>{clearTimeout(tmo);tmo=setTimeout(()=>{if(!REGL)return;REGL.liens=REGL.liens||{};
+    const all=[...document.querySelectorAll('.chef textarea')].map(x=>x.value).join(' ');
+    URLS(all).filter(u=>!REGL.liens[u]&&!asked[u]).forEach(u=>{asked[u]=1;
+      (live?call({apercu:u}):Promise.resolve({apercu:{titre:'Exemple de page · '+u.replace(/^https:\/\//,'').split('/')[0],image:DEMO_IMG}}))
+        .then(d=>{if(d.apercu){REGL.liens[u]=d.apercu;$('pub'+w).innerHTML=w==='P'?pubPhotos(pv.P):pubMerci(pv.M);}}).catch(()=>{});});},700);};
+  const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};SAVED=JSON.parse(JSON.stringify(REGL));};
   const vide={photos:{ouvert:false,textes:{invite:'',temoin:'',brunch:''},mariage:'',brunch:'',apercu:{mariage:null,brunch:null}},merci:{ouvert:false,invite:'',temoin:'',brunch:''}};
   const call=extra=>live?api(Object.assign({action:'admin',id:boot.code,mdp:MDP},extra))
     :Promise.resolve({ok:true,reglages:JSON.parse(JSON.stringify((extra&&extra.reglages)||REGL||vide))});
@@ -362,7 +376,7 @@ function setupChef(boot,live,lockTab){
         call({reglages:REGL}).then(d=>{got(d);render();const o=$('cok'+w);o.className='ok';o.textContent='✓ Enregistré, c\'est en ligne';})
           .catch(e=>{t.disabled=false;ok.className='ko';ok.textContent="L'enregistrement n'a pas marché : "+((e&&e.message)||e);});}
     });
-    $('p'+w).addEventListener('input',e=>{if(!e.target.closest('.chef')||e.target.id==='mdp'+w)return;readForm();$('pub'+w).innerHTML=w==='P'?pubPhotos(pv.P):pubMerci(pv.M);const o=$('cok'+w);if(o){o.className='';o.textContent='';}const b=$('p'+w).querySelector('.chefsave');if(b)b.disabled=false;});
+    $('p'+w).addEventListener('input',e=>{if(!e.target.closest('.chef')||e.target.id==='mdp'+w)return;readForm();$('pub'+w).innerHTML=w==='P'?pubPhotos(pv.P):pubMerci(pv.M);if(e.target.tagName==='TEXTAREA')fetchLiens(w);const o=$('cok'+w);if(o){o.className='';o.textContent='';}const b=$('p'+w).querySelector('.chefsave');if(b)b.disabled=false;});
     $('p'+w).addEventListener('change',e=>{
       const lk={cpMar:'mariage',cpBru:'brunch'}[e.target.id];
       if(lk){const u=e.target.value.trim();readForm();REGL.photos.apercu[lk]=null;$('pubP').innerHTML=pubPhotos(pv.P);if(!/^https:\/\//i.test(u))return;
