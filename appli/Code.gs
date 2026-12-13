@@ -24,6 +24,8 @@ const CHEFS = ['vict02'];
 // À remplir seulement dans Apps Script, JAMAIS sur GitHub. Vide = modification impossible.
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
+// Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
+const VERSION_CODE = '2026-12-13';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -186,6 +188,7 @@ function admin(code, p) {
     return { ok: true, infos: lireInfos() };
   }
   const out = { ok: true, reglages: reglages(), ref: lireStock('INFOS_REF_DATE') };
+  if (p.verif) return { ok: true, verif: verification() };
   if (p.places) {   // nombre de places d'un faire-part (invités de dernière minute)
     const c = String(p.places.code || '').toLowerCase(), n = Math.round(Number(p.places.max));
     const l = trouver(c);
@@ -722,4 +725,15 @@ function rappelTest(version) {
   m.subject = '[Exemple] ' + m.subject;
   MailApp.sendEmail(Object.assign({ to: EMAIL_ALERTE, name: 'Victor & Valiha' }, m));
   return true;
+}
+
+// ---------- « Vérifier que tout marche » (onglet 🛠️ du site) ----------
+function verification() {
+  const r = { version: VERSION_CODE, email: !!EMAIL_ALERTE, faireParts: 0, sansCode: 0, rappel: null, quota: null, internet: null, numeros: false };
+  try { const sh = feuille(); if (sh && sh.getLastRow() > 1) { const v = sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().filter(x => String(x[1]).trim()); r.faireParts = v.length; r.sansCode = v.filter(x => !String(x[0]).trim()).length; } } catch (e) {}
+  try { r.numeros = !!SpreadsheetApp.getActive().getSheetByName(ONGLET_NUMEROS); } catch (e) {}
+  try { r.rappel = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'envoyerRappels'); } catch (e) {}
+  try { r.quota = MailApp.getRemainingDailyQuota(); } catch (e) {}
+  try { r.internet = UrlFetchApp.fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m', { muteHttpExceptions: true }).getResponseCode() === 200; } catch (e) { r.internet = false; }
+  return r;
 }

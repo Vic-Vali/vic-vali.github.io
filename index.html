@@ -262,6 +262,10 @@ html.big1 .names,html.big2 .names{font-size:clamp(30px,10vw,74px)}
 .tlp{display:flex;align-items:center;gap:8px;margin-top:6px}
 .plc{display:inline-flex;align-items:center;gap:4px;margin-left:auto}.plc b{min-width:62px;text-align:center;font-size:14px;color:var(--ink)}
 .plc button{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:18px;line-height:1;background:var(--soft);color:var(--blue);border:1px solid var(--line);box-shadow:none}
+.verif{max-width:560px;margin:14px auto 0}.verif .ghost{width:100%;margin:0}
+.vsum{margin:12px 0 6px;font-weight:600;color:#8a6d00}.vsum.ok{color:var(--green)}
+.vl{list-style:none;padding:0;margin:0;display:grid;gap:6px;text-align:left}.vl li{display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.vl li.ko{border-color:#e3a6a0;background:color-mix(in srgb,#b3261e 7%,var(--card))}.vl li.wa{border-color:#e6cf86}.vl b{display:block;font-size:14.5px}.vl small{display:block;color:var(--mute);font-size:13.5px}
 .msgs{list-style:none;padding:0;margin:0;display:grid;gap:10px;text-align:left}
 .msgs li{padding:14px 16px 12px;border-radius:14px;background:color-mix(in srgb,#f3d64a 12%,var(--card));border:1px solid var(--line)}
 .msgs p{margin:0 0 6px;font:italic 500 19px/1.35 "Cormorant Garamond",serif;color:var(--ink)}.msgs small{color:var(--mute)}
@@ -668,12 +672,36 @@ const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
+const CODE_ATTENDU='2026-12-13';   // à changer en même temps que VERSION_CODE dans Code.gs
+function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
+  const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
+  const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);
+  const sw=('serviceWorker' in navigator)?navigator.serviceWorker.getRegistration().then(r=>!!r).catch(()=>false):Promise.resolve(false);
+  const g=call({verif:true}).then(d=>({d,ms:Date.now()-t0}),e=>({err:(e&&e.message)||String(e)}));
+  Promise.all([g,meteo,sw]).then(([G,m,w])=>{
+    if(G.err)ko('Appli Google','Elle ne répond pas : '+G.err+'. Vérifiez le déploiement (Déployer › Gérer les déploiements).');
+    else{ok('Appli Google','Elle répond ('+(G.ms/1000).toFixed(1)+' s).');const v=G.d.verif;
+      if(!v)ko('Version de Code.gs','Ancienne version en ligne : recollez Code.gs dans Apps Script, puis Déployer › Gérer les déploiements › Modifier › Nouvelle version.');
+      else{
+        if(v.version===CODE_ATTENDU)ok('Version de Code.gs','À jour ('+esc(v.version)+').');else wa('Version de Code.gs','Version '+esc(v.version)+' en ligne, '+CODE_ATTENDU+' attendue : recollez Code.gs et refaites une version du déploiement.');
+        v.email?ok('E-mail d\'alerte','Votre adresse est bien remplie dans Code.gs.'):ko('E-mail d\'alerte','EMAIL_ALERTE est vide dans Code.gs : vous ne recevez pas les réponses.');
+        v.faireParts?(v.sansCode?wa('Onglet Invités',v.faireParts+' faire-parts, dont '+v.sansCode+' sans code : menu 💌 RSVP › Créer les codes et les liens.'):ok('Onglet Invités',v.faireParts+' faire-parts, tous avec un code.')):ko('Onglet Invités','Aucun faire-part trouvé.');
+        v.numeros?ok('Numéros utiles','L\'onglet existe.'):wa('Numéros utiles','Onglet absent : menu 💌 RSVP › Créer l\'onglet Numéros utiles.');
+        v.internet===true?ok('Aperçus et météo (côté Google)','Autorisés.'):ko('Aperçus et météo (côté Google)','Pas autorisés : dans Apps Script, exécutez une fois autoriserApercus.');
+        v.rappel===true?ok('Rappel e-mail J-7','Activé.'):v.rappel===false?wa('Rappel e-mail J-7','Pas activé : bouton « Activer le rappel » plus bas.'):ko('Rappel e-mail J-7','Pas autorisé : exécutez une fois autoriserApercus dans Apps Script.');
+        if(v.quota!=null)(v.quota>=50?ok:wa)('E-mails restants aujourd\'hui',v.quota+' (limite Google par jour).');}}
+    m?ok('Météo sur ce téléphone','Le service météo répond.'):wa('Météo sur ce téléphone','Le service météo ne répond pas d\'ici (réseau ?). Ce n\'est grave que la semaine du mariage.');
+    live?(w?ok('Mode hors ligne','Activé sur ce téléphone.'):wa('Mode hors ligne','Pas encore actif sur ce téléphone : rechargez la page une fois.')):0;
+    const n=L.filter(x=>x[0]!=='ok').length;
+    box.innerHTML=`<p class="vsum ${n?'':'ok'}">${n?'⚠️ '+n+' point'+(n>1?'s':'')+' à regarder':'✅ Tout marche !'}</p><ul class="vl">`+L.map(x=>`<li class="${x[0]}"><span>${x[0]==='ok'?'✅':x[0]==='wa'?'⚠️':'❌'}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></li>`).join('')+'</ul>';
+    b.disabled=false;b.textContent='🩺 Vérifier à nouveau';});}
 function techHead(){
   const n=TAB.length,oui=TAB.filter(r=>stCls(r.statut)==='oui'),non=TAB.filter(r=>stCls(r.statut)==='non').length;
   const pers=oui.reduce((a,r)=>a+(parseInt(r.nb,10)||0),0);
   const tile=(v,l,c)=>`<div class="tile ${c||''}"><b>${v}</b><small>${l}</small></div>`;
   return `<h2>Infos techniques</h2><p class="small">Réservé à vous deux : tous les faire-parts, leurs liens et leurs réponses.</p>
   <div class="tiles4">${tile(n,'faire-parts')}${tile(oui.length,'viennent','oui')}${tile(pers,'personnes','oui')}${tile(non,'ne viennent pas','non')}${tile(n-oui.length-non,'pas encore répondu','att')}</div>
+  <div class="verif"><button type="button" class="ghost" id="tverif">🩺 Vérifier que tout marche</button><div id="vres"></div></div>
   <div class="tbar"><input type="search" id="tq" placeholder="🔍 Rechercher un nom, un code…" value="${esc(TQ)}" autocomplete="off">
   <div class="pv seg" role="group" aria-label="Affichage"><button type="button" data-tv="liens" aria-pressed="${TV==='liens'}">Liens</button><button type="button" data-tv="tableau" aria-pressed="${TV==='tableau'}">Tableau</button><button type="button" data-tv="traiteur" aria-pressed="${TV==='traiteur'}">Traiteur</button><button type="button" data-tv="messages" aria-pressed="${TV==='messages'}">Messages</button><button type="button" data-tv="courbe" aria-pressed="${TV==='courbe'}">Courbe</button><button type="button" data-tv="historique" aria-pressed="${TV==='historique'}">Historique</button></div></div>
   <div id="tlist"></div>
@@ -770,6 +798,7 @@ function setupChef(boot,live,lockTab){
   const call=extra=>live?api(Object.assign({action:'admin',id:boot.code,mdp:MDP},extra))
     :Promise.resolve({ok:true,reglages:clone((extra&&extra.reglages)||REGL||vide),infos:extra&&'infos' in extra?clone(extra.infos):undefined,
       tableau:extra&&extra.tableau?DEMO_TAB:undefined,historique:extra&&extra.tableau?DEMO_HIST:undefined,
+      verif:extra&&extra.verif?{version:CODE_ATTENDU,email:true,faireParts:5,sansCode:0,numeros:true,internet:true,rappel:false,quota:98}:undefined,
       rappel:extra&&(extra.tableau||extra.rappel)?(DEMO_RAP.actif=extra.rappel==='activer'?true:extra.rappel==='desactiver'?false:DEMO_RAP.actif,clone(DEMO_RAP)):undefined});
   const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};REGL.annonce=REGL.annonce||{texte:'',pour:['invite','temoin','brunch']};SAVED=clone(REGL);if(d.ref!==undefined)REF=d.ref||'';};
   document.body.insertAdjacentHTML('beforeend',`<button type="button" id="edfab" class="hidden">✏️ Modifier la page</button>
@@ -936,6 +965,7 @@ function setupChef(boot,live,lockTab){
     if(b.classList.contains('chefgo'))login('T');
     else if(b.dataset.tv){TV=b.dataset.tv;renderT();}
     else if(b.id==='trefresh'){TAB=null;renderT();}
+    else if(b.id==='tverif')verifier(call,live);
     else if(b.dataset.pl){const r=TAB.find(x=>String(x.code)===b.dataset.code);if(!r)return;const n=Math.min(20,Math.max(1,maxDe(r)+(+b.dataset.pl)));if(n===maxDe(r))return;
       const box=b.closest('.plc');box.querySelectorAll('button').forEach(x=>x.disabled=true);
       call({places:{code:r.code,max:n}}).then(()=>{r.max=String(n);$('tlist').innerHTML=techList();const vient=parseInt(r.nb,10)||0;
