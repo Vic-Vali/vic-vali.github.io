@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2026-12-14c';
+const VERSION_CODE = '2026-12-14d';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -854,6 +854,8 @@ function jeu(code, p) {
     res.aujourdhui = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === auj).map(r => ({ mot: Number(r[4]), bon: Number(r[5]) || 0 }));
     res.jours = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k).map(r => String(r[3])).filter((j, i, a) => a.indexOf(j) === i);
   }
+  const qui = p.prenom !== undefined ? p.prenom : p.etat;
+  if (qui) { const k = cleJeu(qui); res.total = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k).reduce((a, r) => a + (Number(r[5]) || 0), 0); }   // compteur de la personne
   if (p.mesJoueurs) {   // prénoms qui ont déjà joué avec ce faire-part (pour reprendre sa partie sans rien retaper)
     const vus = {};
     lignes.forEach(r => { if (String(r[0]) === code) { const k = cleJeu(r[2]); if (!vus[k]) vus[k] = String(r[2]).trim(); } });

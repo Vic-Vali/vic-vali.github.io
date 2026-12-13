@@ -748,7 +748,13 @@ const serieHTML=()=>{const n=serieJeu();return n>=2?`<p class="jserie">🔥 <b><
 function pastille(){const t=$('tJ');if(!t)return;const {j,fin}=motsDuJour(),a=!fin&&etatJ(j).r.length<PAR_JOUR;let d=t.querySelector('.dot');
   if(a&&!d)t.insertAdjacentHTML('beforeend','<span class="dot" aria-label="(5 nouveaux mots)"></span>');else if(!a&&d)d.remove();}
 const etatJ=j=>{let f=null;try{f=JSON.parse(LS.get(cleJ(j))||'null');}catch(e){}return f&&Array.isArray(f.r)?f:{r:[]};};
-const cleJ=j=>'vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'_'+j;
+const cleP=()=>normJ(LS.get('vv_jeu_prenom')||'').trim().replace(/ /g,'-');
+// une partie par personne (téléphone partagé) : la clé contient le prénom
+const cleJ=j=>'vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'_'+cleP()+'_'+j;
+function totalLocal(){const pre='vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'_'+cleP()+'_';let t=0;
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf(pre)===0&&/\d{4}-\d\d-\d\d$/.test(k)){const f=JSON.parse(localStorage.getItem(k)||'{}');(f.r||[]).forEach(x=>{t+=ptsDe(x);});}}}catch(e){}return t;}
+const totalJeu=()=>{const s=JEU.total&&JEU.total[cleP()];return Math.max(typeof s==='number'?s:0,totalLocal());};
+function setJoueur(v){LS.set('vv_jeu_prenom',v);let L=[];try{L=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}if(v&&!L.some(x=>normJ(x)===normJ(v))){L.push(v);LS.set('vv_jeu_joueurs',JSON.stringify(L.slice(-8)));}}
 // Réponse tapée : on tolère majuscules, accents, articles, tirets et fautes de frappe
 const normJ=t=>' '+String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,' ')+' ';
 const sansArt=t=>t.replace(/^ (le|la|les|l|un|une|des|du|de|mon|ma|mes|on) /,' ').replace(/^ (le|la|les|l) /,' ').replace(/s /g,' ').replace(/x /g,' ').trim();
@@ -767,7 +773,7 @@ function jeuHTML(){
   let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin?'':dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, 5 mots spécial mariage qui comptent <b>double</b>.</p>`:`<p class="small">Chaque jour, <b>5 mots italiens</b> : tapez leur traduction (les fautes d'orthographe sont pardonnées 😉). 1 point par bonne réponse.</p>`);
   if(JEU.ent)h+=entHTML();
   else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button></div>`;return h+'</div>';}
-  else if(!pr&&JEU.choix&&JEU.choix.length)h+=`<p class="small" style="margin:12px 0 0">Qui joue sur ce téléphone ?</p><div class="cadres jqui2">${JEU.choix.map(x=>`<button type="button" data-jpr="${esc(x)}">${esc(x)}</button>`).join('')}<button type="button" data-jpr="">+ Quelqu'un d'autre</button></div>`;
+  else if(!pr&&!JEU.autre&&choixJeu().length)h+=`<p class="small" style="margin:12px 0 0">Qui joue sur ce téléphone ?</p><div class="cadres jqui2">${choixJeu().map(x=>`<button type="button" data-jpr="${esc(x)}">${esc(x)}</button>`).join('')}<button type="button" data-jpr="">+ Quelqu'un d'autre</button></div>`;
   else if(!pr)h+=`<p class="small" style="margin:12px 0 0">Pour le classement, sous quel prénom jouez-vous ?</p><form class="jpre" data-form="jPre" autocomplete="off"><input type="text" id="jPre" maxlength="40" placeholder="Votre prénom" autocomplete="given-name" value="${esc(JEU.prenom||'')}"><button type="submit">C'est parti</button></form>`;
   else{const prev=JEU.vu&&k>0&&!fini?f.r[k-1]:null;
     if(prev){const i=l[k-1];h+=`<div class="jmot"><span class="small">Mot <span class="num">${k}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b></div>`+resJ(prev,i)+`<button type="button" id="jNext" class="jnext">Mot suivant →</button>`;}
@@ -777,7 +783,7 @@ function jeuHTML(){
       h+=`${j===JOURB?'<p class="jtimer">🏁 C\'était le dernier jour ! Demain, le podium final.</p>':`<p class="jtimer">⏳ 5 nouveaux mots dans <b id="jTimer" data-j="${j}">${resteJeu()}</b></p>`}`;}
     if(f.r.some(x=>!x.env))h+=`<p class="small jmsg">${JEU.msg||'Inscription des points…'} <span role="button" tabindex="0" class="lien" id="jRe">Réessayer</span></p>`;
     else if(JEU.msg)h+=`<p class="small jmsg" role="status">${JEU.msg}</p>`;
-    h+=`<p class="small jqui">${(window.JEUCTX||{}).type==='chef'?'Vous jouez pour le plaisir : les mariés n\'apparaissent pas au classement. ':''}Vous jouez sous le nom <b>${esc(pr)}</b>${k===0?' · <span role="button" tabindex="0" class="lien" id="jChg">changer</span>':''}</p>`;}
+    h+=`<p class="small jqui">${(window.JEUCTX||{}).type==='chef'?'Vous jouez pour le plaisir : les mariés n\'apparaissent pas au classement. ':''}Joueur : <b>${esc(pr)}</b> · ⭐ <b><span class="num">${totalJeu()}</span> point${totalJeu()>1?'s':''}</b> au total · <span role="button" tabindex="0" class="lien" id="jChg">changer de joueur</span></p>`;}
   h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">${JEU.ent?'← Mots du jour':'🎯 S\'entraîner'}</button><button type="button" class="btnl" id="jCl" aria-expanded="${JEU.ouvert}">🏆 Classement</button></div>`;
   if(JEU.ouvert)h+=classHTML();
   return h+'</div>';}
@@ -804,12 +810,16 @@ function recupJeu(pr){const X=window.JEUCTX||{};if(!X.live||!pr)return Promise.r
     const A=Array.isArray(d.aujourdhui)?d.aujourdhui:[],f=etatJ(j);
     if(A.length>f.r.length){const r=[];A.sort((a,b)=>a.mot-b.mot).forEach(x=>{r[x.mot-1]=Object.assign({rep:'(déjà joué)',bon:!!x.bon,env:1},x.bon===2?{dbl:1}:{});});
       if(!r.some(x=>!x)&&r.length===A.length){f.r=r;LS.set(cleJ(j),JSON.stringify(f));JEU.msg='✓ Partie du jour retrouvée.';chg=1;}}
-    if(d.classement)JEU.cl=d.classement;if(chg)majJeu();}).catch(()=>{});}
+    if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;chg=1;}if(d.classement)JEU.cl=d.classement;if(chg)majJeu();}).catch(()=>{});}
 // À l'ouverture : si le téléphone a oublié le prénom, on le retrouve (un seul joueur sur ce faire-part) ou on propose de le choisir d'un toucher
+// Prénoms proposés : ceux qui ont déjà joué avec ce faire-part + les personnes inscrites dans le questionnaire
+function choixJeu(){let T=[];try{T=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}const L=T.concat((JEU.choix||[]).filter(x=>!T.some(y=>normJ(y)===normJ(x)))),r=window.BOOTREP,cle=x=>normJ(x).trim();
+  if(r){[r.nom].concat((r.personnes||[]).slice(1).map(x=>x&&x.nom)).forEach(n=>{const p=String(n||'').trim().split(/\s+/)[0];if(p&&p.length<=40&&!L.some(x=>cle(x)===cle(p)||cle(x).split(' ')[0]===cle(p)))L.push(p);});}
+  return L;}
 function syncJeu(){const X=window.JEUCTX||{};if(!X.live)return;const pr=LS.get('vv_jeu_prenom');
   if(pr){recupJeu(pr);return;}
   api({action:'jeu',id:X.code,mesJoueurs:1}).then(d=>{const P=(d&&d.prenoms)||[];if(!P.length||LS.get('vv_jeu_prenom'))return;
-    if(P.length===1){LS.set('vv_jeu_prenom',P[0]);majJeu();recupJeu(P[0]);}else{JEU.choix=P;majJeu();}}).catch(()=>{});}
+    if(P.length===1&&choixJeu().length<=1){setJoueur(P[0]);majJeu();recupJeu(P[0]);}else{JEU.choix=P;majJeu();}}).catch(()=>{});}
 function majJeu(){const b=$('jeu');if(b)b.outerHTML=jeuHTML();pastille();}
 // 7. Podium final (après le brunch)
 function podiumHTML(){if(!JEU.cl&&!JEU.chg){JEU.chg=1;appelJeu().then(d=>{JEU.cl=d.classement;majJeu();}).catch(()=>{JEU.cl={};majJeu();});}
@@ -823,10 +833,10 @@ function appelJeu(extra){const X=window.JEUCTX||{};
     if(m){m.points+=extra.bon?1:0;m.joues++;}else c[g].push({prenom:extra.prenom,points:extra.bon?1:0,joues:1,toi:true});c[g].sort((a,b)=>b.points-a.points||a.joues-b.joues);}DEMO_CL.mariage=c.mariage;DEMO_CL.brunch=c.brunch;k({ok:true,classement:filtreCl(c)});},350));
   return api(Object.assign({action:'jeu',id:X.code},extra||{})).then(d=>{if(d&&d.erreur)throw new Error(d.message);return d;});}
 function inscrireJeu(){const pr=LS.get('vv_jeu_prenom')||'';if(!pr)return;const {j}=motsDuJour(),f=etatJ(j),att=f.r.map((x,k)=>[x,k]).filter(([x])=>!x.env);if(!att.length)return;
-  JEU.msg='';att.reduce((p0,[x,k])=>p0.then(()=>appelJeu({prenom:pr,jour:j,mot:k+1,bon:!!x.bon}).then(d=>{const g=etatJ(j);if(g.r[k])g.r[k].env=1;LS.set(cleJ(j),JSON.stringify(g));if(d.classement)JEU.cl=d.classement;})),Promise.resolve())
+  JEU.msg='';att.reduce((p0,[x,k])=>p0.then(()=>appelJeu({prenom:pr,jour:j,mot:k+1,bon:!!x.bon}).then(d=>{const g=etatJ(j);if(g.r[k])g.r[k].env=1;LS.set(cleJ(j),JSON.stringify(g));if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;})),Promise.resolve())
     .then(()=>{JEU.msg='';majJeu();}).catch(err=>{JEU.msg="Point pas encore inscrit ("+esc((err&&err.message)||err)+").";majJeu();});}
 document.addEventListener('submit',e=>{const fo=e.target;if(!fo.dataset||!fo.dataset.form)return;e.preventDefault();const v=$(fo.dataset.form).value.trim();if(!v){$(fo.dataset.form).focus();return;}
-  if(fo.dataset.form==='jPre'){LS.set('vv_jeu_prenom',v);JEU.prenom=null;majJeu();const r=$('jRep');r&&r.focus();recupJeu(v);return;}
+  if(fo.dataset.form==='jPre'){setJoueur(v);JEU.prenom=null;majJeu();const r=$('jRep');r&&r.focus();recupJeu(v);return;}
   if(fo.dataset.form==='jRep'){const {j,l}=motsDuJour(),f=etatJ(j);if(f.r.length>=PAR_JOUR)return;const i=l[f.r.length];f.r.push(Object.assign({rep:v,bon:bonneRep(i,v)},motsDuJour().dbl?{dbl:1}:{}));LS.set(cleJ(j),JSON.stringify(f));JEU.vu=1;JEU.msg='';majJeu();if(f.r.length===PAR_JOUR&&f.r.every(x=>x.bon))pluieCitron();inscrireJeu();const b=$('jNext');b&&b.focus();}
   else if(JEU.ent){JEU.ent.r=v;JEU.ent.ok=bonneRep(JEU.ent.l[JEU.ent.k],v);if(JEU.ent.ok)JEU.ent.s++;majJeu();const b=$('jSuiv');b&&b.focus();}});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#jeu'))return;
@@ -835,8 +845,8 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   if(t.id==='jEnt'||t.id==='jEnc'){if(JEU.ent&&t.id==='jEnt')JEU.ent=null;else{const g=Math.floor(Math.random()*1e6),r=rng(g),l=[];while(l.length<10){const k=Math.floor(r()*NB_BASE);if(l.indexOf(k)<0)l.push(k);}JEU.ent={l,k:0,s:0,r:null,g};}majJeu();return;}
   if(t.id==='jNext'){JEU.vu=0;majJeu();const r=$('jRep');r&&r.focus();return;}
   if(t.id==='jRe'){inscrireJeu();return;}
-  const jp=t.closest('[data-jpr]');if(jp){const v=jp.dataset.jpr;JEU.choix=null;if(v){LS.set('vv_jeu_prenom',v);majJeu();recupJeu(v);}else majJeu();return;}
-  if(t.id==='jChg'){JEU.prenom=LS.get('vv_jeu_prenom')||'';LS.set('vv_jeu_prenom','');majJeu();return;}
+  const jp=t.closest('[data-jpr]');if(jp){const v=jp.dataset.jpr;if(v){setJoueur(v);JEU.vu=0;majJeu();recupJeu(v);}else{JEU.autre=1;majJeu();const i=$('jPre');i&&i.focus();}return;}
+  if(t.id==='jChg'){JEU.prenom='';JEU.autre=0;LS.set('vv_jeu_prenom','');JEU.vu=0;majJeu();return;}
   const v=t.closest('[data-jv]');if(v){JEU.vue=v.dataset.jv;majJeu();return;}
   if(t.id==='jCl'){JEU.ouvert=!JEU.ouvert;majJeu();if(JEU.ouvert)appelJeu().then(d=>{JEU.cl=d.classement;majJeu();}).catch(err=>{JEU.cl={mariage:[],brunch:[]};JEU.msg="Classement indisponible : "+esc((err&&err.message)||err);majJeu();});}});
 document.addEventListener('input',e=>{if(e.target.id==='jPre')JEU.prenom=e.target.value;});
@@ -915,7 +925,7 @@ const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
-const CODE_ATTENDU='2026-12-14c';   // à changer en même temps que VERSION_CODE dans Code.gs
+const CODE_ATTENDU='2026-12-14d';   // à changer en même temps que VERSION_CODE dans Code.gs
 function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
   const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
   const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);
@@ -1321,7 +1331,7 @@ function recapRows(r){
   return rows.filter(x=>String(x[1]).trim()).map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('');
 }
 function recap(r){$('recap').innerHTML=recapRows(r);}
-function done(r){boot.reponse=r;window.BOOTREP=r;clearTimeout(brT);LS.set(BRKEY,'');recap(r);show('f',false);show('merci',true);window.scrollTo({top:0,behavior:'smooth'});if(boot.code&&boot.code!=='demo')LS.set('vv_boot_'+boot.code,JSON.stringify(boot));pluieCitron();}
+function done(r){boot.reponse=r;window.BOOTREP=r;majJeu();clearTimeout(brT);LS.set(BRKEY,'');recap(r);show('f',false);show('merci',true);window.scrollTo({top:0,behavior:'smooth'});if(boot.code&&boot.code!=='demo')LS.set('vv_boot_'+boot.code,JSON.stringify(boot));pluieCitron();}
 
 // Champs oubliés : encadrés en rouge, la page remonte jusqu'au premier
 const qDe=el=>el&&(el.closest('.q')||el);
@@ -1386,7 +1396,7 @@ else{
     (live?api({action:'capsule',id:boot.code,texte:t,de}):new Promise(k=>setTimeout(k,400)))
       .then(()=>{$('capT').value='';$('capOk').textContent='✓ Votre mot est scellé 🔒 Victor & Valiha pourront le lire le 30 avril 2028. Vous pouvez en écrire un autre.';b.disabled=false;b.textContent='🔒 Sceller un autre mot';})
       .catch(err=>{b.disabled=false;b.textContent='🔒 Sceller mon mot';$('capOk').textContent="Ça n'a pas marché : "+((err&&err.message)||err);});});
-  BRKEY='vv_brouillon_'+String(boot.code||'demo').toLowerCase();window.BOOTREP=boot.reponse;fillB(boot.reponse);show('f',true);
+  BRKEY='vv_brouillon_'+String(boot.code||'demo').toLowerCase();window.BOOTREP=boot.reponse;majJeu();fillB(boot.reponse);show('f',true);
   const clos=(Date.now()>DATE_LIMITE.getTime()||new URLSearchParams(location.search).get('ferme')==='1')&&type!=='chef';
   if(clos){document.querySelector('#pQ .when').textContent='Les réponses sont closes depuis le 15 février 2027.';show('f',false);show('edit',false);
     if(boot.reponse){recap(boot.reponse);$('merciTxt').textContent='Voici la réponse enregistrée pour votre faire-part. Pour toute modification, contactez-nous par e-mail.';show('merci',true);}
