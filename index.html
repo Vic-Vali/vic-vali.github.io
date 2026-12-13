@@ -302,7 +302,8 @@ body.noscroll{overflow:hidden}
 #cam{position:fixed;inset:0;z-index:90;background:rgb(20 30 10/.85);display:flex;align-items:center;justify-content:center;padding:20px}
 #cam .cambox{max-width:640px;width:100%;background:var(--card);border-radius:22px;padding:16px}#cam video{width:100%;border-radius:14px;transform:scaleX(-1);background:#000;display:block}
 .camact{gap:10px;margin-top:12px}.camact button{flex:1;margin:0;width:auto}.selimg{display:block;width:100%;border-radius:14px;margin-top:12px;box-shadow:0 8px 24px rgb(0 0 0/.15)}
-.selact{gap:10px;margin-top:10px;flex-wrap:wrap}.selact button,.selact .btnl{flex:1 1 40%;margin:0;width:auto}
+.selsup{box-shadow:none!important;background:none!important;color:#8a3020!important;border-color:#c98b7e!important}
+.selact{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.selact .btnl{white-space:nowrap;padding:0 10px}.selact button,.selact .btnl{flex:1 1 40%;margin:0;width:auto}
 #chut{position:fixed;inset:0;z-index:90;background:rgb(20 30 10/.82);display:flex;align-items:center;justify-content:center;padding:20px}
 #chut .chutbox{max-width:420px;background:var(--card);border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgb(0 0 0/.35);animation:monte .3s ease-out}
 #chut .chutic{font-size:64px;line-height:1}#chut h2{margin:10px 0 6px}#chut p{margin:8px 0}
@@ -697,9 +698,9 @@ async function rendreSelfie(){const out=$('selOut'),ph=window.SELPH;if(!ph)retur
   const share=navigator.canShare&&navigator.canShare({files:[f]});
   const th=document.createElement('canvas');th.width=288;th.height=360;th.getContext('2d').drawImage(c,0,0,288,360);
   window.SELFIE={image:c.toDataURL('image/jpeg',.85),vignette:th.toDataURL('image/jpeg',.7)};
-  out.innerHTML=`<div class="cadres" role="group" aria-label="Cadre">${CADRES.map(([k,l])=>`<button type="button" data-cadre="${k}" aria-pressed="${k===cad}">${l}</button>`).join('')}</div><img src="${u}" alt="Votre selfie encadré" class="selimg"><div class="selsend"><input type="text" id="selDe" maxlength="120" placeholder="Votre prénom (facultatif)" value="${esc(de)}"><button type="button" id="selEnv">💌 Envoyer à Victor &amp; Valiha</button><p class="small" id="selOk" role="status"></p></div><div class="row selact">${share?'<button type="button" id="selShare">📤 Partager</button>':''}<a class="btnl" href="${u}" download="selfie-victor-valiha.jpg">💾 Enregistrer</a></div>`;
+  out.innerHTML=`<div class="cadres" role="group" aria-label="Cadre">${CADRES.map(([k,l])=>`<button type="button" data-cadre="${k}" aria-pressed="${k===cad}">${l}</button>`).join('')}</div><img src="${u}" alt="Votre selfie encadré" class="selimg"><div class="selsend"><input type="text" id="selDe" maxlength="120" placeholder="Votre prénom (facultatif)" value="${esc(de)}"><button type="button" id="selEnv">💌 Envoyer à Victor &amp; Valiha</button><p class="small" id="selOk" role="status"></p></div><div class="row selact">${share?'<button type="button" id="selShare">📤 Partager</button>':''}<a class="btnl" href="${u}" download="selfie-victor-valiha.jpg">💾 Enregistrer</a><button type="button" class="btnl selsup" id="selSup">🗑️ Supprimer</button></div>`;
   if(share)$('selShare').onclick=()=>navigator.share({files:[f],title:'Victor & Valiha'}).catch(()=>{});}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cadre]');if(b){window.SELCADRE=b.dataset.cadre;rendreSelfie();}});
+document.addEventListener('click',e=>{if(e.target.id==='selSup'){window.SELPH=null;window.SELFIE=null;$('selOut').innerHTML='<p class="small">Photo supprimée. Vous pouvez en prendre une autre 📷</p>';return;}const b=e.target.closest('[data-cadre]');if(b){window.SELCADRE=b.dataset.cadre;rendreSelfie();}});
 document.addEventListener('change',e=>{if((e.target.id==='selIn'||e.target.id==='selCap')&&e.target.files&&e.target.files[0]){faireSelfie(e.target.files[0]);e.target.value='';}});
 // ---------- Jeu « La parola del giorno » : un mot par jour + entraînement + classements ----------
 const MOTS=[['amore','amour'],['sposa','mariée','épouse'],['sposo','marié','époux'],['matrimonio','mariage'],['anello','bague'],['bacio','baiser','bisou|bise'],['festa','fête','soirée'],['torta','gâteau'],['fiori','fleurs','fleur'],['limone','citron'],
