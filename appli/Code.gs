@@ -47,6 +47,8 @@ function onOpen() {
     .addItem('Remettre en forme l\'onglet Invités', 'styliserInvites')
     .addItem('M\'envoyer un e-mail de test', 'testEmail')
     .addItem('M\'envoyer le point + le fichier Excel', 'envoyerExcel')
+    .addSeparator()
+    .addItem('Activer le rappel e-mail (une semaine avant)', 'activerRappel')
     .addToUi();
 }
 
@@ -184,7 +186,13 @@ function admin(code, p) {
     return { ok: true, infos: lireInfos() };
   }
   const out = { ok: true, reglages: reglages(), ref: lireStock('INFOS_REF_DATE') };
-  if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); out.historique = historique(); }
+  if (p.rappel) {   // rappel e-mail une semaine avant
+    if (p.rappel === 'test') rappelTest(p.version);
+    else if (p.rappel === 'activer') { activerRappel(); try { journal('Mariés', 'Rappel e-mail activé', ''); } catch (err) {} }
+    else if (p.rappel === 'desactiver') { desactiverRappel(); try { journal('Mariés', 'Rappel e-mail désactivé', ''); } catch (err) {} }
+    return { ok: true, rappel: etatRappel() };
+  }
+  if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); out.historique = historique(); try { out.rappel = etatRappel(); } catch (err) {} }
   return out;
 }
 
@@ -282,7 +290,8 @@ function apercuLien(url) {
 }
 
 // À lancer une fois depuis l'éditeur (bouton Exécuter) pour autoriser les aperçus de liens
-function autoriserApercus() { Logger.log(JSON.stringify(apercuLien('https://www.google.com'))); }
+// À exécuter une fois dans l'éditeur : autorise les aperçus de liens, la météo, les e-mails et le rappel automatique
+function autoriserApercus() { Logger.log(JSON.stringify(apercuLien('https://www.google.com'))); try { activerRappel(); Logger.log('Rappel activé'); } catch (e) { Logger.log(e); } MailApp.getRemainingDailyQuota(); }
 
 // Appelée par la page hébergée sur GitHub (évite le bug Google des comptes multiples)
 function doPost(e) {
@@ -579,4 +588,128 @@ function trouver(code) {
 function sur(s) { s = String(s || ''); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 function formatDate(d) {
   return d instanceof Date ? Utilities.formatDate(d, FUSEAU, "d/MM/yyyy 'à' HH'h'mm") : '';
+}
+
+// ---------- Rappel par e-mail une semaine avant (programme, adresses, météo) ----------
+// Les mariés l'activent depuis l'onglet 🛠️ du site (ou en exécutant activerRappel une fois ici).
+const JOUR_MARIAGE = '2027-04-30', JOUR_BRUNCH = '2027-05-01';
+const PROG_DEFAUT = {
+  jour: [['14h30', 'Il Municipio', 'Cérémonie civile à la mairie de Saint-Chamas'],
+    ['16h45', 'Benvenuti', 'Accueil au Domaine du Clos des Eyssauts, rafraîchissements sotto il sole'],
+    ['17h00', 'La Promessa', 'Cérémonie laïque, con amore, emozione e ricordi'],
+    ['18h00', 'La Festa', 'Cin cin ! On trinque, on dîne, on danse jusqu\'au bout de la nuit']],
+  brunch: [['11h00', 'Brunch Al Sole', '451 avenue Adam de Craponne, Saint-Chamas. Pourquoi pas commencer par le marché ?']]
+};
+const ADR_DEFAUT = [
+  { nom: 'Mairie', adr: 'Place de la Mairie, 13250 Saint-Chamas', q: 'Mairie de Saint-Chamas, Place de la Mairie, 13250 Saint-Chamas', pour: ['invite', 'temoin'] },
+  { nom: 'Clos des Eyssauts', adr: 'Route de Saint-Chamas, 13450 Grans', q: 'Domaine du Clos des Eyssauts, Grans', pour: ['invite', 'temoin'] },
+  { nom: 'Brunch', adr: '451 avenue Adam de Craponne, 13250 Saint-Chamas', q: '451 avenue Adam de Craponne, 13250 Saint-Chamas', pour: ['invite', 'temoin', 'brunch'] }];
+const BASE_SITE = 'https://vic-vali.github.io/';
+
+function jourMoins(d, n) { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return Utilities.formatDate(t, 'UTC', 'yyyy-MM-dd'); }
+function dateLongue(d) {
+  const t = new Date(d + 'T12:00:00Z'), J = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
+    M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  return J[t.getUTCDay()] + ' ' + (t.getUTCDate() === 1 ? '1er' : t.getUTCDate()) + ' ' + M[t.getUTCMonth()] + ' ' + t.getUTCFullYear();
+}
+function emailValide(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').trim()); }
+
+// Qui reçoit le rappel : les faire-parts qui viennent et ont laissé un e-mail (pas les mariés)
+function destinatairesRappel() {
+  const sh = feuille(); if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, ENTETES.length).getValues().map(v => {
+    let r = null; try { r = v[C.json - 1] ? JSON.parse(v[C.json - 1]) : null; } catch (e) {}
+    const code = String(v[C.code - 1] || '').toLowerCase();
+    return { code: code, type: typeDe(code), noms: String(v[C.noms - 1]), lien: String(v[C.lien - 1] || '') || BASE_SITE + code.toUpperCase(), rep: r };
+  }).filter(f => f.code && f.type !== 'chef' && f.rep && f.rep.presence === 'Oui' && emailValide(f.rep.email));
+}
+
+function meteoPour(lat, lon, d) {
+  try {
+    const j = JSON.parse(UrlFetchApp.fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FParis&start_date=' + d + '&end_date=' + d,
+      { muteHttpExceptions: true }).getContentText());
+    const D = j.daily; if (!D || !D.time || !D.time.length) return '';
+    const c = D.weather_code[0], w = c === 0 ? '☀️ Grand soleil' : c <= 2 ? '🌤️ Plutôt ensoleillé' : c === 3 ? '☁️ Nuageux' : c <= 48 ? '🌫️ Brouillard' : c <= 57 ? '🌦️ Bruine' : c <= 67 ? '🌧️ Pluie' : c <= 77 ? '🌨️ Neige' : c <= 82 ? '🌦️ Averses' : '⛈️ Orages';
+    return w + ' · ' + Math.round(D.temperature_2m_max[0]) + '° l\'après-midi, ' + Math.round(D.temperature_2m_min[0]) + '° la nuit' +
+      (D.precipitation_probability_max && D.precipitation_probability_max[0] != null ? ' · pluie ' + D.precipitation_probability_max[0] + ' %' : '');
+  } catch (e) { return ''; }
+}
+
+function emailRappel(f, version) {
+  const e = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const inf = lireInfos() || {}, P = inf.programme || PROG_DEFAUT, A = Array.isArray(inf.adresses) ? inf.adresses : ADR_DEFAUT;
+  const t = f.type === 'chef' ? 'temoin' : f.type, brunchSeul = version === 'brunch';
+  const bloc = (titre, d, L, lat, lon, lieu) => {
+    if (!L || !L.length) return '';
+    const met = meteoPour(lat, lon, d);
+    return '<h2 style="font-family:Georgia,serif;font-weight:normal;color:#4d6b26;font-size:21px;margin:26px 0 6px">' + e(titre) + '</h2>' +
+      (met ? '<div style="font-size:14px;color:#5b6b48;margin-bottom:10px">Météo prévue à ' + lieu + ' : ' + e(met) + '</div>' : '') +
+      '<table style="width:100%;border-collapse:collapse">' + L.map(x =>
+        '<tr><td style="vertical-align:top;padding:8px 12px 8px 0;width:64px"><span style="display:inline-block;background:#4d6b26;color:#fff;border-radius:999px;padding:4px 10px;font-weight:bold;font-size:13px">' + e(x[0]) + '</span></td>' +
+        '<td style="padding:8px 0;border-bottom:1px solid #eee5cf"><div style="font-family:Georgia,serif;font-style:italic;font-size:18px;color:#1f3010">' + e(x[1]) + '</div>' +
+        (x[2] ? '<div style="font-size:14px;color:#3c4630;margin-top:2px">' + e(x[2]) + '</div>' : '') + '</td></tr>').join('') + '</table>';
+  };
+  const adr = A.filter(a => (a.pour || []).indexOf(t) >= 0 && (!brunchSeul || /brunch/i.test(a.nom)));
+  const html = '<div style="background:#f3eedf;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#1f3010">' +
+    '<div style="max-width:560px;margin:0 auto;background:#fffdf6;border-radius:12px;overflow:hidden;border-top:6px solid #f3d64a">' +
+    '<div style="padding:26px 26px 4px;text-align:center"><div style="font-size:30px">🍋🍋</div>' +
+    '<div style="font-family:Georgia,serif;font-size:30px;color:#4d6b26;margin-top:6px">Victor <span style="color:#c9a227">&amp;</span> Valiha</div>' +
+    '<div style="font-size:15px;color:#7a6a2a;margin-top:6px;font-weight:bold">' + (brunchSeul ? 'Plus qu\'une semaine avant le brunch !' : 'Plus qu\'une semaine !') + '</div></div>' +
+    '<div style="padding:10px 26px 26px;font-size:15px;line-height:1.55">' +
+    '<p>Bonjour ' + e(f.rep.nom || f.noms) + ',</p>' +
+    '<p>' + (brunchSeul ? 'Nous avons hâte de vous retrouver au brunch, le <b>' + dateLongue(JOUR_BRUNCH) + '</b>.' :
+      'Nous avons hâte de vous retrouver le <b>' + dateLongue(JOUR_MARIAGE) + '</b> ! Voici un petit rappel de la journée.') + '</p>' +
+    (brunchSeul ? '' : bloc(dateLongue(JOUR_MARIAGE).replace(/^./, c => c.toUpperCase()), JOUR_MARIAGE, P.jour, 43.6083, 5.0631, 'Grans')) +
+    bloc(dateLongue(JOUR_BRUNCH).replace(/^./, c => c.toUpperCase()) + (brunchSeul ? '' : ' · le lendemain'), JOUR_BRUNCH, P.brunch, 43.5503, 5.0347, 'Saint-Chamas') +
+    (adr.length ? '<h2 style="font-family:Georgia,serif;font-weight:normal;color:#4d6b26;font-size:21px;margin:26px 0 6px">Adresses</h2>' +
+      adr.map(a => '<div style="margin:6px 0"><b>' + e(a.nom) + '</b> · <a style="color:#4d6b26" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a.q || a.adr) + '">' + e(a.adr) + '</a></div>').join('') : '') +
+    '<div style="text-align:center;margin:28px 0 8px"><a href="' + e(f.lien) + '" style="display:inline-block;background:#4d6b26;color:#fff;text-decoration:none;border-radius:999px;padding:12px 26px;font-weight:bold">Voir le programme et les infos pratiques</a></div>' +
+    '<p style="margin-top:24px">À très vite,<br><span style="font-family:Georgia,serif;font-size:19px;color:#4d6b26">Victor &amp; Valiha</span></p>' +
+    '</div></div></div>';
+  const texte = 'Bonjour ' + (f.rep.nom || f.noms) + ',\n\nPlus qu\'une semaine ! Retrouvez le programme, les adresses et la météo sur votre lien : ' + f.lien + '\n\nÀ très vite,\nVictor & Valiha';
+  return { subject: brunchSeul ? '🍋 Le brunch, c\'est dans une semaine !' : '🍋 Plus qu\'une semaine avant notre mariage !', htmlBody: html, body: texte };
+}
+
+// Lancée chaque matin par le déclencheur : envoie une seule fois, 7 jours avant
+function envoyerRappels() {
+  const auj = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
+  [['mariage', JOUR_MARIAGE], ['brunch', JOUR_BRUNCH]].forEach(([g, jour]) => {
+    if (auj < jourMoins(jour, 7) || auj > jour || lireStock('RAPPEL_' + g)) return;
+    let n = 0;
+    destinatairesRappel().filter(f => (f.type === 'brunch') === (g === 'brunch')).forEach(f => {
+      try { const m = emailRappel(f, g === 'brunch' ? 'brunch' : 'mariage');
+        MailApp.sendEmail(Object.assign({ to: String(f.rep.email).trim(), name: 'Victor & Valiha' }, EMAIL_ALERTE ? { replyTo: EMAIL_ALERTE } : {}, m)); n++; } catch (err) {}
+    });
+    ecrireStock('RAPPEL_' + g, formatDate(new Date()) + ' · ' + n + ' e-mail' + (n > 1 ? 's' : ''));
+    try { journal('Site', 'Rappel envoyé (' + g + ')', n + ' e-mail' + (n > 1 ? 's' : '')); } catch (err) {}
+  });
+}
+
+function activerRappel() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'envoyerRappels').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('envoyerRappels').timeBased().everyDays(1).atHour(9).inTimezone(FUSEAU).create();
+  return true;
+}
+function desactiverRappel() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'envoyerRappels').forEach(t => ScriptApp.deleteTrigger(t));
+  return true;
+}
+
+function etatRappel() {
+  let actif = null;
+  try { actif = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'envoyerRappels'); } catch (e) {}
+  const d = destinatairesRappel();
+  return { actif: actif, mariage: { date: dateLongue(jourMoins(JOUR_MARIAGE, 7)), nb: d.filter(f => f.type !== 'brunch').length, envoye: lireStock('RAPPEL_mariage') || '' },
+    brunch: { date: dateLongue(jourMoins(JOUR_BRUNCH, 7)), nb: d.filter(f => f.type === 'brunch').length, envoye: lireStock('RAPPEL_brunch') || '' } };
+}
+
+// Exemple envoyé aux mariés (version mariage ou brunch)
+function rappelTest(version) {
+  if (!EMAIL_ALERTE) throw new Error('Aucune adresse dans EMAIL_ALERTE (Code.gs)');
+  const f = { code: 'vict02', type: version === 'brunch' ? 'brunch' : 'invite', noms: 'Marie et Paul Dupont', lien: BASE_SITE + 'VICT02', rep: { nom: 'Marie Dupont' } };
+  const m = emailRappel(f, version === 'brunch' ? 'brunch' : 'mariage');
+  m.subject = '[Exemple] ' + m.subject;
+  MailApp.sendEmail(Object.assign({ to: EMAIL_ALERTE, name: 'Victor & Valiha' }, m));
+  return true;
 }
