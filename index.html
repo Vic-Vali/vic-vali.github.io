@@ -267,6 +267,15 @@ html.big1 .names,html.big2 .names{font-size:clamp(30px,10vw,74px)}
 .vl{list-style:none;padding:0;margin:0;display:grid;gap:6px;text-align:left}.vl li{display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
 .vl li.ko{border-color:#e3a6a0;background:color-mix(in srgb,#b3261e 7%,var(--card))}.vl li.wa{border-color:#e6cf86}.vl b{display:block;font-size:14.5px}.vl small{display:block;color:var(--mute);font-size:13.5px}
 .brouillon{margin:14px 0;padding:10px 14px;border-radius:12px;background:#fdf1cf;border:1px solid #e6cf86;color:#6b5513;font-size:14.5px;text-align:left}.brouillon .linkbtn{display:inline;width:auto;min-height:0;margin:0;padding:0;background:none;border:0;box-shadow:none;color:var(--green);text-decoration:underline;font:inherit;cursor:pointer}
+.q.manque{border-radius:12px;box-shadow:0 0 0 2px #c0392b;padding:8px 10px;background:color-mix(in srgb,#c0392b 6%,transparent)}
+.q .qm{display:none}.q.manque .qm{display:block;margin:6px 0 0;color:#b3261e;font-weight:600;font-size:14px}
+#confirm{position:fixed;inset:0;z-index:80;background:rgb(20 25 10/.45);display:flex;align-items:flex-end;justify-content:center}
+#confirm.hidden{display:none}
+#confirm .cfbox{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgb(0 0 0/.2);animation:monte .25s ease-out}
+@media(min-width:620px){#confirm{align-items:center}#confirm .cfbox{border-radius:22px}}
+@keyframes monte{from{transform:translateY(40px);opacity:0}}
+#confirm h2{margin:0 0 4px}#confirm dl{margin:14px 0 6px}#confirm #cfOk{margin-top:12px}#confirm .ghost{margin-top:10px}
+body.noscroll{overflow:hidden}
 .msgs{list-style:none;padding:0;margin:0;display:grid;gap:10px;text-align:left}
 .msgs li{padding:14px 16px 12px;border-radius:14px;background:color-mix(in srgb,#f3d64a 12%,var(--card));border:1px solid var(--line)}
 .msgs p{margin:0 0 6px;font:italic 500 19px/1.35 "Cormorant Garamond",serif;color:var(--ink)}.msgs small{color:var(--mute)}
@@ -1049,29 +1058,47 @@ let brT=0;const brSave=()=>{if(!BRKEY||f.classList.contains('hidden'))return;cle
 f.addEventListener('input',brSave);f.addEventListener('change',brSave);
 document.addEventListener('click',e=>{if(e.target.id==='brx'){LS.set(BRKEY,'');fill(window.BOOTREP||null);}});
 const regTxt=x=>x.regime==='Autre'?'Autre : '+(x.autre||'?'):x.regime;
-function recap(r){
+function recapRows(r){
   const rows=[['Rempli par',r.nom],['Présence',r.presence==='Oui'?'Oui, avec joie !':'Non, malheureusement']];
   if(r.presence==='Oui'){rows.push(['Nombre',String(r.nb)]);
     r.personnes.forEach((x,k)=>rows.push([k===0?'Vous':'Personne '+(k+1),(k?x.nom+(x.age?' ('+x.age+' ans)':'')+' · ':'')+regTxt(x)+(x.allergie?' · allergie : '+x.allergie:'')]));
     rows.push(['E-mail',r.email]);}
   rows.push(['Message',r.message]);
-  $('recap').innerHTML=rows.filter(x=>String(x[1]).trim()).map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('');
+  return rows.filter(x=>String(x[1]).trim()).map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('');
 }
+function recap(r){$('recap').innerHTML=recapRows(r);}
 function done(r){boot.reponse=r;window.BOOTREP=r;clearTimeout(brT);LS.set(BRKEY,'');recap(r);show('f',false);show('merci',true);window.scrollTo({top:0,behavior:'smooth'});if(boot.code&&boot.code!=='demo')LS.set('vv_boot_'+boot.code,JSON.stringify(boot));pluieCitron();}
 
+// Champs oubliés : encadrés en rouge, la page remonte jusqu'au premier
+const qDe=el=>el&&(el.closest('.q')||el);
+f.addEventListener('input',e=>{const q=e.target.closest&&e.target.closest('.q.manque');if(q)q.classList.remove('manque');});
+f.addEventListener('change',e=>{const q=e.target.closest&&e.target.closest('.q.manque');if(q)q.classList.remove('manque');});
 f.addEventListener('submit',e=>{
   e.preventDefault();
-  const r=collect(),miss=[];
-  if(!r.nom)miss.push('votre nom');
-  if(!r.presence)miss.push('votre présence');
-  if(r.presence==='Oui'){if(!r.nb)miss.push('combien vous serez');
-    r.personnes.forEach((x,k)=>{if(k&&!x.nom)miss.push('le nom de la personne '+(k+1));if(!x.regime)miss.push(k?'le régime de la personne '+(k+1):'votre régime alimentaire');});}
-  if(miss.length){$('err').textContent='Il manque : '+miss.join(', ')+'.';return;}
+  f.querySelectorAll('.q.manque').forEach(q=>q.classList.remove('manque'));
+  const r=collect(),miss=[],add=(t,el)=>{miss.push(t);const q=qDe(el);if(q){q.classList.add('manque');if(!q.querySelector('.qm'))q.insertAdjacentHTML('beforeend','<p class="qm">À remplir</p>');}};
+  if(!r.nom)add('votre nom',$('nom'));
+  if(!r.presence)add('votre présence',document.querySelector('input[name=presence]'));
+  if(r.presence==='Oui'){if(!r.nb)add('combien vous serez',document.querySelector('input[name=nb]'));
+    r.personnes.forEach((x,k)=>{const i=k+1;if(k&&!x.nom)add('le nom de la personne '+i,$('nom'+i));if(!x.regime)add(k?'le régime de la personne '+i:'votre régime alimentaire',document.querySelector('input[name=reg'+i+']'));if(x.regime==='Autre'&&!x.autre)add(k?'le régime « Autre » de la personne '+i:'votre régime « Autre »',$('autre'+i));});}
+  if(miss.length){$('err').textContent='Il manque : '+miss.join(', ')+'.';const q=f.querySelector('.q.manque');
+    if(q){q.scrollIntoView({behavior:'smooth',block:'center'});const inp=q.querySelector('input[type=text],input:not([type]),textarea');if(inp&&!inp.classList.contains('hidden'))setTimeout(()=>inp.focus({preventScroll:true}),350);}return;}
+  $('err').textContent='';verifierAvantEnvoi(r);
+});
+// Étape « Vérifiez votre réponse » avant l'envoi
+function verifierAvantEnvoi(r){let m=$('confirm');
+  if(!m){document.body.insertAdjacentHTML('beforeend','<div id="confirm" class="hidden" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="cfbox"><h2 id="cfT">Vérifiez votre réponse</h2><p class="small">Tout est juste ? Vous pourrez encore la modifier plus tard.</p><dl id="cfR"></dl><button type="button" id="cfOk">✓ Oui, envoyer</button><button type="button" class="ghost" id="cfNo">← Corriger</button></div></div>');m=$('confirm');
+    $('cfNo').addEventListener('click',()=>{show('confirm',false);document.body.classList.remove('noscroll');});
+    m.addEventListener('click',e=>{if(e.target===m){show('confirm',false);document.body.classList.remove('noscroll');}});}
+  $('cfR').innerHTML=recapRows(r);show('confirm',true);document.body.classList.add('noscroll');m.querySelector('.cfbox').scrollTop=0;
+  $('cfOk').onclick=()=>{show('confirm',false);document.body.classList.remove('noscroll');envoyer(r);};
+  setTimeout(()=>$('cfOk').focus({preventScroll:true}),50);}
+function envoyer(r){
   const b=$('send');b.disabled=true;b.textContent='Envoi…';
   const fini=res=>{b.disabled=false;done(Object.assign(r,{par:r.nom,maj:res&&res.maj||''}));};
   if(live){api({action:'save',id:boot.code,reponse:r}).then(fini).catch(err=>{b.disabled=false;b.textContent='Réessayer';$('err').textContent="L'envoi n'a pas marché, vérifiez votre connexion et réessayez. ("+(err&&err.message||err)+')';});}
   else{const d=new Date();setTimeout(()=>fini({maj:d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}),400);}
-});
+}
 $('edit').addEventListener('click',()=>{fillB(boot.reponse);show('merci',false);show('f',true);window.scrollTo({top:0});});
 
 show('wait',false);
