@@ -206,6 +206,9 @@ body.shopen{padding-bottom:75vh}
 .shmv[disabled]{opacity:.35}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;padding:12px 18px;border-radius:12px;background:#2b3a14;color:#fff;font-size:15px;box-shadow:0 6px 20px rgb(0 0 0/.3);max-width:calc(100% - 30px)}
 #toast.ko{background:#a3241b}
+.figer{max-width:560px;margin:26px auto 0;padding:14px;border:2px solid #c9a227;border-radius:12px;background:color-mix(in srgb,#f2d64b 12%,var(--card))}
+.figer .linkbtn{margin:8px auto 0}
+#figerI{margin:0;width:100%;min-height:52px;font-size:16px;background:#c9a227;color:#2b3a14;box-shadow:none}
 .drag{display:none}
 body.edit [data-ed] .drag{display:grid;place-items:center;position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:30px;height:44px;border-radius:8px;background:#f2d64b;color:#2b3a14;font-size:18px;font-weight:700;touch-action:none;cursor:grab;box-shadow:0 1px 4px rgb(0 0 0/.2);z-index:2;user-select:none;-webkit-user-select:none}
 body.edit [data-ed].dragging{z-index:30;box-shadow:0 10px 30px rgb(0 0 0/.25);background:var(--card);opacity:.95;transition:none}
@@ -511,7 +514,7 @@ const DEMO_TAB=[{code:'vict02',noms:'Victor PINKAS et Valiha MACON',statut:'Vien
  {code:'gaut22',noms:'Gauthier PINKAS',statut:'Pas encore répondu',nb:'',pers:'',email:'',msg:'',par:'',maj:'',type:'invite'}];
 // ---------- Mode modification des mariés (pensé pour le téléphone) ----------
 let INF=null,SAVED_INF=null;
-let DRAGEND=0;
+let DRAGEND=0,REF='',DEMO_REF=null;
 const ED={on:false,aud:'invite',cur:null,snap:null,isNew:false,del:false};
 const EMOS=['📵','🚗','🅿️','⏰','🤫','🔥','🚭','🚬','🍷','🎊','🍚','👗','👶','🐾','🏡','🏛️','🌙','📱','🎶','💃','🍋','📸','✨','⚠️','💐','🥂','🌿','❤️'];
 const BLOCN={mairie:'À la mairie',mariage:'Le jour du mariage',brunch:'Le jour du brunch'};
@@ -523,7 +526,7 @@ function setupChef(boot,live,lockTab){
   const call=extra=>live?api(Object.assign({action:'admin',id:boot.code,mdp:MDP},extra))
     :Promise.resolve({ok:true,reglages:clone((extra&&extra.reglages)||REGL||vide),infos:extra&&'infos' in extra?clone(extra.infos):undefined,
       tableau:extra&&extra.tableau?DEMO_TAB:undefined,historique:extra&&extra.tableau?DEMO_HIST:undefined});
-  const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};SAVED=clone(REGL);};
+  const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};SAVED=clone(REGL);if(d.ref!==undefined)REF=d.ref||'';};
   document.body.insertAdjacentHTML('beforeend',`<button type="button" id="edfab" class="hidden">✏️ Modifier la page</button>
 <div id="edbar" class="hidden"><div class="edb1"><b>✏️ Mode modification</b><button type="button" id="edstop">✓ Terminer</button></div>
 <div class="edb2"><span>Version pour :</span>${Object.keys(AUD).map(k=>`<button type="button" data-aud="${k}">${AUD[k]}</button>`).join('')}</div></div>
@@ -538,7 +541,9 @@ function setupChef(boot,live,lockTab){
   const renderPages=()=>{
     const accs=[...$('pI').querySelectorAll('.acc[open] summary b')].map(b=>b.textContent);
     if(ED.on){
-      $('pI').innerHTML=hint+infosHTML(ED.aud,boot.contact||'',boot.numeros,INF,true)+'<button type="button" class="linkbtn" id="resetI">Remettre tous les textes d\'origine</button>';
+      $('pI').innerHTML=hint+infosHTML(ED.aud,boot.contact||'',boot.numeros,INF,true)+`<div class="figer"><button type="button" id="figerI">📌 Enregistrer cette version comme définitive</button>
+        <p class="edhint">${REF?'Version définitive enregistrée le '+esc(REF)+'.':'Aucune version définitive pour l\'instant.'} Elle sert de point de sauvegarde : vous pourrez toujours y revenir.</p>
+        <button type="button" class="linkbtn" id="resetI">${REF?'Revenir à la version définitive':'Remettre les textes d\'origine'}</button></div>`;
       $('pP').innerHTML=edStat('photos')+photosHTML(ED.aud,phFor(ED.aud),true);
       $('pM').innerHTML=edStat('merci')+merciHTML(meFor(ED.aud),true);
       if(ED.cur){const el=document.querySelector(`[data-ed="${ED.cur}"]`);if(el)el.classList.add('edcur');}
@@ -621,8 +626,11 @@ function setupChef(boot,live,lockTab){
         openSheet(key,true);ED.snap=snap;return;}
       if(b&&b.dataset.tog){const k=b.dataset.tog;REGL[k].ouvert=!REGL[k].ouvert;b.disabled=true;
         call({reglages:REGL}).then(d=>{got(d);TAB=null;renderPages();toast(REGL[k].ouvert?'🔓 Ouvert à tous':'🔒 Refermé');}).catch(err=>{REGL[k].ouvert=!REGL[k].ouvert;renderPages();toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});return;}
-      if(b&&b.id==='resetI'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sûr ? Touchez encore pour tout remettre comme au départ';return;}
-        call({infos:null}).then(d=>{INF=infosDe(d.infos);SAVED_INF=clone(INF);boot.infos=d.infos;TAB=null;renderPages();toast('✓ Textes d\'origine remis');});return;}
+      if(b&&b.id==='resetI'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=REF?'Sûr ? Touchez encore : tout revient à la version définitive':'Sûr ? Touchez encore pour tout remettre comme au départ';return;}
+        (live?call({infos:null}):Promise.resolve({infos:DEMO_REF?clone(DEMO_REF):null})).then(d=>{INF=infosDe(d.infos);SAVED_INF=clone(INF);boot.infos=d.infos;TAB=null;renderPages();toast(REF?'✓ Version définitive remise':'✓ Textes d\'origine remis');});return;}
+      if(b&&b.id==='figerI'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='📌 Touchez encore pour confirmer';return;}
+        b.disabled=true;(live?call({figer:true}):Promise.resolve({ref:new Date().toLocaleDateString('fr-FR')+' (démo)',infos:clone(INF)})).then(d=>{REF=d.ref||'';if(!live)DEMO_REF=clone(INF);TAB=null;renderPages();toast('📌 Version définitive enregistrée');})
+          .catch(err=>{b.disabled=false;toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});return;}
       if(e.target.closest('.drag')||Date.now()-DRAGEND<400)return;
       const t=e.target.closest('[data-ed]');if(t){e.preventDefault();openSheet(t.dataset.ed);}
     });

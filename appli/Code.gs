@@ -165,14 +165,20 @@ function admin(code, p) {
     ecrireStock('REGLAGES', JSON.stringify(g));
   }
   if (p.apercu !== undefined) return { ok: true, apercu: apercuLien(p.apercu) };
-  if (p.infos !== undefined) {   // textes d'Infos pratiques (null = revenir aux textes d'origine)
-    const j = p.infos ? JSON.stringify(p.infos) : '';
+  if (p.figer) {   // fige la version actuelle d'Infos pratiques comme « version définitive »
+    ecrireStock('INFOS_REF', lireStock('INFOS'));
+    ecrireStock('INFOS_REF_DATE', formatDate(new Date()));
+    try { journal('Mariés', 'Version définitive enregistrée', 'Infos pratiques'); } catch (err) {}
+    return { ok: true, infos: lireInfos(), ref: formatDate(new Date()) };
+  }
+  if (p.infos !== undefined) {   // textes d'Infos pratiques (null = revenir à la version définitive, sinon aux textes d'origine)
+    const j = p.infos ? JSON.stringify(p.infos) : lireStock('INFOS_REF');
     if (j.length > 45000) return { erreur: true, message: 'Textes trop longs' };
-    try { journal('Mariés', p.infos ? 'Infos pratiques modifiées' : 'Infos pratiques remises comme au départ', p.infos ? (p.resume ? String(p.resume).slice(0, 500) : diffInfos(lireInfos(), p.infos)) : ''); } catch (err) {}
+    try { journal('Mariés', p.infos ? 'Infos pratiques modifiées' : (lireStock('INFOS_REF') ? 'Retour à la version définitive' : 'Infos pratiques remises comme au départ'), p.infos ? (p.resume ? String(p.resume).slice(0, 500) : diffInfos(lireInfos(), p.infos)) : ''); } catch (err) {}
     ecrireStock('INFOS', j);
     return { ok: true, infos: lireInfos() };
   }
-  const out = { ok: true, reglages: reglages() };
+  const out = { ok: true, reglages: reglages(), ref: lireStock('INFOS_REF_DATE') };
   if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); out.historique = historique(); }
   return out;
 }
