@@ -276,6 +276,16 @@ html.big1 .names,html.big2 .names{font-size:clamp(30px,10vw,74px)}
 @keyframes monte{from{transform:translateY(40px);opacity:0}}
 #confirm h2{margin:0 0 4px}#confirm dl{margin:14px 0 6px}#confirm #cfOk{margin-top:12px}#confirm .ghost{margin-top:10px}
 body.noscroll{overflow:hidden}
+.capsule,.selfie{max-width:520px;margin:22px auto 0;padding:16px;border-radius:16px;background:var(--soft);border:1px solid var(--line);text-align:left}
+.capsule h3,.selfie h3{margin:0 0 4px;font:600 22px/1.2 "Cormorant Garamond",serif;color:var(--blue)}
+.capsule textarea{width:100%;margin-top:8px}.capsule input{width:100%;margin-top:8px}.capsule button{margin-top:10px}.capok{color:var(--green);margin:8px 0 0!important}
+.capsule{background:linear-gradient(160deg,color-mix(in srgb,#c9a227 12%,var(--card)),var(--soft))}
+.capn{margin:6px 0 2px}.capn b{font:500 30px/1 Jost,sans-serif;color:#a8861c}
+.selbtn{cursor:pointer;margin-top:8px}.selimg{display:block;width:100%;border-radius:14px;margin-top:12px;box-shadow:0 8px 24px rgb(0 0 0/.15)}
+.selact{gap:10px;margin-top:10px;flex-wrap:wrap}.selact button,.selact .btnl{flex:1 1 40%;margin:0;width:auto}
+#chut{position:fixed;inset:0;z-index:90;background:rgb(20 30 10/.82);display:flex;align-items:center;justify-content:center;padding:20px}
+#chut .chutbox{max-width:420px;background:var(--card);border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgb(0 0 0/.35);animation:monte .3s ease-out}
+#chut .chutic{font-size:64px;line-height:1}#chut h2{margin:10px 0 6px}#chut p{margin:8px 0}
 .msgs{list-style:none;padding:0;margin:0;display:grid;gap:10px;text-align:left}
 .msgs li{padding:14px 16px 12px;border-radius:14px;background:color-mix(in srgb,#f3d64a 12%,var(--card));border:1px solid var(--line)}
 .msgs p{margin:0 0 6px;font:italic 500 19px/1.35 "Cormorant Garamond",serif;color:var(--ink)}.msgs small{color:var(--mute)}
@@ -615,6 +625,46 @@ const icsUrl=k=>'https://vic-vali.github.io/'+(k==='jour'?'mariage':'brunch')+'.
 function agendaHTML(ev){const nom=e=>e.k==='jour'?'le mariage':'le brunch';
   return '<div class="agenda"><p class="small agh">Pour ne rien oublier :</p>'+ev.map(e=>`<a class="agbtn" href="${esc(APPLE?icsUrl(e.k):gcal(e))}"${APPLE?'':' target="_blank" rel="noopener"'}>📅 Ajouter ${nom(e)}</a>`).join('')+
     `<p class="small">${APPLE?'Vous utilisez Google Agenda ? ':'Autre agenda (Outlook, Apple…) : '}${ev.map(e=>`<a href="${esc(APPLE?gcal(e):icsUrl(e.k))}" target="_blank" rel="noopener">${e.k==='jour'?'Mariage':'Brunch'}</a>`).join(' · ')}</p></div>`;}
+// ---------- Capsule temporelle ----------
+const OUV_CAPSULE='2028-04-30';
+function capsuleHTML(){if(joursAvant(OUV_CAPSULE)<=0)return '';
+  return `<div class="capsule"><h3>⏳ Capsule temporelle</h3><p class="small">Écrivez un mot à Victor &amp; Valiha. Il sera <b>scellé</b> : ils ne pourront le lire que le <b>30 avril 2028</b>, pour leur premier anniversaire de mariage.</p>
+  <textarea id="capT" rows="4" maxlength="3000" placeholder="Dans un an, je vous souhaite…"></textarea><input type="text" id="capDe" maxlength="120" placeholder="Signé : votre prénom">
+  <button type="button" id="capGo">🔒 Sceller mon mot</button><p class="capok small" id="capOk" role="status"></p></div>`;}
+// ---------- Cadre selfie ----------
+function selfieHTML(){return `<div class="selfie"><h3>📸 Selfie Dolce Vita</h3><p class="small">Prenez une photo : elle s'encadre toute seule aux couleurs du mariage, prête à partager.</p>
+  <label class="btnl selbtn">📷 Prendre ou choisir une photo<input type="file" id="selIn" accept="image/*" hidden></label><div id="selOut"></div></div>`;}
+const SVG_LEM=()=>{const e=document.querySelector('svg.lemons');if(!e)return null;const c=e.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width','544');c.setAttribute('height','252');c.removeAttribute('class');return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(c.outerHTML);};
+const chargerImg=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src;});
+async function faireSelfie(file){const out=$('selOut');out.innerHTML='<p class="small">Encadrement…</p>';
+  try{const url=URL.createObjectURL(file),ph=await chargerImg(url);
+    try{await Promise.all(['400 92px Italiana','italic 500 64px "Cormorant Garamond"','500 40px Jost'].map(f=>document.fonts.load(f)));}catch(e){}
+    const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#faf6ec';x.fillRect(0,0,W,H);
+    const px=54,py=54,pw=W-108,ph2=1020,r=34;x.save();x.beginPath();x.roundRect?x.roundRect(px,py,pw,ph2,r):x.rect(px,py,pw,ph2);x.clip();
+    const sc=Math.max(pw/ph.width,ph2/ph.height),dw=ph.width*sc,dh=ph.height*sc;x.drawImage(ph,px+(pw-dw)/2,py+(ph2-dh)/2,dw,dh);x.restore();
+    x.strokeStyle='#f3d64a';x.lineWidth=10;x.beginPath();x.roundRect?x.roundRect(px,py,pw,ph2,r):x.rect(px,py,pw,ph2);x.stroke();
+    const lem=SVG_LEM();if(lem){try{const li=await chargerImg(lem);x.save();x.translate(W-px-200,py+4);x.rotate(.1);x.drawImage(li,-210,-60,420,195);x.restore();}catch(e){}}
+    x.textAlign='center';x.fillStyle='#4d6b26';x.font='400 92px Italiana, serif';
+    const a='Victor',b='Valiha',gap=24;x.font='italic 500 64px "Cormorant Garamond", serif';const wa=x.measureText('&').width;x.font='400 92px Italiana, serif';
+    const w1=x.measureText(a).width,w2=x.measureText(b).width,tot=w1+wa+w2+gap*2,x0=W/2-tot/2,yb=1168;
+    x.textAlign='left';x.fillText(a,x0,yb);x.fillText(b,x0+w1+wa+gap*2,yb);x.fillStyle='#c9a227';x.font='italic 500 64px "Cormorant Garamond", serif';x.fillText('&',x0+w1+gap,yb-4);
+    x.textAlign='center';x.font='500 40px Jost, sans-serif';x.fillStyle='#c9a227';const d='3 0 · 0 4 · 2 0 2 7';x.fillText(d,W/2,1236);
+    x.font='italic 500 34px "Cormorant Garamond", serif';x.fillStyle='#5b6b48';x.fillText('Una giornata di dolce vita',W/2,1292);
+    URL.revokeObjectURL(url);
+    const blob=await new Promise(k=>c.toBlob(k,'image/jpeg',.9)),f=new File([blob],'selfie-victor-valiha.jpg',{type:'image/jpeg'}),u=URL.createObjectURL(blob);
+    const share=navigator.canShare&&navigator.canShare({files:[f]});
+    out.innerHTML=`<img src="${u}" alt="Votre selfie encadré" class="selimg"><div class="row selact">${share?'<button type="button" id="selShare">📤 Partager</button>':''}<a class="btnl" href="${u}" download="selfie-victor-valiha.jpg">💾 Enregistrer</a></div>`;
+    if(share)$('selShare').onclick=()=>navigator.share({files:[f],title:'Victor & Valiha'}).catch(()=>{});
+  }catch(e){out.innerHTML='<p class="small">Cette photo n\'a pas pu être ouverte. Essayez avec une autre.</p>';}}
+document.addEventListener('change',e=>{if(e.target.id==='selIn'&&e.target.files&&e.target.files[0]){faireSelfie(e.target.files[0]);e.target.value='';}});
+// ---------- « Chut, ça commence » : rappel aux cérémonies ----------
+function chutCheck(type,infos){if(type==='brunch'||joursAvant(JOURJ)!==0)return;
+  const L=infosDe(infos).programme.jour,p=NOWP(),mn=p.getHours()*60+p.getMinutes();
+  L.forEach((it,i)=>{if(!/municipio|promessa|c[ée]r[ée]monie/i.test(it[1]+' '+(it[2]||'')))return;const t=hm(it[0]);if(!t)return;const m=t[0]*60+t[1];
+    if(mn<m-10||mn>m+45||LS.get('vv_chut_'+i)||$('chut'))return;
+    document.body.insertAdjacentHTML('beforeend',`<div id="chut" role="dialog" aria-modal="true" aria-labelledby="chutT"><div class="chutbox"><div class="chutic" aria-hidden="true">🤫</div><h2 id="chutT">${mn<m?'Ça va commencer…':'Chut, ça commence !'}</h2><p><b>${esc(it[1])}</b> · ${esc(it[0])}</p><p>Rangez vos téléphones et profitez de l'instant.<br>Notre photographe s'occupe des souvenirs 💛</p><button type="button" id="chutOk">C'est rangé !</button></div></div>`);
+    $('chutOk').onclick=()=>{LS.set('vv_chut_'+i,'1');$('chut').remove();};});}
 function progHTML(type,infos,ed){
   const I=infosDe(infos),t=type==='chef'?'temoin':type;
   const bloc=(k)=>{const L=I.programme[k];if(!L.length&&!ed)return '';
@@ -622,7 +672,7 @@ function progHTML(type,infos,ed){
     return `<h3 class="nt">${DATEN[k].replace(/\d+/g,d=>`<span class="num">${d}</span>`)}</h3><div data-meteo="${k}">${meteoHTML(k,ed)}</div><ol class="prog">`+L.map((x,i)=>`<li${DE(ed,'p:'+k+':'+i)}${i===mc.cur?' class="now"':i===mc.next?' class="next"':''}>${DRAG(ed)}<span class="ph">${esc(x[0])}</span><span class="pt">${i===mc.cur?'<em class="tag">En ce moment</em>':i===mc.next?'<em class="tag nx">À suivre</em>':''}<b>${ed?(esc(x[1])||'<i>Sans titre</i>'):itz(esc(x[1]))}</b>${x[2]?`<small>${ed?fmt(x[2]):itz(fmt(x[2]))}</small>`:''}</span></li>`).join('')+'</ol>'+(ed?EDB('p:'+k,'Ajouter un moment'):'');};
   const ev=agendaEvents(t,I);
   return '<h2>Programme</h2>'+countdown(t)+(t==='brunch'?'':bloc('jour'))+bloc('brunch')+
-    (ed?'':'<p class="small ithint">🇮🇹 Touchez les mots en italien pour leur traduction.</p>')+(joursAvant(t==='brunch'?JOURB:JOURJ)<=0&&joursAvant(JOURB)<=0?'':agendaHTML(ev))+(ed?'':installHTML()+fondHTML());
+    (ed?'':'<p class="small ithint">🇮🇹 Touchez les mots en italien pour leur traduction.</p>')+(joursAvant(t==='brunch'?JOURB:JOURJ)<=0&&joursAvant(JOURB)<=0?'':agendaHTML(ev))+(ed?'':capsuleHTML()+selfieHTML()+installHTML()+fondHTML());
 }
 const LOCK='<svg class="lock" viewBox="0 0 84 96" aria-hidden="true"><path d="M22 42V30a20 20 0 0 1 40 0v12" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round"/><rect x="8" y="40" width="68" height="52" rx="10" fill="var(--blue)"/><circle cx="42" cy="62" r="7" fill="#fdf8e6"/><path d="M39 64h6l2 14h-10z" fill="#fdf8e6"/><path d="M60 52c4-6 10-6 12 0" stroke="#fdf8e6" stroke-width="2" fill="none" opacity=".35"/></svg>';
 const txt=t=>String(t||'').trim().split(/\n+/).filter(l=>l.trim()).map(l=>'<p>'+esc(l).replace(/ ([!?:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)+'</p>').join('');
@@ -677,13 +727,13 @@ function tab(k){TABS.forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===
 TABS.forEach(([t],i)=>$(t).addEventListener('click',()=>tab(i)));
 // ---------- Onglet « Infos techniques » (mariés uniquement) ----------
 const BASE='https://vic-vali.github.io/';
-let TAB=null,SHEET='',TQ='',TV='liens',HIST=[],RAPPEL=null;
+let TAB=null,SHEET='',TQ='',TV='liens',HIST=[],RAPPEL=null,CAPS=null;
 const TYP={chef:'Mariés',temoin:'Témoin',brunch:'Brunch',invite:''};
 const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
-const CODE_ATTENDU='2026-12-13';   // à changer en même temps que VERSION_CODE dans Code.gs
+const CODE_ATTENDU='2026-12-13b';   // à changer en même temps que VERSION_CODE dans Code.gs
 function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
   const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
   const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);
@@ -716,9 +766,12 @@ function techHead(){
   <div class="tbar"><input type="search" id="tq" placeholder="🔍 Rechercher un nom, un code…" value="${esc(TQ)}" autocomplete="off">
   <div class="pv seg" role="group" aria-label="Affichage"><button type="button" data-tv="liens" aria-pressed="${TV==='liens'}">Liens</button><button type="button" data-tv="tableau" aria-pressed="${TV==='tableau'}">Tableau</button><button type="button" data-tv="traiteur" aria-pressed="${TV==='traiteur'}">Traiteur</button><button type="button" data-tv="messages" aria-pressed="${TV==='messages'}">Messages</button><button type="button" data-tv="courbe" aria-pressed="${TV==='courbe'}">Courbe</button><button type="button" data-tv="historique" aria-pressed="${TV==='historique'}">Historique</button></div></div>
   <div id="tlist"></div>
-  ${rappelHTML()}
+  ${rappelHTML()}${capsChefHTML()}
   <div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="ghost" id="trefresh" style="width:auto;margin:0">↻ Actualiser</button>${SHEET?`<a class="ghostlink" href="${esc(SHEET)}" target="_blank" rel="noopener">Ouvrir le Google Sheet →</a>`:''}</div>`;
 }
+function capsChefHTML(){const C=CAPS;if(!C)return '';
+  return `<div class="rappel capc"><h3>⏳ Capsule temporelle</h3>`+(C.ouverte?`<p class="small">Ouverte ! ${C.nb} mot${C.nb>1?'s':''} pour vous 💛</p><ul class="msgs">`+C.mots.map(m=>`<li><p>${esc(m.texte).replace(/\n/g,'<br>')}</p><small><b>${esc(m.de||m.noms)}</b>${m.de?' · '+esc(m.noms):''} · ${esc(m.date)}</small></li>`).join('')+'</ul>'
+    :`<p class="capn"><b>${C.nb}</b> mot${C.nb>1?'s':''} scellé${C.nb>1?'s':''} 🔒</p><p class="small">Vous pourrez les lire le samedi 30 avril 2028. Pas avant, promis : même nous, on ne peut pas tricher !</p>`)+'</div>';}
 // Rappel e-mail une semaine avant
 function rappelHTML(){const R=RAPPEL;if(!R)return '';
   const l=(k,t)=>`<li><b>${t}</b> · ${R[k].envoye?'✅ envoyé le '+esc(R[k].envoye):'le '+esc(R[k].date)+' à 9h'} · ${R[k].nb} destinataire${R[k].nb>1?'s':''}</li>`;
@@ -810,6 +863,7 @@ function setupChef(boot,live,lockTab){
     :Promise.resolve({ok:true,reglages:clone((extra&&extra.reglages)||REGL||vide),infos:extra&&'infos' in extra?clone(extra.infos):undefined,
       tableau:extra&&extra.tableau?DEMO_TAB:undefined,historique:extra&&extra.tableau?DEMO_HIST:undefined,
       verif:extra&&extra.verif?{version:CODE_ATTENDU,email:true,faireParts:5,sansCode:0,numeros:true,internet:true,rappel:false,quota:98}:undefined,
+      capsule:extra&&extra.tableau?(joursAvant(OUV_CAPSULE)<=0?{nb:2,ouverte:true,mots:[{date:'30/04/2027 à 23h10',noms:'Audrey MACON et Clément SAAS',de:'Audrey',texte:'Un an déjà ! On espère que vous êtes toujours aussi amoureux 💛'},{date:'01/05/2027 à 12h02',noms:'Laurence et Paul EXEMPLE',de:'',texte:'Merci pour ce brunch au soleil !'}]}:{nb:2,ouverte:false,mots:[]}):undefined,
       rappel:extra&&(extra.tableau||extra.rappel)?(DEMO_RAP.actif=extra.rappel==='activer'?true:extra.rappel==='desactiver'?false:DEMO_RAP.actif,clone(DEMO_RAP)):undefined});
   const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};REGL.annonce=REGL.annonce||{texte:'',pour:['invite','temoin','brunch']};SAVED=clone(REGL);if(d.ref!==undefined)REF=d.ref||'';};
   document.body.insertAdjacentHTML('beforeend',`<button type="button" id="edfab" class="hidden">✏️ Modifier la page</button>
@@ -969,7 +1023,7 @@ function setupChef(boot,live,lockTab){
       .catch(e=>{MDP='';$('cerr'+w).textContent=(e&&e.message)||'Erreur';});};
   const renderT=()=>{const t=$('pT');
     if(!TAB){t.innerHTML='<h2>Infos techniques</h2><p class="wait">Chargement…</p>';
-      call({tableau:true}).then(d=>{TAB=d.tableau||[];SHEET=d.sheet||'';HIST=d.historique||[];RAPPEL=d.rappel||null;renderT();}).catch(e=>{t.innerHTML='<h2>Infos techniques</h2><p class="small">Impossible de charger la liste : '+esc((e&&e.message)||e)+'</p>';});return;}
+      call({tableau:true}).then(d=>{TAB=d.tableau||[];SHEET=d.sheet||'';HIST=d.historique||[];RAPPEL=d.rappel||null;CAPS=d.capsule||null;renderT();}).catch(e=>{t.innerHTML='<h2>Infos techniques</h2><p class="small">Impossible de charger la liste : '+esc((e&&e.message)||e)+'</p>';});return;}
     t.innerHTML=techHead();$('tlist').innerHTML=techList();};
   $('pT').addEventListener('input',e=>{if(e.target.id==='tq'){TQ=e.target.value;$('tlist').innerHTML=techList();}});
   $('pT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1119,6 +1173,13 @@ else{
   const majProg=()=>{if(document.body.classList.contains('edit'))return;const sc=scrollY;$('pR').innerHTML=progHTML(type==='chef'?'temoin':type,type==='chef'&&window.INF_CHEF?window.INF_CHEF:boot.infos);scrollTo(0,sc);};
   loadMeteo(()=>{if(document.body.classList.contains('edit')){document.querySelectorAll('[data-meteo]').forEach(el=>{el.innerHTML=meteoHTML(el.dataset.meteo,true);});}else majProg();});
   if(estJourJ(type==='chef'?'temoin':type))setInterval(majProg,60000);
+  const chut=()=>chutCheck(type==='chef'?'temoin':type,boot.infos);chut();if(joursAvant(JOURJ)===0){setInterval(chut,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chut();});}
+  // capsule temporelle : dépôt d'un mot scellé
+  document.addEventListener('click',e=>{if(e.target.id!=='capGo')return;const t=$('capT').value.trim(),de=$('capDe').value.trim(),b=e.target;if(!t){$('capT').focus();return;}
+    b.disabled=true;b.textContent='Scellage…';
+    (live?api({action:'capsule',id:boot.code,texte:t,de}):new Promise(k=>setTimeout(k,400)))
+      .then(()=>{$('capT').value='';$('capOk').textContent='✓ Votre mot est scellé 🔒 Victor & Valiha pourront le lire le 30 avril 2028. Vous pouvez en écrire un autre.';b.disabled=false;b.textContent='🔒 Sceller un autre mot';})
+      .catch(err=>{b.disabled=false;b.textContent='🔒 Sceller mon mot';$('capOk').textContent="Ça n'a pas marché : "+((err&&err.message)||err);});});
   BRKEY='vv_brouillon_'+String(boot.code||'demo').toLowerCase();window.BOOTREP=boot.reponse;fillB(boot.reponse);show('f',true);
   const clos=(Date.now()>DATE_LIMITE.getTime()||new URLSearchParams(location.search).get('ferme')==='1')&&type!=='chef';
   if(clos){document.querySelector('#pQ .when').textContent='Les réponses sont closes depuis le 15 février 2027.';show('f',false);show('edit',false);
