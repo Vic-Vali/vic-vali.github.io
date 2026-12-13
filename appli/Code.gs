@@ -186,6 +186,16 @@ function admin(code, p) {
     return { ok: true, infos: lireInfos() };
   }
   const out = { ok: true, reglages: reglages(), ref: lireStock('INFOS_REF_DATE') };
+  if (p.places) {   // nombre de places d'un faire-part (invités de dernière minute)
+    const c = String(p.places.code || '').toLowerCase(), n = Math.round(Number(p.places.max));
+    const l = trouver(c);
+    if (!l) return { erreur: true, message: 'Faire-part introuvable' };
+    if (!(n >= 1 && n <= 20)) return { erreur: true, message: 'Nombre de places entre 1 et 20' };
+    const sh = feuille(), avant = Number(sh.getRange(l, C.max).getValue()) || MAX_PAR_DEFAUT;
+    sh.getRange(l, C.max).setValue(n);
+    try { journal('Mariés', 'Places modifiées', String(sh.getRange(l, C.noms).getValue()) + ' (' + c.toUpperCase() + ') : ' + avant + ' → ' + n); } catch (err) {}
+    return { ok: true, max: n };
+  }
   if (p.rappel) {   // rappel e-mail une semaine avant
     if (p.rappel === 'test') rappelTest(p.version);
     else if (p.rappel === 'activer') { activerRappel(); try { journal('Mariés', 'Rappel e-mail activé', ''); } catch (err) {} }

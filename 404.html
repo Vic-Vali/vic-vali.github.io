@@ -256,6 +256,12 @@ html.big1 body{zoom:1.15}html.big2 body{zoom:1.32}
 html.big1 header{zoom:.8696}html.big2 header{zoom:.7576}
 html.big1 .names,html.big2 .names{font-size:clamp(30px,10vw,74px)}
 .tabs.two button{min-width:fit-content}
+.fond{display:flex;gap:14px;align-items:center;max-width:520px;margin:22px auto 0;padding:12px;border-radius:14px;background:var(--soft);border:1px solid var(--line);text-align:left}
+.fond img{flex:none;width:90px;height:auto;border-radius:12px;box-shadow:0 4px 14px rgb(0 0 0/.15)}.fond b{color:var(--blue)}.fond p{margin:4px 0 10px!important}
+.btnl{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid var(--green);color:var(--green)!important;font-weight:500;text-decoration:none}
+.tlp{display:flex;align-items:center;gap:8px;margin-top:6px}
+.plc{display:inline-flex;align-items:center;gap:4px;margin-left:auto}.plc b{min-width:62px;text-align:center;font-size:14px;color:var(--ink)}
+.plc button{width:34px;height:34px;min-height:0;margin:0;padding:0;border-radius:50%;font-size:18px;line-height:1;background:var(--soft);color:var(--blue);border:1px solid var(--line);box-shadow:none}
 .msgs{list-style:none;padding:0;margin:0;display:grid;gap:10px;text-align:left}
 .msgs li{padding:14px 16px 12px;border-radius:14px;background:color-mix(in srgb,#f3d64a 12%,var(--card));border:1px solid var(--line)}
 .msgs p{margin:0 0 6px;font:italic 500 19px/1.35 "Cormorant Garamond",serif;color:var(--ink)}.msgs small{color:var(--mute)}
@@ -566,6 +572,9 @@ document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.close
 // ---------- Ajouter le site à l'écran d'accueil ----------
 let INSTALL=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e;});
 const estAppli=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function fondHTML(){const u='img/fond-ecran-victor-valiha.jpg';
+  return `<div class="fond"><img src="img/fond-ecran-apercu.jpg" alt="Fond d'écran citrons Victor &amp; Valiha, 30·04·2027" width="90" height="195" loading="lazy"><div><b>Fond d'écran du mariage</b><p class="small">${APPLE?'Touchez le bouton, puis restez appuyé sur l\'image et choisissez « Ajouter à Photos ». Ensuite : Réglages › Fond d\'écran.':'Touchez le bouton, puis choisissez l\'image dans vos téléchargements pour la mettre en fond d\'écran.'}</p>
+  <a class="ghost btnl" href="${u}" ${APPLE?'target="_blank" rel="noopener"':'download="fond-ecran-victor-valiha.jpg"'}>🖼️ Télécharger</a></div></div>`;}
 function installHTML(){if(estAppli())return '';
   return `<div class="inst"><button type="button" class="ghost" data-inst="1">📲 Mettre le site sur mon écran d'accueil</button><p class="small">Il s'ouvrira comme une appli, même avec peu de réseau le jour J.</p><div class="insthelp hidden"></div></div>`;}
 function installer(b){const h=b.parentNode.querySelector('.insthelp');
@@ -598,7 +607,7 @@ function progHTML(type,infos,ed){
     return `<h3 class="nt">${DATEN[k].replace(/\d+/g,d=>`<span class="num">${d}</span>`)}</h3><div data-meteo="${k}">${meteoHTML(k,ed)}</div><ol class="prog">`+L.map((x,i)=>`<li${DE(ed,'p:'+k+':'+i)}${i===mc.cur?' class="now"':i===mc.next?' class="next"':''}>${DRAG(ed)}<span class="ph">${esc(x[0])}</span><span class="pt">${i===mc.cur?'<em class="tag">En ce moment</em>':i===mc.next?'<em class="tag nx">À suivre</em>':''}<b>${ed?(esc(x[1])||'<i>Sans titre</i>'):itz(esc(x[1]))}</b>${x[2]?`<small>${ed?fmt(x[2]):itz(fmt(x[2]))}</small>`:''}</span></li>`).join('')+'</ol>'+(ed?EDB('p:'+k,'Ajouter un moment'):'');};
   const ev=agendaEvents(t,I);
   return '<h2>Programme</h2>'+countdown(t)+(t==='brunch'?'':bloc('jour'))+bloc('brunch')+
-    (ed?'':'<p class="small ithint">🇮🇹 Touchez les mots en italien pour leur traduction.</p>')+(joursAvant(t==='brunch'?JOURB:JOURJ)<=0&&joursAvant(JOURB)<=0?'':agendaHTML(ev))+(ed?'':installHTML());
+    (ed?'':'<p class="small ithint">🇮🇹 Touchez les mots en italien pour leur traduction.</p>')+(joursAvant(t==='brunch'?JOURB:JOURJ)<=0&&joursAvant(JOURB)<=0?'':agendaHTML(ev))+(ed?'':installHTML()+fondHTML());
 }
 const LOCK='<svg class="lock" viewBox="0 0 84 96" aria-hidden="true"><path d="M22 42V30a20 20 0 0 1 40 0v12" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round"/><rect x="8" y="40" width="68" height="52" rx="10" fill="var(--blue)"/><circle cx="42" cy="62" r="7" fill="#fdf8e6"/><path d="M39 64h6l2 14h-10z" fill="#fdf8e6"/><path d="M60 52c4-6 10-6 12 0" stroke="#fdf8e6" stroke-width="2" fill="none" opacity=".35"/></svg>';
 const txt=t=>String(t||'').trim().split(/\n+/).filter(l=>l.trim()).map(l=>'<p>'+esc(l).replace(/ ([!?:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)+'</p>').join('');
@@ -657,6 +666,7 @@ let TAB=null,SHEET='',TQ='',TV='liens',HIST=[],RAPPEL=null;
 const TYP={chef:'Mariés',temoin:'Témoin',brunch:'Brunch',invite:''};
 const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
+const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
 function techHead(){
   const n=TAB.length,oui=TAB.filter(r=>stCls(r.statut)==='oui'),non=TAB.filter(r=>stCls(r.statut)==='non').length;
@@ -730,6 +740,7 @@ function techList(){
   const badge=r=>`<span class="st ${stCls(r.statut)}">${stTxt(r.statut)}${stCls(r.statut)==='oui'&&r.nb?' · '+esc(r.nb):''}</span>`;
   if(TV==='liens')return '<ul class="tl">'+rows.map(r=>{const l=lienDe(r);return `<li><div class="tlh"><b>${esc(r.noms)}</b>${badge(r)}</div>
     <small>${esc(String(r.code).toUpperCase())}${TYP[r.type]?' · '+TYP[r.type]:''}${r.maj?' · répondu le '+esc(r.maj):''}</small>
+    <div class="tlp"><span class="small">Places sur le faire-part</span><span class="plc"><button type="button" data-pl="-1" data-code="${esc(r.code)}" aria-label="Une place de moins">−</button><b>${maxDe(r)} place${maxDe(r)>1?'s':''}</b><button type="button" data-pl="1" data-code="${esc(r.code)}" aria-label="Une place de plus">+</button></span></div>
     <div class="tll"><a href="${esc(l)}" target="_blank" rel="noopener">${esc(l.replace(/^https:\/\//,''))}</a><button type="button" class="cp" data-cp="${esc(l)}">Copier</button></div></li>`;}).join('')+'</ul>';
   const H=['Code','Noms sur le faire-part','Réponse','Nb','Personnes, régimes et allergies','E-mail','Message','Rempli par','Mis à jour le','Lien'];
   return `<p class="small" style="margin:12px 0 6px">${rows.length} ligne(s) · faites glisser le tableau sur le côté →</p><div class="tw"><table class="xl"><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
@@ -925,6 +936,11 @@ function setupChef(boot,live,lockTab){
     if(b.classList.contains('chefgo'))login('T');
     else if(b.dataset.tv){TV=b.dataset.tv;renderT();}
     else if(b.id==='trefresh'){TAB=null;renderT();}
+    else if(b.dataset.pl){const r=TAB.find(x=>String(x.code)===b.dataset.code);if(!r)return;const n=Math.min(20,Math.max(1,maxDe(r)+(+b.dataset.pl)));if(n===maxDe(r))return;
+      const box=b.closest('.plc');box.querySelectorAll('button').forEach(x=>x.disabled=true);
+      call({places:{code:r.code,max:n}}).then(()=>{r.max=String(n);$('tlist').innerHTML=techList();const vient=parseInt(r.nb,10)||0;
+        toast(vient>n?'⚠️ '+n+' places, mais ils ont déjà répondu pour '+vient:'✓ '+r.noms+' : '+n+' place'+(n>1?'s':''),vient>n);})
+        .catch(err=>{box.querySelectorAll('button').forEach(x=>x.disabled=false);toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});}
     else if(b.dataset.rap){const a=b.dataset.rap,old=b.textContent;b.disabled=true;b.textContent='…';
       call(a.indexOf('test')===0?{rappel:'test',version:a==='test-brunch'?'brunch':'mariage'}:{rappel:a}).then(d=>{RAPPEL=d.rappel||RAPPEL;renderT();
         toast(a.indexOf('test')===0?'📧 Exemple envoyé sur votre adresse e-mail'+(live?'':' (démo : rien n\'est envoyé)'):a==='activer'?'✅ Rappel activé':'⏸️ Rappel désactivé');})
