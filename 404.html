@@ -293,6 +293,7 @@ body.noscroll{overflow:hidden}
 .jnext{margin-top:10px}.jbilan{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--card);border:1px dashed #c9a227;text-align:center}.jbilan ul{list-style:none;padding:0;margin:8px 0 0;text-align:left}.jbilan li{padding:3px 0}.jbilan li.ok{color:var(--green)}.jbilan li.ko{color:#8a3020}
 .selg li{position:relative}.supb{width:auto;min-height:0;margin:4px 0 0;padding:4px 10px;font-size:14px;background:var(--card);color:#8a3020;border:1px solid #c98b7e;box-shadow:none;border-radius:999px;color:light-dark(#8a3020,#f0a693)!important}.supb.sur{background:#8a3020;color:#fff!important}
 .jst li{position:relative;padding-right:56px}.jst .supb{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}.jst .supb.sur{right:8px}
+.jqui2 .jchip{display:flex;flex:1 1 40%;gap:0}.jqui2 .jchip button[data-jpr]{flex:1;border-radius:999px 0 0 999px}.jqui2 .jx{flex:none!important;width:40px;padding:0!important;border-radius:0 999px 999px 0!important;border-left:0!important;font-size:13px!important;color:var(--mute)!important}
 .jserie{text-align:center;margin:10px 0 0!important;color:#b5651d}.jjj{margin:6px 0 0!important;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#f3d64a 25%,var(--card));font-size:15px}
 .tabs .dot{display:inline-block;width:8px;height:8px;margin:0 0 0 4px;border-radius:50%;background:#e8b931;vertical-align:top;box-shadow:0 0 0 2px var(--card)}
 .jfin{text-align:center;margin-top:12px}.jfint{font:600 24px/1.2 "Cormorant Garamond",serif;color:var(--green);margin:0!important}
@@ -754,7 +755,7 @@ const cleJ=j=>'vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'
 function totalLocal(){const pre='vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'_'+cleP()+'_';let t=0;
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf(pre)===0&&/\d{4}-\d\d-\d\d$/.test(k)){const f=JSON.parse(localStorage.getItem(k)||'{}');(f.r||[]).forEach(x=>{t+=ptsDe(x);});}}}catch(e){}return t;}
 const totalJeu=()=>{const s=JEU.total&&JEU.total[cleP()];return Math.max(typeof s==='number'?s:0,totalLocal());};
-function setJoueur(v){LS.set('vv_jeu_prenom',v);let L=[];try{L=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}if(v&&!L.some(x=>normJ(x)===normJ(v))){L.push(v);LS.set('vv_jeu_joueurs',JSON.stringify(L.slice(-8)));}}
+function setJoueur(v){LS.set('vv_jeu_prenom',v);try{const M=JSON.parse(LS.get('vv_jeu_masques')||'[]');LS.set('vv_jeu_masques',JSON.stringify(M.filter(x=>normJ(x)!==normJ(v))));}catch(e){}let L=[];try{L=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}if(v&&!L.some(x=>normJ(x)===normJ(v))){L.push(v);LS.set('vv_jeu_joueurs',JSON.stringify(L.slice(-8)));}}
 // Réponse tapée : on tolère majuscules, accents, articles, tirets et fautes de frappe
 const normJ=t=>' '+String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,' ')+' ';
 const sansArt=t=>t.replace(/^ (le|la|les|l|un|une|des|du|de|mon|ma|mes|on) /,' ').replace(/^ (le|la|les|l) /,' ').replace(/s /g,' ').replace(/x /g,' ').trim();
@@ -773,7 +774,7 @@ function jeuHTML(){
   let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin?'':dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, 5 mots spécial mariage qui comptent <b>double</b>.</p>`:`<p class="small">Chaque jour, <b>5 mots italiens</b> : tapez leur traduction (les fautes d'orthographe sont pardonnées 😉). 1 point par bonne réponse.</p>`);
   if(JEU.ent)h+=entHTML();
   else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button></div>`;return h+'</div>';}
-  else if(!pr&&!JEU.autre&&choixJeu().length)h+=`<p class="small" style="margin:12px 0 0">Qui joue sur ce téléphone ?</p><div class="cadres jqui2">${choixJeu().map(x=>`<button type="button" data-jpr="${esc(x)}">${esc(x)}</button>`).join('')}<button type="button" data-jpr="">+ Quelqu'un d'autre</button></div>`;
+  else if(!pr&&!JEU.autre&&choixJeu().length)h+=`<p class="small" style="margin:12px 0 0">Qui joue sur ce téléphone ?</p><div class="cadres jqui2">${choixJeu().map(x=>`<span class="jchip"><button type="button" data-jpr="${esc(x)}">${esc(x)}</button><button type="button" class="jx" data-jdel="${esc(x)}" aria-label="Retirer ${esc(x)} de ce téléphone">✕</button></span>`).join('')}<button type="button" data-jpr="">+ Quelqu'un d'autre</button></div>${JEU.msg?`<p class="small jqui">${JEU.msg}</p>`:''}`;
   else if(!pr)h+=`<p class="small" style="margin:12px 0 0">Pour le classement, sous quel prénom jouez-vous ?</p><form class="jpre" data-form="jPre" autocomplete="off"><input type="text" id="jPre" maxlength="40" placeholder="Votre prénom" autocomplete="given-name" value="${esc(JEU.prenom||'')}"><button type="submit">C'est parti</button></form>`;
   else{const prev=JEU.vu&&k>0&&!fini?f.r[k-1]:null;
     if(prev){const i=l[k-1];h+=`<div class="jmot"><span class="small">Mot <span class="num">${k}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b></div>`+resJ(prev,i)+`<button type="button" id="jNext" class="jnext">Mot suivant →</button>`;}
@@ -815,7 +816,8 @@ function recupJeu(pr){const X=window.JEUCTX||{};if(!X.live||!pr)return Promise.r
 // Prénoms proposés : ceux qui ont déjà joué avec ce faire-part + les personnes inscrites dans le questionnaire
 function choixJeu(){let T=[];try{T=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}const L=T.concat((JEU.choix||[]).filter(x=>!T.some(y=>normJ(y)===normJ(x)))),r=window.BOOTREP,cle=x=>normJ(x).trim();
   if(r){[r.nom].concat((r.personnes||[]).slice(1).map(x=>x&&x.nom)).forEach(n=>{const p=String(n||'').trim().split(/\s+/)[0];if(p&&p.length<=40&&!L.some(x=>cle(x)===cle(p)||cle(x).split(' ')[0]===cle(p)))L.push(p);});}
-  return L;}
+  let M=[];try{M=JSON.parse(LS.get('vv_jeu_masques')||'[]');}catch(e){}
+  return L.filter(x=>!M.some(y=>cle(y)===cle(x)));}
 function syncJeu(){const X=window.JEUCTX||{};if(!X.live)return;const pr=LS.get('vv_jeu_prenom');
   if(pr){recupJeu(pr);return;}
   api({action:'jeu',id:X.code,mesJoueurs:1}).then(d=>{const P=(d&&d.prenoms)||[];if(!P.length||LS.get('vv_jeu_prenom'))return;
@@ -845,6 +847,8 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   if(t.id==='jEnt'||t.id==='jEnc'){if(JEU.ent&&t.id==='jEnt')JEU.ent=null;else{const g=Math.floor(Math.random()*1e6),r=rng(g),l=[];while(l.length<10){const k=Math.floor(r()*NB_BASE);if(l.indexOf(k)<0)l.push(k);}JEU.ent={l,k:0,s:0,r:null,g};}majJeu();return;}
   if(t.id==='jNext'){JEU.vu=0;majJeu();const r=$('jRep');r&&r.focus();return;}
   if(t.id==='jRe'){inscrireJeu();return;}
+  const jd=t.closest('[data-jdel]');if(jd){const v=jd.dataset.jdel,n=x=>normJ(x).trim();let T=[],M=[];try{T=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');M=JSON.parse(LS.get('vv_jeu_masques')||'[]');}catch(e){}
+    LS.set('vv_jeu_joueurs',JSON.stringify(T.filter(x=>n(x)!==n(v))));M.push(v);LS.set('vv_jeu_masques',JSON.stringify(M.slice(-30)));JEU.msg='✕ '+esc(v)+' retiré de ce téléphone (ses points restent).';majJeu();return;}
   const jp=t.closest('[data-jpr]');if(jp){const v=jp.dataset.jpr;if(v){setJoueur(v);JEU.vu=0;majJeu();recupJeu(v);}else{JEU.autre=1;majJeu();const i=$('jPre');i&&i.focus();}return;}
   if(t.id==='jChg'){JEU.prenom='';JEU.autre=0;LS.set('vv_jeu_prenom','');JEU.vu=0;majJeu();return;}
   const v=t.closest('[data-jv]');if(v){JEU.vue=v.dataset.jv;majJeu();return;}
