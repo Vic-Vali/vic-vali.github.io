@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Victor & Valiha//Mariage//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vv-brunch@vic-vali.github.io
+DTSTAMP:20261213T120000Z
+DTSTART:20270501T090000Z
+DTEND:20270501T130000Z
+SUMMARY:Brunch Al Sole · Victor & Valiha
+LOCATION:451 avenue Adam de Craponne\, 13250 Saint-Chamas
+DESCRIPTION:11h00 – Brunch Al Sole : 451 avenue Adam de Craponne\, Saint
+ -Chamas. Pourquoi pas commencer par le marché ?\n\nTout le programme : h
+ ttps://vic-vali.github.io/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Brunch Al Sole · Victor & Valiha
+END:VALARM
+END:VEVENT
+END:VCALENDAR

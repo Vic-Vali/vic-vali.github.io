@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Victor & Valiha//Mariage//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vv-mariage@vic-vali.github.io
+DTSTAMP:20261213T120000Z
+DTSTART:20270430T123000Z
+DTEND:20270501T003000Z
+SUMMARY:Mariage de Victor & Valiha
+LOCATION:Mairie de Saint-Chamas\, Place de la Mairie\, 13250 Saint-Chamas
+DESCRIPTION:14h30 – Il Municipio : Cérémonie civile à la mairie de Sa
+ int-Chamas\n16h45 – Benvenuti : Accueil au Domaine du Clos des Eyssauts
+ \, rafraîchissements sotto il sole\n17h00 – La Promessa : Cérémonie 
+ laïque\, con amore\, emozione e ricordi\n18h00 – La Festa : Cin cin ! 
+ On trinque\, on dîne\, on danse jusqu'au bout de la nuit\n\nTout le prog
+ ramme : https://vic-vali.github.io/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Mariage de Victor & Valiha
+END:VALARM
+END:VEVENT
+END:VCALENDAR
