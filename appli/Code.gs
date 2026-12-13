@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2026-12-13c';
+const VERSION_CODE = '2026-12-13d';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -318,6 +318,7 @@ function doPost(e) {
     else if (p.action === 'admin') res = admin(code, p);
     else if (p.action === 'capsule') res = deposerCapsule(code, p);
     else if (p.action === 'selfie') res = deposerSelfie(code, p);
+    else if (p.action === 'jeu') res = jeu(code, p);
     else res = { erreur: true, message: 'Action inconnue' };
   } catch (err) {
     res = { erreur: true, message: String(err && err.message || err) };
@@ -802,4 +803,50 @@ function lireSelfies() {
   const v = sh.getRange(debut, 1, sh.getLastRow() - debut + 1, 6).getValues().reverse();
   let dossier = ''; try { dossier = dossierSelfies().getUrl(); } catch (e) {}
   return { total: n, dossier: dossier, liste: v.map(r => ({ date: formatDate(r[0]), noms: String(r[2]), de: String(r[3]), url: 'https://drive.google.com/file/d/' + r[4] + '/view', vignette: String(r[5]) })) };
+}
+
+// ---------- Jeu « La parola del giorno » : 5 mots italiens par jour, classements séparés ----------
+// Onglet caché « Jeu » : Date | Code | Faire-part | Prénom | Jour | Mot (1 à 5) | Bon (1/0)
+const MOTS_PAR_JOUR = 5;
+function feuilleJeu() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Jeu');
+  if (!sh) { sh = ss.insertSheet('Jeu'); sh.getRange(1, 1, 1, 7).setValues([['Date', 'Code', 'Faire-part', 'Prénom', 'Jour', 'Mot', 'Bon']]).setFontWeight('bold'); sh.setFrozenRows(1); sh.hideSheet(); }
+  return sh;
+}
+function cleJeu(s) { return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' '); }
+function jeu(code, p) {
+  const l = trouver(code); if (!l) return { erreur: true, message: 'Lien inconnu' };
+  const sh = feuilleJeu();
+  const lignes = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 6).getValues() : [];   // Code | Faire-part | Prénom | Jour | Mot | Bon
+  let res = { ok: true };
+  if (p.prenom !== undefined) {
+    const prenom = String(p.prenom || '').trim().slice(0, 40), jour = String(p.jour || ''), mot = Number(p.mot);
+    const auj = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
+    if (!prenom) return { erreur: true, message: 'Indiquez votre prénom' };
+    if (jour !== auj) return { erreur: true, message: "Ces mots ne sont plus ceux du jour" };
+    if (!(mot >= 1 && mot <= MOTS_PAR_JOUR)) return { erreur: true, message: 'Mot inconnu' };
+    const k = cleJeu(prenom);
+    const duJour = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === jour);
+    if (duJour.some(r => Number(r[4]) === mot) || duJour.length >= MOTS_PAR_JOUR) res = { ok: true, deja: true };
+    else {
+      const ligne = [code, String(feuille().getRange(l, C.noms).getValue()), prenom, jour, mot, p.bon ? 1 : 0];
+      sh.appendRow([new Date(), code, sur(ligne[1]), sur(prenom), "'" + jour, mot, ligne[5]]);
+      lignes.push(ligne);
+    }
+  }
+  res.classement = classementJeu(lignes, code);
+  return res;
+}
+function classementJeu(lignes, moi) {
+  const g = {};
+  lignes.forEach(r => {
+    const code = String(r[0]), t = typeDe(code);   // les mariés jouent avec les invités et témoins
+    const k = code + '|' + cleJeu(r[2]);
+    if (!g[k]) g[k] = { prenom: String(r[2]).trim(), points: 0, joues: 0, groupe: t === 'brunch' ? 'brunch' : 'mariage', toi: code === moi };
+    g[k].points += Number(r[5]) ? 1 : 0; g[k].joues++;
+  });
+  const L = Object.keys(g).map(k => g[k]).sort((a, b) => b.points - a.points || a.joues - b.joues || a.prenom.localeCompare(b.prenom));
+  const top = gr => L.filter(x => x.groupe === gr).slice(0, 30).map(x => ({ prenom: x.prenom, points: x.points, joues: x.joues, toi: x.toi }));
+  return { mariage: top('mariage'), brunch: top('brunch') };
 }
