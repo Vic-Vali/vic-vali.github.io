@@ -767,6 +767,7 @@ function jeuHTML(){
   let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin?'':dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, 5 mots spécial mariage qui comptent <b>double</b>.</p>`:`<p class="small">Chaque jour, <b>5 mots italiens</b> : tapez leur traduction (les fautes d'orthographe sont pardonnées 😉). 1 point par bonne réponse.</p>`);
   if(JEU.ent)h+=entHTML();
   else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button></div>`;return h+'</div>';}
+  else if(!pr&&JEU.choix&&JEU.choix.length)h+=`<p class="small" style="margin:12px 0 0">Qui joue sur ce téléphone ?</p><div class="cadres jqui2">${JEU.choix.map(x=>`<button type="button" data-jpr="${esc(x)}">${esc(x)}</button>`).join('')}<button type="button" data-jpr="">+ Quelqu'un d'autre</button></div>`;
   else if(!pr)h+=`<p class="small" style="margin:12px 0 0">Pour le classement, sous quel prénom jouez-vous ?</p><form class="jpre" data-form="jPre" autocomplete="off"><input type="text" id="jPre" maxlength="40" placeholder="Votre prénom" autocomplete="given-name" value="${esc(JEU.prenom||'')}"><button type="submit">C'est parti</button></form>`;
   else{const prev=JEU.vu&&k>0&&!fini?f.r[k-1]:null;
     if(prev){const i=l[k-1];h+=`<div class="jmot"><span class="small">Mot <span class="num">${k}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b></div>`+resJ(prev,i)+`<button type="button" id="jNext" class="jnext">Mot suivant →</button>`;}
@@ -797,10 +798,18 @@ const filtreCl=c=>{const t=(window.JEUCTX||{}).type;return t==='chef'?{mariage:c
 const DEMO_CL={mariage:[{prenom:'Audrey',points:9,joues:10},{prenom:'Clément',points:8,joues:9},{prenom:'Marie',points:6,joues:6,toi:true},{prenom:'Lucas',points:6,joues:8},{prenom:'Nina',points:3,joues:5}],
   brunch:[{prenom:'Laurence',points:5,joues:6},{prenom:'Paul',points:4,joues:4},{prenom:'Yacine',points:2,joues:3}]};
 // Si ce téléphone a oublié la partie du jour (mise à jour, autre navigateur…), on la reprend depuis le Sheet
-function recupJeu(pr){const X=window.JEUCTX||{};if(!X.live||!pr)return;const {j}=motsDuJour();
-  api({action:'jeu',id:X.code,etat:pr,jour:j}).then(d=>{if(!d||d.erreur||!Array.isArray(d.aujourdhui)||!d.aujourdhui.length)return;const f=etatJ(j);if(f.r.length>=d.aujourdhui.length)return;
-    const r=[];d.aujourdhui.sort((a,b)=>a.mot-b.mot).forEach(x=>{r[x.mot-1]=Object.assign({rep:'(déjà joué)',bon:!!x.bon,env:1},x.bon===2?{dbl:1}:{});});if(r.some(x=>!x))return;
-    f.r=r;LS.set(cleJ(j),JSON.stringify(f));if(d.classement)JEU.cl=d.classement;JEU.msg='✓ Partie du jour retrouvée.';majJeu();}).catch(()=>{});}
+function recupJeu(pr){const X=window.JEUCTX||{};if(!X.live||!pr)return Promise.resolve();const {j}=motsDuJour();
+  return api({action:'jeu',id:X.code,etat:pr,jour:j}).then(d=>{if(!d||d.erreur)return;let chg=0;
+    (d.jours||[]).forEach(x=>{if(x!==j&&!etatJ(x).r.length){LS.set(cleJ(x),JSON.stringify({r:[{rep:'',bon:false,env:1}]}));chg=1;}});   // pour la série 🔥
+    const A=Array.isArray(d.aujourdhui)?d.aujourdhui:[],f=etatJ(j);
+    if(A.length>f.r.length){const r=[];A.sort((a,b)=>a.mot-b.mot).forEach(x=>{r[x.mot-1]=Object.assign({rep:'(déjà joué)',bon:!!x.bon,env:1},x.bon===2?{dbl:1}:{});});
+      if(!r.some(x=>!x)&&r.length===A.length){f.r=r;LS.set(cleJ(j),JSON.stringify(f));JEU.msg='✓ Partie du jour retrouvée.';chg=1;}}
+    if(d.classement)JEU.cl=d.classement;if(chg)majJeu();}).catch(()=>{});}
+// À l'ouverture : si le téléphone a oublié le prénom, on le retrouve (un seul joueur sur ce faire-part) ou on propose de le choisir d'un toucher
+function syncJeu(){const X=window.JEUCTX||{};if(!X.live)return;const pr=LS.get('vv_jeu_prenom');
+  if(pr){recupJeu(pr);return;}
+  api({action:'jeu',id:X.code,mesJoueurs:1}).then(d=>{const P=(d&&d.prenoms)||[];if(!P.length||LS.get('vv_jeu_prenom'))return;
+    if(P.length===1){LS.set('vv_jeu_prenom',P[0]);majJeu();recupJeu(P[0]);}else{JEU.choix=P;majJeu();}}).catch(()=>{});}
 function majJeu(){const b=$('jeu');if(b)b.outerHTML=jeuHTML();pastille();}
 // 7. Podium final (après le brunch)
 function podiumHTML(){if(!JEU.cl&&!JEU.chg){JEU.chg=1;appelJeu().then(d=>{JEU.cl=d.classement;majJeu();}).catch(()=>{JEU.cl={};majJeu();});}
@@ -826,6 +835,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   if(t.id==='jEnt'||t.id==='jEnc'){if(JEU.ent&&t.id==='jEnt')JEU.ent=null;else{const g=Math.floor(Math.random()*1e6),r=rng(g),l=[];while(l.length<10){const k=Math.floor(r()*NB_BASE);if(l.indexOf(k)<0)l.push(k);}JEU.ent={l,k:0,s:0,r:null,g};}majJeu();return;}
   if(t.id==='jNext'){JEU.vu=0;majJeu();const r=$('jRep');r&&r.focus();return;}
   if(t.id==='jRe'){inscrireJeu();return;}
+  const jp=t.closest('[data-jpr]');if(jp){const v=jp.dataset.jpr;JEU.choix=null;if(v){LS.set('vv_jeu_prenom',v);majJeu();recupJeu(v);}else majJeu();return;}
   if(t.id==='jChg'){JEU.prenom=LS.get('vv_jeu_prenom')||'';LS.set('vv_jeu_prenom','');majJeu();return;}
   const v=t.closest('[data-jv]');if(v){JEU.vue=v.dataset.jv;majJeu();return;}
   if(t.id==='jCl'){JEU.ouvert=!JEU.ouvert;majJeu();if(JEU.ouvert)appelJeu().then(d=>{JEU.cl=d.classement;majJeu();}).catch(err=>{JEU.cl={mariage:[],brunch:[]};JEU.msg="Classement indisponible : "+esc((err&&err.message)||err);majJeu();});}});
@@ -905,7 +915,7 @@ const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
-const CODE_ATTENDU='2026-12-14b';   // à changer en même temps que VERSION_CODE dans Code.gs
+const CODE_ATTENDU='2026-12-14c';   // à changer en même temps que VERSION_CODE dans Code.gs
 function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
   const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
   const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);
@@ -1364,7 +1374,7 @@ else{
   loadMeteo(()=>{if(document.body.classList.contains('edit')){document.querySelectorAll('[data-meteo]').forEach(el=>{el.innerHTML=meteoHTML(el.dataset.meteo,true);});}else majProg();});
   if(estJourJ(type==='chef'?'temoin':type))setInterval(majProg,60000);
   const chut=()=>chutCheck(type==='chef'?'temoin':type,boot.infos);chut();if(joursAvant(JOURJ)===0){setInterval(chut,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chut();});}
-  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};setTimeout(pastille,0);$('pJ').innerHTML='<h2>Divertimento</h2><p class="small divsub">Pour s\'amuser en attendant le grand jour… et pendant !</p><div id="jeuW">'+jeuHTML()+'</div>'+selfieHTML()+capsuleHTML()+fondHTML();
+  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};setTimeout(pastille,0);syncJeu();$('pJ').innerHTML='<h2>Divertimento</h2><p class="small divsub">Pour s\'amuser en attendant le grand jour… et pendant !</p><div id="jeuW">'+jeuHTML()+'</div>'+selfieHTML()+capsuleHTML()+fondHTML();
   // selfie envoyé aux mariés
   document.addEventListener('click',e=>{if(e.target.id!=='selEnv'||!window.SELFIE)return;const b=e.target;b.disabled=true;b.textContent='Envoi…';
     (live?api({action:'selfie',id:boot.code,image:SELFIE.image,vignette:SELFIE.vignette,de:$('selDe').value.trim()}):new Promise(k=>setTimeout(k,500)))
