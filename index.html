@@ -102,7 +102,8 @@ header{margin-bottom:18px}
 .chef .pv button[aria-pressed=true]{background:var(--blue);color:#fff}
 .tiles4{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;max-width:560px;margin:14px auto}
 .tile{padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
-.tile b{display:block;font:600 28px/1.1 "Cormorant Garamond",serif;color:var(--blue)}
+.tile b{display:block;font:500 26px/1.15 Jost,system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--blue)}
+*{font-variant-numeric:lining-nums}
 .tile small{color:var(--mute);font-size:12.5px}
 .tile.oui b{color:#2f7a2a}.tile.non b{color:#b3261e}.tile.att b{color:#8a6d00}
 .tbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:560px;margin:0 auto}
@@ -211,8 +212,9 @@ body.shopen{padding-bottom:75vh}
 .trl li small{display:block;color:var(--mute);font-size:12.5px}
 .trl.reg b{color:var(--blue);font-size:17px}
 .trh{max-width:560px;margin:14px auto 2px;text-align:left;font-size:15px;color:var(--blue)}
+.cd b{font:500 clamp(38px,11vw,54px)/1 Jost,system-ui,sans-serif;letter-spacing:.02em;color:#c9a227}
+.num{font-family:Jost,system-ui,sans-serif;font-weight:500;font-size:.85em}
 .cd{display:flex;flex-direction:column;align-items:center;margin:4px auto 16px}
-.cd b{font:400 clamp(40px,12vw,58px)/1 Italiana,serif;color:#c9a227}
 .cd span{font-size:14px;color:var(--mute);margin-top:4px}
 .prog{list-style:none;padding:0;margin:8px auto 10px;max-width:520px;display:grid;gap:0;text-align:left;position:relative}
 .prog li{display:flex;gap:14px;align-items:flex-start;padding:10px 4px 14px;position:relative}
@@ -482,7 +484,7 @@ const gcal=e=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text=
 function progHTML(type,infos,ed){
   const I=infosDe(infos),t=type==='chef'?'temoin':type;
   const bloc=(k)=>{const L=I.programme[k];if(!L.length&&!ed)return '';
-    return `<h3 class="nt">${DATEN[k]}</h3><ol class="prog">`+L.map((x,i)=>`<li${DE(ed,'p:'+k+':'+i)}>${DRAG(ed)}<span class="ph">${esc(x[0])}</span><span class="pt"><b>${esc(x[1])||(ed?'<i>Sans titre</i>':'')}</b>${x[2]?`<small>${fmt(x[2])}</small>`:''}</span></li>`).join('')+'</ol>'+(ed?EDB('p:'+k,'Ajouter un moment'):'');};
+    return `<h3 class="nt">${DATEN[k].replace(/\d+/g,d=>`<span class="num">${d}</span>`)}</h3><ol class="prog">`+L.map((x,i)=>`<li${DE(ed,'p:'+k+':'+i)}>${DRAG(ed)}<span class="ph">${esc(x[0])}</span><span class="pt"><b>${esc(x[1])||(ed?'<i>Sans titre</i>':'')}</b>${x[2]?`<small>${fmt(x[2])}</small>`:''}</span></li>`).join('')+'</ol>'+(ed?EDB('p:'+k,'Ajouter un moment'):'');};
   const ev=agendaEvents(t,I);
   return '<h2>Programme</h2>'+countdown(t)+(t==='brunch'?'':bloc('jour'))+bloc('brunch')+
     `<div class="agenda"><button type="button" class="agbtn" data-ics="1">📅 Ajouter à mon agenda</button><p class="small">Ou avec Google Agenda : ${ev.map(e=>`<a href="${gcal(e)}" target="_blank" rel="noopener">${esc(e.titre.replace(' · Victor & Valiha','').replace(' de Victor & Valiha',''))}</a>`).join(' · ')}</p></div>`;
@@ -563,7 +565,7 @@ function traiteurHTML(){
     const tile=(v,l,c)=>`<div class="tile ${c||''}"><b>${v}</b><small>${l}</small></div>`;
     const list=(t,L,f)=>L.length?`<h4 class="trh">${t}</h4><ul class="trl">`+L.map(f).join('')+'</ul>':'';
     return `<h3 class="nt" style="margin-top:18px">${titre}</h3><div class="tiles4">${tile(P.length,'personnes','oui')}${tile(P.length-enf.length,'adultes')}${tile(enf.length,'enfants')}${tile(all.length,'allergies','non')}</div>`+
-      `<h4 class="trh">🥗 Régimes alimentaires</h4><ul class="trl reg">`+Object.keys(reg).sort((a,b)=>reg[b]-reg[a]).map(k=>`<li><span>${esc(k)}</span><b>${reg[k]}</b></li>`).join('')+'</ul>'+
+      (P.length?`<h4 class="trh">🥗 Régimes alimentaires</h4><ul class="trl reg">`+Object.keys(reg).sort((a,b)=>reg[b]-reg[a]).map(k=>`<li><span>${esc(k)}</span><b>${reg[k]}</b></li>`).join('')+'</ul>':'<p class="small">Personne pour l\'instant.</p>')+
       list('⚠️ Allergies graves',all,p=>`<li><span><b>${esc(p.nom||'?')}</b> · ${esc(p.allergie)}<small>${esc(p.fp)}</small></span></li>`)+
       list('Régimes « Autre »',aut,p=>`<li><span><b>${esc(p.nom||'?')}</b> · ${esc(p.autre||'?')}<small>${esc(p.fp)}</small></span></li>`)+
       list('👶 Enfants',enf,p=>`<li><span><b>${esc(p.nom||'?')}</b> · ${esc(p.age)} ans<small>${esc(p.fp)}</small></span></li>`);};
