@@ -559,11 +559,11 @@ function techHead(){
 function traiteurHTML(){
   const grp=(titre,rows)=>{const P=[];rows.forEach(r=>(r.personnes||[]).forEach(p=>P.push(Object.assign({fp:r.noms},p))));
     const reg={};P.forEach(p=>{const k=p.regime||'Non précisé';reg[k]=(reg[k]||0)+1;});
-    const enf=P.filter(p=>String(p.age||'').trim()),all=P.filter(p=>String(p.allergie||'').trim()),aut=P.filter(p=>p.regime==='Autre');
+    const enf=P.filter(p=>String(p.age||'').trim()),all=P.filter(p=>{const a=String(p.allergie||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!\s]+$/,'');return a&&!/^(non|nan|no|aucune?s?|rien|pas d.?allergies?|-+|\/|x|je mange de tout|ras|neant|0)$/.test(a);}),aut=P.filter(p=>p.regime==='Autre');
     const tile=(v,l,c)=>`<div class="tile ${c||''}"><b>${v}</b><small>${l}</small></div>`;
     const list=(t,L,f)=>L.length?`<h4 class="trh">${t}</h4><ul class="trl">`+L.map(f).join('')+'</ul>':'';
     return `<h3 class="nt" style="margin-top:18px">${titre}</h3><div class="tiles4">${tile(P.length,'personnes','oui')}${tile(P.length-enf.length,'adultes')}${tile(enf.length,'enfants')}${tile(all.length,'allergies','non')}</div>`+
-      `<ul class="trl reg">`+Object.keys(reg).sort((a,b)=>reg[b]-reg[a]).map(k=>`<li><span>${esc(k)}</span><b>${reg[k]}</b></li>`).join('')+'</ul>'+
+      `<h4 class="trh">🥗 Régimes alimentaires</h4><ul class="trl reg">`+Object.keys(reg).sort((a,b)=>reg[b]-reg[a]).map(k=>`<li><span>${esc(k)}</span><b>${reg[k]}</b></li>`).join('')+'</ul>'+
       list('⚠️ Allergies graves',all,p=>`<li><span><b>${esc(p.nom||'?')}</b> · ${esc(p.allergie)}<small>${esc(p.fp)}</small></span></li>`)+
       list('Régimes « Autre »',aut,p=>`<li><span><b>${esc(p.nom||'?')}</b> · ${esc(p.autre||'?')}<small>${esc(p.fp)}</small></span></li>`)+
       list('👶 Enfants',enf,p=>`<li><span><b>${esc(p.nom||'?')}</b> · ${esc(p.age)} ans<small>${esc(p.fp)}</small></span></li>`);};

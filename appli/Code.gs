@@ -401,7 +401,13 @@ function calcStats() {
     regime: p.regime === 'Autre' ? 'Autre : ' + p.autre : p.regime, allergie: p.allergie })); });
   const repondu = inv.filter(f => f.rep), oui = repondu.filter(f => f.rep.presence === 'Oui');
   const compte = {}; pers.forEach(p => { const k = p.regime.indexOf('Autre') === 0 ? 'Autre' : p.regime; compte[k] = (compte[k] || 0) + 1; });
-  return { inv, pers, repondu, oui, compte, enfants: pers.filter(p => p.age), allergies: pers.filter(p => p.allergie) };
+  return { inv, pers, repondu, oui, compte, enfants: pers.filter(p => p.age), allergies: pers.filter(p => vraieAllergie(p.allergie)) };
+}
+
+// « non », « aucune », « rien »… ne sont pas des allergies
+function vraieAllergie(a) {
+  a = String(a || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.!\s]+$/, '');
+  return !!a && !/^(non|nan|no|aucune?s?|rien|pas d.?allergies?|-+|\/|x|je mange de tout|ras|neant|0)$/.test(a);
 }
 
 function majRecap() {
