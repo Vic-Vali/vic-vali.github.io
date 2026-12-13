@@ -281,6 +281,7 @@ body.noscroll{overflow:hidden}
 .capsule textarea{width:100%;margin-top:8px}.capsule input{width:100%;margin-top:8px}.capsule button{margin-top:10px}.capok{color:var(--green);margin:8px 0 0!important}
 .capsule{background:linear-gradient(160deg,color-mix(in srgb,#c9a227 12%,var(--card)),var(--soft))}
 .capn{margin:6px 0 2px}.capn b{font:500 30px/1 Jost,sans-serif;color:#a8861c}
+.divsub{text-align:center;max-width:520px;margin:4px auto 0}
 .jeu{max-width:520px;margin:18px auto 0;padding:16px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,#4d6b26 10%,var(--card)),var(--soft));border:1px solid var(--line);text-align:left}
 .jeu h3{margin:0 0 4px;font:600 22px/1.2 "Cormorant Garamond",serif;color:var(--blue)}
 .jmot{text-align:center;margin:12px 0 6px;padding:12px;border-radius:12px;background:var(--card);border:1px dashed #c9a227}.jmot>span{display:block;color:var(--mute)}.jmot b{display:block;font:italic 600 34px/1.2 "Cormorant Garamond",serif;color:var(--green)}
@@ -402,7 +403,7 @@ button[disabled]{opacity:.6;cursor:wait}
   <div class="invit hidden" id="pour"><span class="k">Ce questionnaire est pour</span><strong id="pourNoms"></strong></div>
   <div id="annonce" class="annonce hidden" role="note"></div>
 </header>
-<nav class="tabs hidden" id="tabs" role="tablist"><button type="button" role="tab" id="tQ" aria-selected="true"><span class="lq">Questionnaire</span><span class="sq">Réponse</span></button><button type="button" role="tab" id="tR" aria-selected="false">Programme</button><button type="button" role="tab" id="tI" aria-selected="false">Infos<span class="lg"> pratiques</span></button><button type="button" role="tab" id="tP" aria-selected="false">Photos<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tM" aria-selected="false">Merci<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tT" aria-selected="false" class="hidden" aria-label="Infos techniques">🛠️<span class="lg"> Infos tech.</span></button></nav>
+<nav class="tabs hidden" id="tabs" role="tablist"><button type="button" role="tab" id="tQ" aria-selected="true"><span class="lq">Questionnaire</span><span class="sq">Réponse</span></button><button type="button" role="tab" id="tR" aria-selected="false">Programme</button><button type="button" role="tab" id="tJ" aria-selected="false">Divertimento</button><button type="button" role="tab" id="tI" aria-selected="false">Infos<span class="lg"> pratiques</span></button><button type="button" role="tab" id="tP" aria-selected="false">Photos<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tM" aria-selected="false">Merci<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tT" aria-selected="false" class="hidden" aria-label="Infos techniques">🛠️<span class="lg"> Infos tech.</span></button></nav>
 <div id="pQ">
   <p class="when">Merci de nous faire parvenir votre réponse avant le 15 février 2027</p>
   <p class="tip">Veuillez compléter un seul questionnaire pour toutes les personnes mentionnées dans votre faire-part.</p>
@@ -444,6 +445,7 @@ button[disabled]{opacity:.6;cursor:wait}
 </div>
 </div>
 <div id="pR" class="hidden infos"></div>
+<div id="pJ" class="hidden infos"></div>
 <div id="pI" class="hidden infos"></div>
 <div id="pP" class="hidden infos"></div>
 <div id="pM" class="hidden infos"></div>
@@ -801,8 +803,8 @@ function progHTML(type,infos,ed){
     const mc=ed?{cur:-1,next:-1}:momentEnCours(k,L);
     return `<h3 class="nt">${DATEN[k].replace(/\d+/g,d=>`<span class="num">${d}</span>`)}</h3><div data-meteo="${k}">${meteoHTML(k,ed)}</div><ol class="prog">`+L.map((x,i)=>`<li${DE(ed,'p:'+k+':'+i)}${i===mc.cur?' class="now"':i===mc.next?' class="next"':''}>${DRAG(ed)}<span class="ph">${esc(x[0])}</span><span class="pt">${i===mc.cur?'<em class="tag">En ce moment</em>':i===mc.next?'<em class="tag nx">À suivre</em>':''}<b>${ed?(esc(x[1])||'<i>Sans titre</i>'):itz(esc(x[1]))}</b>${x[2]?`<small>${ed?fmt(x[2]):itz(fmt(x[2]))}</small>`:''}</span></li>`).join('')+'</ol>'+(ed?EDB('p:'+k,'Ajouter un moment'):'');};
   const ev=agendaEvents(t,I);
-  return '<h2>Programme</h2>'+countdown(t)+(ed?'':jeuHTML())+(t==='brunch'?'':bloc('jour'))+bloc('brunch')+
-    (ed?'':'<p class="small ithint">🇮🇹 Touchez les mots en italien pour leur traduction.</p>')+(joursAvant(t==='brunch'?JOURB:JOURJ)<=0&&joursAvant(JOURB)<=0?'':agendaHTML(ev))+(ed?'':capsuleHTML()+selfieHTML()+installHTML()+fondHTML());
+  return '<h2>Programme</h2>'+countdown(t)+(t==='brunch'?'':bloc('jour'))+bloc('brunch')+
+    (ed?'':'<p class="small ithint">🇮🇹 Touchez les mots en italien pour leur traduction.</p>')+(joursAvant(t==='brunch'?JOURB:JOURJ)<=0&&joursAvant(JOURB)<=0?'':agendaHTML(ev))+(ed?'':capsuleHTML()+installHTML()+fondHTML());
 }
 const LOCK='<svg class="lock" viewBox="0 0 84 96" aria-hidden="true"><path d="M22 42V30a20 20 0 0 1 40 0v12" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round"/><rect x="8" y="40" width="68" height="52" rx="10" fill="var(--blue)"/><circle cx="42" cy="62" r="7" fill="#fdf8e6"/><path d="M39 64h6l2 14h-10z" fill="#fdf8e6"/><path d="M60 52c4-6 10-6 12 0" stroke="#fdf8e6" stroke-width="2" fill="none" opacity=".35"/></svg>';
 const txt=t=>String(t||'').trim().split(/\n+/).filter(l=>l.trim()).map(l=>'<p>'+esc(l).replace(/ ([!?:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)+'</p>').join('');
@@ -852,7 +854,7 @@ function chefLogin(w){
 }
 let SAVED=null;
 const DEMO_IMG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7b8"/><stop offset="1" stop-color="#f1d58a"/></linearGradient></defs><rect width="320" height="180" fill="url(#s)"/><circle cx="240" cy="60" r="26" fill="#fff4c4"/><path d="M0 130Q80 100 160 120T320 110V180H0Z" fill="#a9b97f"/><path d="M0 150Q100 130 200 145T320 140V180H0Z" fill="#7f9658"/><path d="M60 140C64 110 66 90 70 70C74 90 76 110 80 140Z" fill="#34502f"/><path d="M250 138C253 115 255 100 258 85C261 100 263 115 266 138Z" fill="#34502f"/><text x="160" y="40" text-anchor="middle" font-family="serif" font-size="18" fill="#4d6b26">exemple</text></svg>');
-const TABS=[['tQ','pQ'],['tR','pR'],['tI','pI'],['tP','pP'],['tM','pM'],['tT','pT']];
+const TABS=[['tQ','pQ'],['tR','pR'],['tJ','pJ'],['tI','pI'],['tP','pP'],['tM','pM'],['tT','pT']];
 function tab(k){TABS.forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===k);show(pn,i===k);});const b=$(TABS[k][0]);if(b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'});}
 TABS.forEach(([t],i)=>$(t).addEventListener('click',()=>tab(i)));
 // ---------- Onglet « Infos techniques » (mariés uniquement) ----------
@@ -1304,12 +1306,12 @@ else{
   lockTab('tP',/class="album" href|class="mtxt"/.test($('pP').innerHTML));lockTab('tM',!!(boot.merci&&boot.merci.texte));
   show('tabs',true);
   if(type==='chef')setupChef(boot,live,lockTab);
-  const H={'#programme':1,'#infos':2,'#photos':3,'#merci':4};if(H[location.hash])tab(H[location.hash]);else if(estJourJ(type==='chef'?'temoin':type))tab(1);
+  const H={'#programme':1,'#jeu':2,'#divertimento':2,'#infos':3,'#photos':4,'#merci':5};if(H[location.hash])tab(H[location.hash]);else if(estJourJ(type==='chef'?'temoin':type))tab(1);
   const majProg=()=>{if(document.body.classList.contains('edit'))return;const sc=scrollY;$('pR').innerHTML=progHTML(type==='chef'?'temoin':type,type==='chef'&&window.INF_CHEF?window.INF_CHEF:boot.infos);scrollTo(0,sc);};
   loadMeteo(()=>{if(document.body.classList.contains('edit')){document.querySelectorAll('[data-meteo]').forEach(el=>{el.innerHTML=meteoHTML(el.dataset.meteo,true);});}else majProg();});
   if(estJourJ(type==='chef'?'temoin':type))setInterval(majProg,60000);
   const chut=()=>chutCheck(type==='chef'?'temoin':type,boot.infos);chut();if(joursAvant(JOURJ)===0){setInterval(chut,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chut();});}
-  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};majJeu();
+  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};$('pJ').innerHTML='<h2>Divertimento</h2><p class="small divsub">Pour s\'amuser en attendant le grand jour… et pendant !</p><div id="jeuW">'+jeuHTML()+'</div>'+selfieHTML();
   // selfie envoyé aux mariés
   document.addEventListener('click',e=>{if(e.target.id!=='selEnv'||!window.SELFIE)return;const b=e.target;b.disabled=true;b.textContent='Envoi…';
     (live?api({action:'selfie',id:boot.code,image:SELFIE.image,vignette:SELFIE.vignette,de:$('selDe').value.trim()}):new Promise(k=>setTimeout(k,500)))
