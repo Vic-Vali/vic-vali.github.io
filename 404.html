@@ -713,8 +713,7 @@ async function rendreSelfie(){const out=$('selOut'),ph=window.SELPH;if(!ph)retur
     { // Bulles de champagne : fond doré, photo ovale
       const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fbefc4');g.addColorStop(1,'#e2bf63');x.fillStyle=g;x.fillRect(0,0,W,H);
       const r=mulb(7);for(let i=0;i<70;i++){const bx=r()*W,by=r()*H,br=4+r()*18;if(by>960&&Math.abs(bx-W/2)<380)continue;x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.arc(bx,by,br,0,7);x.fill();x.stroke();}
-      x.save();x.beginPath();x.ellipse(W/2,510,350,420,0,0,7);x.clip();photo(W/2-350,90,700,840,0);x.restore();
-      x.strokeStyle='#fff';x.lineWidth=14;x.beginPath();x.ellipse(W/2,510,350,420,0,0,7);x.stroke();x.strokeStyle=NAV;x.lineWidth=2;x.beginPath();x.ellipse(W/2,510,368,438,0,0,7);x.stroke();
+      photo(W/2-410,100,820,820,0);x.strokeStyle='#fff';x.lineWidth=14;x.strokeRect(W/2-410,100,820,820);x.strokeStyle=NAV;x.lineWidth=2;x.strokeRect(W/2-428,82,856,856);
       tchin(W/2,1046,.85,NAV,'#fff8dc');x.save();x.shadowColor='rgba(38,72,108,.35)';x.shadowBlur=8;titre('Cin cin !',1158,104,'#fff');x.restore();
       nomsSelfie(x,W,1250,NAV,'#fff');x.font='500 30px Jost, sans-serif';x.fillStyle=NAV;x.fillText('3 0 · 0 4 · 2 0 2 7',W/2,1304);}
   }
