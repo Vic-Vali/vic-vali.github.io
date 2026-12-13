@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2026-12-13e';
+const VERSION_CODE = '2026-12-13f';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -841,7 +841,7 @@ function jeu(code, p) {
 function classementJeu(lignes, moi) {
   const g = {};
   lignes.forEach(r => {
-    const code = String(r[0]), t = typeDe(code);   // les mariés jouent avec les invités et témoins
+    const code = String(r[0]), t = typeDe(code); if (t === 'chef') return;   // les mariés peuvent jouer mais n'apparaissent pas au classement
     const k = code + '|' + cleJeu(r[2]);
     if (!g[k]) g[k] = { prenom: String(r[2]).trim(), points: 0, joues: 0, groupe: t === 'brunch' ? 'brunch' : 'mariage', toi: code === moi };
     g[k].points += Number(r[5]) ? 1 : 0; g[k].joues++;

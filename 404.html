@@ -750,7 +750,7 @@ function jeuHTML(){if(joursAvant(JOURB)<-7)return '';
       h+=`<p class="jtimer">⏳ 5 nouveaux mots dans <b id="jTimer" data-j="${j}">${resteJeu()}</b></p>`;}
     if(f.r.some(x=>!x.env))h+=`<p class="small jmsg">${JEU.msg||'Inscription des points…'} <span role="button" tabindex="0" class="lien" id="jRe">Réessayer</span></p>`;
     else if(JEU.msg)h+=`<p class="small jmsg" role="status">${JEU.msg}</p>`;
-    h+=`<p class="small jqui">Vous jouez sous le nom <b>${esc(pr)}</b>${k===0?' · <span role="button" tabindex="0" class="lien" id="jChg">changer</span>':''}</p>`;}
+    h+=`<p class="small jqui">${(window.JEUCTX||{}).type==='chef'?'Vous jouez pour le plaisir : les mariés n\'apparaissent pas au classement. ':''}Vous jouez sous le nom <b>${esc(pr)}</b>${k===0?' · <span role="button" tabindex="0" class="lien" id="jChg">changer</span>':''}</p>`;}
   h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">${JEU.ent?'← Mots du jour':'🎯 S\'entraîner'}</button><button type="button" class="btnl" id="jCl" aria-expanded="${JEU.ouvert}">🏆 Classement</button></div>`;
   if(JEU.ouvert)h+=classHTML();
   return h+'</div>';}
@@ -767,12 +767,12 @@ function classHTML(){const C=JEU.cl,t=(window.JEUCTX||{}).type,v=t==='chef'?(JEU
   let rang=0,prec=null;
   return h+'<ol class="jlist">'+L.map((x,k)=>{if(x.points!==prec){rang=k+1;prec=x.points;}const m=rang===1?'🥇':rang===2?'🥈':rang===3?'🥉':'<span class="num">'+rang+'</span>';
     return `<li${x.toi?' class="toi"':''}><span class="jr">${m}</span><span class="jn">${esc(x.prenom)}${x.toi?' <small>(votre faire-part)</small>':''}</span><span class="jp"><b class="num">${x.points}</b> pt${x.points>1?'s':''}</span></li>`;}).join('')+'</ol></div>';}
-const filtreCl=c=>{const t=(window.JEUCTX||{}).type;return t==='chef'?c:t==='brunch'?{brunch:c.brunch}:{mariage:c.mariage};};
+const filtreCl=c=>{const t=(window.JEUCTX||{}).type;return t==='chef'?{mariage:c.mariage.map(x=>Object.assign({},x,{toi:false})),brunch:c.brunch.map(x=>Object.assign({},x,{toi:false}))}:t==='brunch'?{brunch:c.brunch}:{mariage:c.mariage};};
 const DEMO_CL={mariage:[{prenom:'Audrey',points:9,joues:10},{prenom:'Clément',points:8,joues:9},{prenom:'Marie',points:6,joues:6,toi:true},{prenom:'Lucas',points:6,joues:8},{prenom:'Nina',points:3,joues:5}],
   brunch:[{prenom:'Laurence',points:5,joues:6},{prenom:'Paul',points:4,joues:4},{prenom:'Yacine',points:2,joues:3}]};
 function majJeu(){const b=$('jeu');if(b)b.outerHTML=jeuHTML();}
 function appelJeu(extra){const X=window.JEUCTX||{};
-  if(!X.live)return new Promise(k=>setTimeout(()=>{const c=JSON.parse(JSON.stringify(DEMO_CL));if(extra&&extra.prenom){const g=X.type==='brunch'?'brunch':'mariage',m=c[g].find(x=>x.toi&&x.prenom.toLowerCase()===extra.prenom.toLowerCase());
+  if(!X.live)return new Promise(k=>setTimeout(()=>{const c=JSON.parse(JSON.stringify(DEMO_CL));if(extra&&extra.prenom&&X.type!=='chef'){const g=X.type==='brunch'?'brunch':'mariage',m=c[g].find(x=>x.toi&&x.prenom.toLowerCase()===extra.prenom.toLowerCase());
     if(m){m.points+=extra.bon?1:0;m.joues++;}else c[g].push({prenom:extra.prenom,points:extra.bon?1:0,joues:1,toi:true});c[g].sort((a,b)=>b.points-a.points||a.joues-b.joues);}DEMO_CL.mariage=c.mariage;DEMO_CL.brunch=c.brunch;k({ok:true,classement:filtreCl(c)});},350));
   return api(Object.assign({action:'jeu',id:X.code},extra||{})).then(d=>{if(d&&d.erreur)throw new Error(d.message);return d;});}
 function inscrireJeu(){const pr=LS.get('vv_jeu_prenom')||'';if(!pr)return;const {j}=motsDuJour(),f=etatJ(j),att=f.r.map((x,k)=>[x,k]).filter(([x])=>!x.env);if(!att.length)return;
@@ -867,7 +867,7 @@ const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
-const CODE_ATTENDU='2026-12-13e';   // à changer en même temps que VERSION_CODE dans Code.gs
+const CODE_ATTENDU='2026-12-13f';   // à changer en même temps que VERSION_CODE dans Code.gs
 function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
   const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
   const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);
