@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2026-12-13d';
+const VERSION_CODE = '2026-12-13e';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -848,5 +848,7 @@ function classementJeu(lignes, moi) {
   });
   const L = Object.keys(g).map(k => g[k]).sort((a, b) => b.points - a.points || a.joues - b.joues || a.prenom.localeCompare(b.prenom));
   const top = gr => L.filter(x => x.groupe === gr).slice(0, 30).map(x => ({ prenom: x.prenom, points: x.points, joues: x.joues, toi: x.toi }));
-  return { mariage: top('mariage'), brunch: top('brunch') };
+  // chaque groupe ne voit que son propre classement (les mariés voient les deux)
+  const t = typeDe(moi);
+  return t === 'chef' ? { mariage: top('mariage'), brunch: top('brunch') } : t === 'brunch' ? { brunch: top('brunch') } : { mariage: top('mariage') };
 }
