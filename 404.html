@@ -234,7 +234,7 @@ body.shopen{padding-bottom:75vh}
 .prog .it:focus-visible{outline:2px solid #c9a227;outline-offset:2px}
 .ithint{margin:-2px auto 8px}
 #itpop{position:fixed;left:50%;bottom:22px;width:max-content;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:16px;background:#fffdf4;border:1px solid #e6cf86;box-shadow:0 10px 30px rgb(0 0 0/.18);color:#1f3010;font-size:16px;transition:.25s}
-#itpop.on{opacity:1;transform:translate(-50%,0)}#itpop i{font-family:"Cormorant Garamond",serif;font-size:19px}
+#itpop.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.dire{width:auto;min-height:0;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:none;font-size:16px;line-height:1.4;vertical-align:middle;color:inherit}#itpop i{font-family:"Cormorant Garamond",serif;font-size:19px}
 .inst{max-width:520px;margin:18px auto 0;text-align:center}.inst .ghost{width:100%;margin:0}
 .insthelp{margin-top:10px;text-align:left;padding:12px 14px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:15px}.insthelp ol{margin:0;padding-left:20px}.insthelp li{margin:4px 0}
 .pluie{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
@@ -291,6 +291,13 @@ body.noscroll{overflow:hidden}
 .jqui{margin:8px 0 0!important}.jmsg{color:#8a3020;margin:8px 0 0!important}.lien{color:var(--blue);text-decoration:underline;cursor:pointer}
 .jdots{display:flex;justify-content:center;gap:6px;margin:12px 0 0}.jdots span{width:10px;height:10px;border-radius:50%;background:var(--line)}.jdots .cur{background:#c9a227}.jdots .ok{background:#4d6b26}.jdots .ko{background:#b3412e}
 .jnext{margin-top:10px}.jbilan{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--card);border:1px dashed #c9a227;text-align:center}.jbilan ul{list-style:none;padding:0;margin:8px 0 0;text-align:left}.jbilan li{padding:3px 0}.jbilan li.ok{color:var(--green)}.jbilan li.ko{color:#8a3020}
+.selg li{position:relative}.supb{width:auto;min-height:0;margin:4px 0 0;padding:4px 10px;font-size:14px;background:var(--card);color:#8a3020;border:1px solid #c98b7e;box-shadow:none;border-radius:999px}.supb.sur{background:#8a3020;color:#fff}
+.jst li{position:relative;padding-right:56px}.jst .supb{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}.jst .supb.sur{right:8px}
+.jserie{text-align:center;margin:10px 0 0!important;color:#b5651d}.jjj{margin:6px 0 0!important;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#f3d64a 25%,var(--card));font-size:15px}
+.tabs .dot{display:inline-block;width:8px;height:8px;margin:0 0 0 4px;border-radius:50%;background:#e8b931;vertical-align:top;box-shadow:0 0 0 2px var(--card)}
+.jfin{text-align:center;margin-top:12px}.jfint{font:600 24px/1.2 "Cormorant Garamond",serif;color:var(--green);margin:0!important}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:14px 0 4px}.pm{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px}.pm b{font-size:15px;word-break:break-word}.pm small{color:var(--mute)}.pmm{font-size:28px}
+.pmb{width:100%;border-radius:10px 10px 0 0;background:linear-gradient(#f3d64a,#c9a227);color:#fff;font:600 20px Jost,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}.p1 .pmb{height:90px}.p2 .pmb{height:64px;background:linear-gradient(#e3e3e3,#a8a8a8)}.p3 .pmb{height:46px;background:linear-gradient(#e7b48a,#b5651d)}
 .jbtns{display:flex;gap:8px;margin-top:12px}.jbtns button{flex:1;margin:0;width:auto;min-height:42px;padding:0 10px;background:var(--card);color:var(--green)!important;border:1.5px solid var(--green);box-shadow:none;white-space:nowrap;font-size:15px}
 .jct{text-align:center;margin:12px 0 0!important;font-weight:500}
 .jlist{list-style:none;margin:10px 0 0;padding:0}.jlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line)}.jlist li.toi{background:color-mix(in srgb,#f3d64a 22%,var(--card));border-radius:10px}
@@ -613,7 +620,13 @@ const LEX=[['con amore, emozione e ricordi','avec amour, émotion et souvenirs']
 const itz=h=>{const re=new RegExp('('+LEX.map(x=>x[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![^<]*>)','gi');
   return h.replace(re,m=>{const e=LEX.find(x=>x[0].toLowerCase()===m.toLowerCase());return `<span role="button" tabindex="0" class="it" data-it="${esc(e[1])}" data-w="${esc(m)}">${m}</span>`;});};
 function itPop(b){let p=$('itpop');if(!p){p=document.createElement('div');p.id='itpop';p.setAttribute('role','status');document.body.appendChild(p);}
-  p.innerHTML=`<span aria-hidden="true">🇮🇹</span><span><i>${esc(b.dataset.w)}</i> = <b>${esc(b.dataset.it)}</b></span>`;p.className='on';clearTimeout(itPop.t);itPop.t=setTimeout(()=>{p.className='';},3500);}
+  p.innerHTML=`<span aria-hidden="true">🇮🇹</span><span><i>${esc(b.dataset.w)}</i> = <b>${esc(b.dataset.it)}</b></span>${DIRE(b.dataset.w)}`;p.className='on';clearTimeout(itPop.t);itPop.t=setTimeout(()=>{p.className='';},5000);}
+// Prononciation italienne (voix du téléphone)
+const PEUT_DIRE='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+const DIRE=w=>PEUT_DIRE?`<button type="button" class="dire" data-dire="${esc(w)}" aria-label="Écouter « ${esc(w)} » en italien">🔊</button>`:'';
+function dire(w){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='it-IT';u.rate=.85;const v=speechSynthesis.getVoices().find(x=>/^it[-_]/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+if(PEUT_DIRE)try{speechSynthesis.getVoices();}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dire]');if(b){e.preventDefault();e.stopPropagation();dire(b.dataset.dire);}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.it');if(b&&!document.body.classList.contains('edit')){e.preventDefault();itPop(b);}});
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.it');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();itPop(b);}});
 // ---------- Ajouter le site à l'écran d'accueil ----------
@@ -716,13 +729,24 @@ const MOTS=[['amore','amour'],['sposa','mariée','épouse'],['sposo','marié','�
  ['bellissimo','magnifique','très beau|superbe|sublime'],['tesoro','trésor (mon chéri)','trésor|chéri|mon trésor'],['farfalla','papillon'],['rosa','rose'],['girasole','tournesol'],['ape','abeille'],['uva','raisin','raisins'],['pesca','pêche'],['fragola','fraise'],['arancia','orange'],
  ['candela','bougie','bougies|chandelle'],['tavola','table','table'],['sedia','chaise'],['piatto','assiette'],['forchetta','fourchette'],['cucchiaio','cuillère'],['coltello','couteau'],['bottiglia','bouteille'],['tovaglia','nappe'],['regalo','cadeau','présent|cadeaux'],
  ['sognare','rêver','rêver'],['sogno','rêve'],['innamorati','amoureux','amoureux|les amoureux'],['luna di miele','lune de miel','lune de miel'],['fidanzata','fiancée','fiancée'],['marito','mari','époux'],['moglie','épouse','femme'],['sì','oui','oui'],['lo voglio','je le veux','je le veux|oui je le veux'],['evviva gli sposi','vive les mariés','vive les mariés|vive les époux']];
+const NB_BASE=MOTS.length;
+// Le Jour J : 5 mots spéciaux mariage, qui comptent double
+MOTS.push(['gli sposi','les mariés','les époux|mariés'],['le fedi','les alliances','alliance'],['i confetti','les dragées','dragée'],['la torta nuziale','la pièce montée','le gâteau de mariage|gâteau des mariés|gateau de mariage'],['il primo ballo','la première danse','premier bal|première danse|1ère danse']);
 const JEU={vue:null,ouvert:false,cl:null,ent:null,prenom:null,msg:''};
 const JEU_DEB='2026-12-01';
 const jourJeu=()=>{const p=NOWP();return p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0')+'-'+String(p.getDate()).padStart(2,'0');};
 const numJeu=j=>Math.round((new Date(j+'T12:00')-new Date(JEU_DEB+'T12:00'))/864e5);
 function rng(s){return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
 const PAR_JOUR=5;
-const motsDuJour=()=>{const j=jourJeu(),n=numJeu(j),L=MOTS.length;return {j,n,l:[0,1,2,3,4].map(k=>(((n*PAR_JOUR+k)%L)+L)%L)};};
+const motsDuJour=()=>{const j=jourJeu(),n=numJeu(j),L=NB_BASE;return {j,n,dbl:j===JOURJ,fin:j>JOURB,l:j===JOURJ?[0,1,2,3,4].map(k=>NB_BASE+k):[0,1,2,3,4].map(k=>(((n*PAR_JOUR+k)%L)+L)%L)};};
+const ptsDe=x=>x.bon?(x.dbl?2:1):0;
+// 2. Série : jours d'affilée où l'on a joué (sur ce téléphone)
+function serieJeu(){const d=NOWP();d.setHours(12,0,0,0);const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(!etatJ(f(d)).r.length)d.setDate(d.getDate()-1);let n=0;while(n<400&&etatJ(f(d)).r.length){n++;d.setDate(d.getDate()-1);}return n;}
+const serieHTML=()=>{const n=serieJeu();return n>=2?`<p class="jserie">🔥 <b><span class="num">${n}</span> jours d'affilée</b>${n>=7?' · Fantastico !':''}</p>`:'';};
+// 3. Pastille sur l'onglet tant que les mots du jour ne sont pas joués
+function pastille(){const t=$('tJ');if(!t)return;const {j,fin}=motsDuJour(),a=!fin&&etatJ(j).r.length<PAR_JOUR;let d=t.querySelector('.dot');
+  if(a&&!d)t.insertAdjacentHTML('beforeend','<span class="dot" aria-label="(5 nouveaux mots)"></span>');else if(!a&&d)d.remove();}
 const etatJ=j=>{let f=null;try{f=JSON.parse(LS.get(cleJ(j))||'null');}catch(e){}return f&&Array.isArray(f.r)?f:{r:[]};};
 const cleJ=j=>'vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'_'+j;
 // Réponse tapée : on tolère majuscules, accents, articles, tirets et fautes de frappe
@@ -738,27 +762,28 @@ function resteJeu(){const p=NOWP(),m=new Date(p);m.setHours(24,0,0,0);const s=Ma
   return `<span class="num">${h}</span> h <span class="num">${String(mn).padStart(2,'0')}</span> min <span class="num">${String(sc).padStart(2,'0')}</span> s`;}
 setInterval(()=>{const t=$('jTimer');if(!t)return;if(t.dataset.j&&t.dataset.j!==jourJeu()){majJeu();return;}t.innerHTML=resteJeu();},1000);
 const saisieJ=(id,btn,lab)=>`<form class="jpre" data-form="${id}" autocomplete="off"><input type="text" id="${id}" maxlength="60" placeholder="En français…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit" id="${btn}">${lab}</button></form>`;
-function jeuHTML(){if(joursAvant(JOURB)<-7)return '';
-  const {j,l}=motsDuJour(),f=etatJ(j),pr=LS.get('vv_jeu_prenom')||'',k=f.r.length,fini=k>=PAR_JOUR,pts=f.r.filter(x=>x.bon).length;
-  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3><p class="small">Chaque jour, <b>5 mots italiens</b> : tapez leur traduction (les fautes d'orthographe sont pardonnées 😉). 1 point par bonne réponse.</p>`;
+function jeuHTML(){
+  const {j,l,dbl,fin}=motsDuJour(),f=etatJ(j),pr=LS.get('vv_jeu_prenom')||'',k=f.r.length,fini=k>=PAR_JOUR,pts=f.r.reduce((a,x)=>a+ptsDe(x),0);
+  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin?'':dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, 5 mots spécial mariage qui comptent <b>double</b>.</p>`:`<p class="small">Chaque jour, <b>5 mots italiens</b> : tapez leur traduction (les fautes d'orthographe sont pardonnées 😉). 1 point par bonne réponse.</p>`);
   if(JEU.ent)h+=entHTML();
+  else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button></div>`;return h+'</div>';}
   else if(!pr)h+=`<p class="small" style="margin:12px 0 0">Pour le classement, sous quel prénom jouez-vous ?</p><form class="jpre" data-form="jPre" autocomplete="off"><input type="text" id="jPre" maxlength="40" placeholder="Votre prénom" autocomplete="given-name" value="${esc(JEU.prenom||'')}"><button type="submit">C'est parti</button></form>`;
   else{const prev=JEU.vu&&k>0&&!fini?f.r[k-1]:null;
-    if(prev){const i=l[k-1];h+=`<div class="jmot"><span class="small">Mot <span class="num">${k}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}</b></div>`+resJ(prev,i)+`<button type="button" id="jNext" class="jnext">Mot suivant →</button>`;}
-    else if(!fini){const i=l[k];h+=`<div class="jdots" aria-hidden="true">${[0,1,2,3,4].map(x=>`<span class="${x<k?(f.r[x].bon?'ok':'ko'):x===k?'cur':''}"></span>`).join('')}</div><div class="jmot"><span class="small">Mot <span class="num">${k+1}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}</b></div>`+saisieJ('jRep','jVal','Valider');}
-    else{if(JEU.vu)h+=`<div class="jmot"><span class="small">Mot <span class="num">5</span>/<span class="num">5</span></span><b>${esc(MOTS[l[4]][0])}</b></div>`+resJ(f.r[4],l[4]);
-      h+=`<div class="jbilan"><b>Aujourd'hui : <span class="num">${pts}</span>/<span class="num">5</span></b> ${pts===5?'🏆 Perfetto !':pts>=3?'🍋 Bravo !':'Coraggio, à demain !'}<ul>${l.map((i,x)=>`<li class="${f.r[x].bon?'ok':'ko'}">${f.r[x].bon?'✓':'✗'} <i>${esc(MOTS[i][0])}</i> = ${solJ(i)}</li>`).join('')}</ul></div>`;
-      h+=`<p class="jtimer">⏳ 5 nouveaux mots dans <b id="jTimer" data-j="${j}">${resteJeu()}</b></p>`;}
+    if(prev){const i=l[k-1];h+=`<div class="jmot"><span class="small">Mot <span class="num">${k}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b></div>`+resJ(prev,i)+`<button type="button" id="jNext" class="jnext">Mot suivant →</button>`;}
+    else if(!fini){const i=l[k];h+=`<div class="jdots" aria-hidden="true">${[0,1,2,3,4].map(x=>`<span class="${x<k?(f.r[x].bon?'ok':'ko'):x===k?'cur':''}"></span>`).join('')}</div><div class="jmot"><span class="small">Mot <span class="num">${k+1}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b></div>`+saisieJ('jRep','jVal','Valider')+(k?'':serieHTML());}
+    else{if(JEU.vu)h+=`<div class="jmot"><span class="small">Mot <span class="num">5</span>/<span class="num">5</span></span><b>${esc(MOTS[l[4]][0])}${DIRE(MOTS[l[4]][0])}</b></div>`+resJ(f.r[4],l[4]);
+      h+=`<div class="jbilan"><b>Aujourd'hui : <span class="num">${pts}</span>/<span class="num">${dbl?10:5}</span>${dbl?' pts':''}</b> ${f.r.every(x=>x.bon)?'🏆 Perfetto !':f.r.filter(x=>x.bon).length>=3?'🍋 Bravo !':'Coraggio, à demain !'}<ul>${l.map((i,x)=>`<li class="${f.r[x].bon?'ok':'ko'}">${f.r[x].bon?'✓':'✗'} <i>${esc(MOTS[i][0])}</i> = ${solJ(i)}</li>`).join('')}</ul></div>`+serieHTML();
+      h+=`${j===JOURB?'<p class="jtimer">🏁 C\'était le dernier jour ! Demain, le podium final.</p>':`<p class="jtimer">⏳ 5 nouveaux mots dans <b id="jTimer" data-j="${j}">${resteJeu()}</b></p>`}`;}
     if(f.r.some(x=>!x.env))h+=`<p class="small jmsg">${JEU.msg||'Inscription des points…'} <span role="button" tabindex="0" class="lien" id="jRe">Réessayer</span></p>`;
     else if(JEU.msg)h+=`<p class="small jmsg" role="status">${JEU.msg}</p>`;
     h+=`<p class="small jqui">${(window.JEUCTX||{}).type==='chef'?'Vous jouez pour le plaisir : les mariés n\'apparaissent pas au classement. ':''}Vous jouez sous le nom <b>${esc(pr)}</b>${k===0?' · <span role="button" tabindex="0" class="lien" id="jChg">changer</span>':''}</p>`;}
   h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">${JEU.ent?'← Mots du jour':'🎯 S\'entraîner'}</button><button type="button" class="btnl" id="jCl" aria-expanded="${JEU.ouvert}">🏆 Classement</button></div>`;
   if(JEU.ouvert)h+=classHTML();
   return h+'</div>';}
-const resJ=(x,i)=>`<p class="jres ${x.bon?'ok':'ko'}" role="status">${x.bon?'✓ Bravo ! +1 point'+(normJ(x.rep).trim()!==normJ(MOTS[i][1]).trim()?'<br><small>« '+esc(x.rep)+' » : on accepte, la réponse exacte est « '+solJ(i)+' »</small>':''):'✗ Raté… <i>'+esc(MOTS[i][0])+'</i> veut dire « '+solJ(i)+' »<br><small>Vous aviez tapé « '+esc(x.rep)+' »</small>'}</p>`;
+const resJ=(x,i)=>`<p class="jres ${x.bon?'ok':'ko'}" role="status">${x.bon?'✓ Bravo ! +'+(x.dbl?'2 points':'1 point')+(normJ(x.rep).trim()!==normJ(MOTS[i][1]).trim()?'<br><small>« '+esc(x.rep)+' » : on accepte, la réponse exacte est « '+solJ(i)+' »</small>':''):'✗ Raté… <i>'+esc(MOTS[i][0])+'</i> veut dire « '+solJ(i)+' »<br><small>Vous aviez tapé « '+esc(x.rep)+' »</small>'}</p>`;
 function entHTML(){const E=JEU.ent;if(E.k>=E.l.length)return `<div class="jmot"><span class="small">Entraînement terminé</span><b><span class="num">${E.s}</span> / <span class="num">${E.l.length}</span></b></div><p class="small" style="text-align:center">${E.s>=8?'Bravissimo ! 🍋':E.s>=5?'Bene, bene ! Encore un petit effort.':'Coraggio ! On recommence ?'}</p><button type="button" id="jEnc">Encore 10 mots</button>`;
   const i=E.l[E.k];
-  return `<div class="jmot"><span class="small">Entraînement · <span class="num">${E.k+1}</span>/<span class="num">${E.l.length}</span> · score <span class="num">${E.s}</span></span><b>${esc(MOTS[i][0])}</b></div>`+
+  return `<div class="jmot"><span class="small">Entraînement · <span class="num">${E.k+1}</span>/<span class="num">${E.l.length}</span> · score <span class="num">${E.s}</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b></div>`+
     (E.r===null?saisieJ('jEntRep','jEntVal','Valider')+'<p class="small" style="text-align:center;margin:6px 0 0"><span role="button" tabindex="0" class="lien" id="jPasse">Je ne sais pas</span></p>':
     `<p class="jres ${E.ok?'ok':'ko'}">${E.ok?'✓ Esatto !'+(normJ(E.r).trim()!==normJ(MOTS[i][1]).trim()?' <small>(« '+solJ(i)+' »)</small>':''):'✗ C\'était « '+solJ(i)+' »'}</p><button type="button" id="jSuiv">Mot suivant →</button>`)+'<p class="small" style="text-align:center;margin-top:8px">Sans points : juste pour apprendre 😉</p>';}
 function classHTML(){const C=JEU.cl,t=(window.JEUCTX||{}).type,v=t==='chef'?(JEU.vue||'mariage'):t==='brunch'?'brunch':'mariage';
@@ -771,7 +796,14 @@ function classHTML(){const C=JEU.cl,t=(window.JEUCTX||{}).type,v=t==='chef'?(JEU
 const filtreCl=c=>{const t=(window.JEUCTX||{}).type;return t==='chef'?{mariage:c.mariage.map(x=>Object.assign({},x,{toi:false})),brunch:c.brunch.map(x=>Object.assign({},x,{toi:false}))}:t==='brunch'?{brunch:c.brunch}:{mariage:c.mariage};};
 const DEMO_CL={mariage:[{prenom:'Audrey',points:9,joues:10},{prenom:'Clément',points:8,joues:9},{prenom:'Marie',points:6,joues:6,toi:true},{prenom:'Lucas',points:6,joues:8},{prenom:'Nina',points:3,joues:5}],
   brunch:[{prenom:'Laurence',points:5,joues:6},{prenom:'Paul',points:4,joues:4},{prenom:'Yacine',points:2,joues:3}]};
-function majJeu(){const b=$('jeu');if(b)b.outerHTML=jeuHTML();}
+function majJeu(){const b=$('jeu');if(b)b.outerHTML=jeuHTML();pastille();}
+// 7. Podium final (après le brunch)
+function podiumHTML(){if(!JEU.cl&&!JEU.chg){JEU.chg=1;appelJeu().then(d=>{JEU.cl=d.classement;majJeu();}).catch(()=>{JEU.cl={};majJeu();});}
+  const C=JEU.cl,t=(window.JEUCTX||{}).type,G=t==='chef'?[['mariage','Invités & témoins'],['brunch','Brunch']]:[[t==='brunch'?'brunch':'mariage','']];
+  let h='<div class="jfin"><p class="jfint">🏁 Le jeu est terminé !</p><p class="small">Grazie a tutti ! Voici les champions de la parola del giorno.</p>';
+  if(!C)return h+'<p class="small">Chargement…</p></div>';
+  G.forEach(([g,lab])=>{const L=(C[g]||[]).slice(0,3);h+=(lab?`<h4 class="trh">${lab}</h4>`:'')+(L.length?`<div class="podium">${[1,0,2].filter(x=>L[x]).map(x=>`<div class="pm p${x+1}"><span class="pmm">${['🥇','🥈','🥉'][x]}</span><b>${esc(L[x].prenom)}</b><small><span class="num">${L[x].points}</span> pts</small><span class="pmb"><span class="num">${x+1}</span></span></div>`).join('')}</div>`:'<p class="small">Personne n\'a joué.</p>');});
+  return h+'</div>';}
 function appelJeu(extra){const X=window.JEUCTX||{};
   if(!X.live)return new Promise(k=>setTimeout(()=>{const c=JSON.parse(JSON.stringify(DEMO_CL));if(extra&&extra.prenom&&X.type!=='chef'){const g=X.type==='brunch'?'brunch':'mariage',m=c[g].find(x=>x.toi&&x.prenom.toLowerCase()===extra.prenom.toLowerCase());
     if(m){m.points+=extra.bon?1:0;m.joues++;}else c[g].push({prenom:extra.prenom,points:extra.bon?1:0,joues:1,toi:true});c[g].sort((a,b)=>b.points-a.points||a.joues-b.joues);}DEMO_CL.mariage=c.mariage;DEMO_CL.brunch=c.brunch;k({ok:true,classement:filtreCl(c)});},350));
@@ -781,12 +813,12 @@ function inscrireJeu(){const pr=LS.get('vv_jeu_prenom')||'';if(!pr)return;const 
     .then(()=>{JEU.msg='';majJeu();}).catch(err=>{JEU.msg="Point pas encore inscrit ("+esc((err&&err.message)||err)+").";majJeu();});}
 document.addEventListener('submit',e=>{const fo=e.target;if(!fo.dataset||!fo.dataset.form)return;e.preventDefault();const v=$(fo.dataset.form).value.trim();if(!v){$(fo.dataset.form).focus();return;}
   if(fo.dataset.form==='jPre'){LS.set('vv_jeu_prenom',v);JEU.prenom=null;majJeu();const r=$('jRep');r&&r.focus();return;}
-  if(fo.dataset.form==='jRep'){const {j,l}=motsDuJour(),f=etatJ(j);if(f.r.length>=PAR_JOUR)return;const i=l[f.r.length];f.r.push({rep:v,bon:bonneRep(i,v)});LS.set(cleJ(j),JSON.stringify(f));JEU.vu=1;JEU.msg='';majJeu();inscrireJeu();const b=$('jNext');b&&b.focus();}
+  if(fo.dataset.form==='jRep'){const {j,l}=motsDuJour(),f=etatJ(j);if(f.r.length>=PAR_JOUR)return;const i=l[f.r.length];f.r.push(Object.assign({rep:v,bon:bonneRep(i,v)},motsDuJour().dbl?{dbl:1}:{}));LS.set(cleJ(j),JSON.stringify(f));JEU.vu=1;JEU.msg='';majJeu();if(f.r.length===PAR_JOUR&&f.r.every(x=>x.bon))pluieCitron();inscrireJeu();const b=$('jNext');b&&b.focus();}
   else if(JEU.ent){JEU.ent.r=v;JEU.ent.ok=bonneRep(JEU.ent.l[JEU.ent.k],v);if(JEU.ent.ok)JEU.ent.s++;majJeu();const b=$('jSuiv');b&&b.focus();}});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#jeu'))return;
   if(t.id==='jPasse'&&JEU.ent){JEU.ent.r='';JEU.ent.ok=false;majJeu();return;}
   if(t.id==='jSuiv'){JEU.ent.k++;JEU.ent.r=null;majJeu();const r=$('jEntRep');r&&r.focus();return;}
-  if(t.id==='jEnt'||t.id==='jEnc'){if(JEU.ent&&t.id==='jEnt')JEU.ent=null;else{const g=Math.floor(Math.random()*1e6),r=rng(g),l=[];while(l.length<10){const k=Math.floor(r()*MOTS.length);if(l.indexOf(k)<0)l.push(k);}JEU.ent={l,k:0,s:0,r:null,g};}majJeu();return;}
+  if(t.id==='jEnt'||t.id==='jEnc'){if(JEU.ent&&t.id==='jEnt')JEU.ent=null;else{const g=Math.floor(Math.random()*1e6),r=rng(g),l=[];while(l.length<10){const k=Math.floor(r()*NB_BASE);if(l.indexOf(k)<0)l.push(k);}JEU.ent={l,k:0,s:0,r:null,g};}majJeu();return;}
   if(t.id==='jNext'){JEU.vu=0;majJeu();const r=$('jRep');r&&r.focus();return;}
   if(t.id==='jRe'){inscrireJeu();return;}
   if(t.id==='jChg'){JEU.prenom=LS.get('vv_jeu_prenom')||'';LS.set('vv_jeu_prenom','');majJeu();return;}
@@ -862,13 +894,13 @@ function tab(k){TABS.forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===
 TABS.forEach(([t],i)=>$(t).addEventListener('click',()=>tab(i)));
 // ---------- Onglet « Infos techniques » (mariés uniquement) ----------
 const BASE='https://vic-vali.github.io/';
-let TAB=null,SHEET='',TQ='',TV='liens',HIST=[],RAPPEL=null,CAPS=null,SELF=null;
+let TAB=null,SHEET='',TQ='',TV='liens',HIST=[],RAPPEL=null,CAPS=null,SELF=null,JEUST=null;
 const TYP={chef:'Mariés',temoin:'Témoin',brunch:'Brunch',invite:''};
 const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
-const CODE_ATTENDU='2026-12-13f';   // à changer en même temps que VERSION_CODE dans Code.gs
+const CODE_ATTENDU='2026-12-14a';   // à changer en même temps que VERSION_CODE dans Code.gs
 function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
   const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
   const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);
@@ -900,7 +932,7 @@ function techHead(){
   <div class="tiles4">${tile(n,'faire-parts')}${tile(oui.length,'viennent','oui')}${tile(pers,'personnes','oui')}${tile(non,'ne viennent pas','non')}${tile(n-oui.length-non,'pas encore répondu','att')}</div>
   <div class="verif"><button type="button" class="ghost" id="tverif">🩺 Vérifier que tout marche</button><div id="vres"></div></div>
   <div class="tbar"><input type="search" id="tq" placeholder="🔍 Rechercher un nom, un code…" value="${esc(TQ)}" autocomplete="off">
-  <div class="pv seg" role="group" aria-label="Affichage"><button type="button" data-tv="liens" aria-pressed="${TV==='liens'}">Liens</button><button type="button" data-tv="tableau" aria-pressed="${TV==='tableau'}">Tableau</button><button type="button" data-tv="traiteur" aria-pressed="${TV==='traiteur'}">Traiteur</button><button type="button" data-tv="messages" aria-pressed="${TV==='messages'}">Messages</button><button type="button" data-tv="courbe" aria-pressed="${TV==='courbe'}">Courbe</button><button type="button" data-tv="selfies" aria-pressed="${TV==='selfies'}">Selfies</button><button type="button" data-tv="historique" aria-pressed="${TV==='historique'}">Historique</button></div></div>
+  <div class="pv seg" role="group" aria-label="Affichage"><button type="button" data-tv="liens" aria-pressed="${TV==='liens'}">Liens</button><button type="button" data-tv="tableau" aria-pressed="${TV==='tableau'}">Tableau</button><button type="button" data-tv="traiteur" aria-pressed="${TV==='traiteur'}">Traiteur</button><button type="button" data-tv="messages" aria-pressed="${TV==='messages'}">Messages</button><button type="button" data-tv="courbe" aria-pressed="${TV==='courbe'}">Courbe</button><button type="button" data-tv="selfies" aria-pressed="${TV==='selfies'}">Selfies</button><button type="button" data-tv="jeu" aria-pressed="${TV==='jeu'}">Jeu</button><button type="button" data-tv="historique" aria-pressed="${TV==='historique'}">Historique</button></div></div>
   <div id="tlist"></div>
   ${rappelHTML()}${capsChefHTML()}
   <div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="ghost" id="trefresh" style="width:auto;margin:0">↻ Actualiser</button>${SHEET?`<a class="ghostlink" href="${esc(SHEET)}" target="_blank" rel="noopener">Ouvrir le Google Sheet →</a>`:''}</div>`;
@@ -957,9 +989,14 @@ function techList(){
   const q=TQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   if(TV==='traiteur')return traiteurHTML();
   if(TV==='courbe')return courbeHTML();
-  if(TV==='selfies'){const S=SELF||{liste:[],total:0};if(!S.liste.length)return '<p class="small" style="margin-top:14px">Aucun selfie pour l\'instant. Les invités peuvent en envoyer depuis l\'onglet Programme 📸</p>';
+  if(TV==='selfies'){const S=SELF||{liste:[],total:0};if(!S.liste.length)return '<p class="small" style="margin-top:14px">Aucun selfie pour l\'instant. Les invités peuvent en envoyer depuis l\'onglet Divertimento 📸</p>';
     return `<p class="small" style="margin:12px 0 8px">${S.total} selfie${S.total>1?'s':''} reçu${S.total>1?'s':''}${S.total>S.liste.length?' (les '+S.liste.length+' plus récents ici)':''}${S.dossier?` · <a href="${esc(S.dossier)}" target="_blank" rel="noopener">Tout voir dans Google Drive →</a>`:''}</p><ul class="selg">`+
-      S.liste.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.vignette)}" alt="Selfie de ${esc(x.de||x.noms)}" loading="lazy"></a><small><b>${esc(x.de||x.noms)}</b>${esc(x.date)}</small></li>`).join('')+'</ul>';}
+      S.liste.map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.vignette)}" alt="Selfie de ${esc(x.de||x.noms)}" loading="lazy"></a><small><b>${esc(x.de||x.noms)}</b>${esc(x.date)}</small>${x.id?`<button type="button" class="supb" data-sup="${esc(x.id)}" aria-label="Supprimer ce selfie">🗑️</button>`:''}</li>`).join('')+'</ul>';}
+  if(TV==='jeu'){const J=JEUST||{joueurs:[],reponses:0},G={mariage:'Invités & témoins',brunch:'Brunch',maries:'Vous deux (hors classement)'};
+    const L=J.joueurs.filter(x=>!q||[x.prenom,x.noms,x.code].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
+    if(!J.joueurs.length)return '<p class="small" style="margin-top:14px">Personne n\'a encore joué à la parola del giorno 🇮🇹</p>';
+    return `<p class="small" style="margin:12px 0 6px">${J.joueurs.length} joueur${J.joueurs.length>1?'s':''} · ${J.reponses} réponse${J.reponses>1?'s':''}. Touchez 🗑️ pour retirer un prénom déplacé ou en double (ses points sont effacés).</p>`+
+      Object.keys(G).map(g=>{const M=L.filter(x=>x.groupe===g);return M.length?`<h4 class="trh">${G[g]}</h4><ul class="tl jst">`+M.map(x=>`<li><div class="tlh"><b>${esc(x.prenom)}</b><span class="st oui">${x.points} pt${x.points>1?'s':''}</span></div><small>${esc(x.noms)} · ${esc(String(x.code).toUpperCase())} · ${x.joues} mot${x.joues>1?'s':''} joué${x.joues>1?'s':''}${x.dernier?' · dernier jeu le '+esc(x.dernier.split('-').reverse().join('/')):''}</small><button type="button" class="supb" data-jret="${esc(x.code)}" data-pre="${esc(x.prenom)}" aria-label="Retirer ${esc(x.prenom)} du jeu">🗑️</button></li>`).join('')+'</ul>':'';}).join('');}
   if(TV==='messages'){const all=TAB.filter(r=>String(r.msg||'').trim()),m=all.filter(r=>!q||[r.noms,r.msg,r.par].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
     if(!m.length)return '<p class="small" style="margin-top:14px">'+(all.length?'Aucun résultat.':'Aucun message pour l\'instant.')+'</p>';
     return `<p class="small" style="margin:12px 0 6px">${all.length} petit${all.length>1?'s':''} mot${all.length>1?'s':''} laissé${all.length>1?'s':''} dans le questionnaire 💌</p><ul class="msgs">`+m.map(r=>`<li><p>${esc(r.msg).replace(/\n/g,'<br>')}</p><small><b>${esc(r.par||r.noms)}</b>${r.par&&r.par!==r.noms?' · '+esc(r.noms):''}${r.maj?' · '+esc(r.maj):''}</small></li>`).join('')+'</ul>';}
@@ -1002,7 +1039,8 @@ function setupChef(boot,live,lockTab){
     :Promise.resolve({ok:true,reglages:clone((extra&&extra.reglages)||REGL||vide),infos:extra&&'infos' in extra?clone(extra.infos):undefined,
       tableau:extra&&extra.tableau?DEMO_TAB:undefined,historique:extra&&extra.tableau?DEMO_HIST:undefined,
       verif:extra&&extra.verif?{version:CODE_ATTENDU,drive:true,email:true,faireParts:5,sansCode:0,numeros:true,internet:true,rappel:false,quota:98}:undefined,
-      selfies:extra&&extra.tableau?{total:2,dossier:'https://drive.google.com/',liste:[{date:'30/04/2027 à 19h02',noms:'Audrey MACON et Clément SAAS',de:'Audrey',url:'https://drive.google.com/',vignette:DEMO_IMG},{date:'30/04/2027 à 18h40',noms:'Laurence et Paul EXEMPLE',de:'',url:'https://drive.google.com/',vignette:DEMO_IMG}]}:undefined,
+      jeu:extra&&extra.tableau?{reponses:57,joueurs:[{code:'audr04',noms:'Audrey MACON et Clément SAAS',prenom:'Audrey',points:9,joues:10,dernier:'2027-02-20',groupe:'mariage'},{code:'audr04',noms:'Audrey MACON et Clément SAAS',prenom:'Clément',points:8,joues:10,dernier:'2027-02-19',groupe:'mariage'},{code:'gaut22',noms:'Gauthier PINKAS',prenom:'Toto le héros',points:2,joues:5,dernier:'2027-02-18',groupe:'mariage'},{code:'laur29',noms:'Laurence et Paul EXEMPLE',prenom:'Laurence',points:5,joues:6,dernier:'2027-02-20',groupe:'brunch'},{code:'vict02',noms:'Victor PINKAS et Valiha MACON',prenom:'Valiha',points:12,joues:15,dernier:'2027-02-20',groupe:'maries'}]}:undefined,
+      selfies:extra&&extra.tableau?{total:2,dossier:'https://drive.google.com/',liste:[{id:'d1',date:'30/04/2027 à 19h02',noms:'Audrey MACON et Clément SAAS',de:'Audrey',url:'https://drive.google.com/',vignette:DEMO_IMG},{id:'d2',date:'30/04/2027 à 18h40',noms:'Laurence et Paul EXEMPLE',de:'',url:'https://drive.google.com/',vignette:DEMO_IMG}]}:undefined,
       capsule:extra&&extra.tableau?(joursAvant(OUV_CAPSULE)<=0?{nb:2,ouverte:true,mots:[{date:'30/04/2027 à 23h10',noms:'Audrey MACON et Clément SAAS',de:'Audrey',texte:'Un an déjà ! On espère que vous êtes toujours aussi amoureux 💛'},{date:'01/05/2027 à 12h02',noms:'Laurence et Paul EXEMPLE',de:'',texte:'Merci pour ce brunch au soleil !'}]}:{nb:2,ouverte:false,mots:[]}):undefined,
       rappel:extra&&(extra.tableau||extra.rappel)?(DEMO_RAP.actif=extra.rappel==='activer'?true:extra.rappel==='desactiver'?false:DEMO_RAP.actif,clone(DEMO_RAP)):undefined});
   const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};REGL.annonce=REGL.annonce||{texte:'',pour:['invite','temoin','brunch']};SAVED=clone(REGL);if(d.ref!==undefined)REF=d.ref||'';};
@@ -1163,7 +1201,7 @@ function setupChef(boot,live,lockTab){
       .catch(e=>{MDP='';$('cerr'+w).textContent=(e&&e.message)||'Erreur';});};
   const renderT=()=>{const t=$('pT');
     if(!TAB){t.innerHTML='<h2>Infos techniques</h2><p class="wait">Chargement…</p>';
-      call({tableau:true}).then(d=>{TAB=d.tableau||[];SHEET=d.sheet||'';HIST=d.historique||[];RAPPEL=d.rappel||null;CAPS=d.capsule||null;SELF=d.selfies||null;renderT();}).catch(e=>{t.innerHTML='<h2>Infos techniques</h2><p class="small">Impossible de charger la liste : '+esc((e&&e.message)||e)+'</p>';});return;}
+      call({tableau:true}).then(d=>{TAB=d.tableau||[];SHEET=d.sheet||'';HIST=d.historique||[];RAPPEL=d.rappel||null;CAPS=d.capsule||null;SELF=d.selfies||null;JEUST=d.jeu||null;renderT();}).catch(e=>{t.innerHTML='<h2>Infos techniques</h2><p class="small">Impossible de charger la liste : '+esc((e&&e.message)||e)+'</p>';});return;}
     t.innerHTML=techHead();$('tlist').innerHTML=techList();};
   $('pT').addEventListener('input',e=>{if(e.target.id==='tq'){TQ=e.target.value;$('tlist').innerHTML=techList();}});
   $('pT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1171,6 +1209,13 @@ function setupChef(boot,live,lockTab){
     else if(b.dataset.tv){TV=b.dataset.tv;renderT();}
     else if(b.id==='trefresh'){TAB=null;renderT();}
     else if(b.id==='tverif')verifier(call,live);
+    else if(b.dataset.sup||b.dataset.jret){   // suppression en deux temps : 1er appui = confirmation
+      if(!b.classList.contains('sur')){document.querySelectorAll('.supb.sur').forEach(x=>{x.classList.remove('sur');x.textContent='🗑️';});b.classList.add('sur');b.textContent='Supprimer ?';return;}
+      b.disabled=true;b.textContent='…';
+      const req=b.dataset.sup?{selfieSuppr:b.dataset.sup}:{jeuRetirer:{code:b.dataset.jret,prenom:b.dataset.pre}};
+      (live?call(req):Promise.resolve(b.dataset.sup?{selfies:Object.assign({},SELF,{total:SELF.total-1,liste:SELF.liste.filter(x=>x.id!==b.dataset.sup)})}:{jeu:Object.assign({},JEUST,{joueurs:JEUST.joueurs.filter(x=>!(x.code===b.dataset.jret&&x.prenom===b.dataset.pre))})}))
+        .then(d=>{if(d.selfies)SELF=d.selfies;if(d.jeu)JEUST=d.jeu;$('tlist').innerHTML=techList();toast(b.dataset.sup?'🗑️ Selfie supprimé':'🗑️ '+b.dataset.pre+' retiré du jeu');})
+        .catch(err=>{b.disabled=false;b.textContent='🗑️';b.classList.remove('sur');toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});}
     else if(b.dataset.pl){const r=TAB.find(x=>String(x.code)===b.dataset.code);if(!r)return;const n=Math.min(20,Math.max(1,maxDe(r)+(+b.dataset.pl)));if(n===maxDe(r))return;
       const box=b.closest('.plc');box.querySelectorAll('button').forEach(x=>x.disabled=true);
       call({places:{code:r.code,max:n}}).then(()=>{r.max=String(n);$('tlist').innerHTML=techList();const vient=parseInt(r.nb,10)||0;
@@ -1314,7 +1359,7 @@ else{
   loadMeteo(()=>{if(document.body.classList.contains('edit')){document.querySelectorAll('[data-meteo]').forEach(el=>{el.innerHTML=meteoHTML(el.dataset.meteo,true);});}else majProg();});
   if(estJourJ(type==='chef'?'temoin':type))setInterval(majProg,60000);
   const chut=()=>chutCheck(type==='chef'?'temoin':type,boot.infos);chut();if(joursAvant(JOURJ)===0){setInterval(chut,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chut();});}
-  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};$('pJ').innerHTML='<h2>Divertimento</h2><p class="small divsub">Pour s\'amuser en attendant le grand jour… et pendant !</p><div id="jeuW">'+jeuHTML()+'</div>'+selfieHTML()+capsuleHTML()+fondHTML();
+  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};setTimeout(pastille,0);$('pJ').innerHTML='<h2>Divertimento</h2><p class="small divsub">Pour s\'amuser en attendant le grand jour… et pendant !</p><div id="jeuW">'+jeuHTML()+'</div>'+selfieHTML()+capsuleHTML()+fondHTML();
   // selfie envoyé aux mariés
   document.addEventListener('click',e=>{if(e.target.id!=='selEnv'||!window.SELFIE)return;const b=e.target;b.disabled=true;b.textContent='Envoi…';
     (live?api({action:'selfie',id:boot.code,image:SELFIE.image,vignette:SELFIE.vignette,de:$('selDe').value.trim()}):new Promise(k=>setTimeout(k,500)))

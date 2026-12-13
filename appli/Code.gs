@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2026-12-13f';
+const VERSION_CODE = '2026-12-14a';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -190,6 +190,19 @@ function admin(code, p) {
   const out = { ok: true, reglages: reglages(), ref: lireStock('INFOS_REF_DATE') };
   if (p.verif) return { ok: true, verif: verification() };
   if (p.capsule) return { ok: true, capsule: lireCapsule() };
+  if (p.jeu) return { ok: true, jeu: statsJeu() };
+  if (p.jeuRetirer) {   // retire un joueur (prénom déplacé ou en double) du classement
+    const c = String(p.jeuRetirer.code || '').toLowerCase(), k = cleJeu(p.jeuRetirer.prenom), sh = feuilleJeu();
+    let n = 0;
+    for (let i = sh.getLastRow(); i >= 2; i--) { const r = sh.getRange(i, 2, 1, 3).getValues()[0]; if (String(r[0]) === c && cleJeu(r[2]) === k) { sh.deleteRow(i); n++; } }
+    try { journal('Mariés', 'Joueur retiré du jeu', String(p.jeuRetirer.prenom) + ' (' + c.toUpperCase() + ')'); } catch (err) {}
+    return { ok: true, retire: n, jeu: statsJeu() };
+  }
+  if (p.selfieSuppr) {   // supprime un selfie reçu (mis à la corbeille de Drive)
+    const id = String(p.selfieSuppr), sh = SpreadsheetApp.getActive().getSheetByName('Selfies');
+    if (sh) for (let i = sh.getLastRow(); i >= 2; i--) if (String(sh.getRange(i, 5).getValue()) === id) { const de = sh.getRange(i, 3, 1, 2).getValues()[0]; sh.deleteRow(i); try { DriveApp.getFileById(id).setTrashed(true); } catch (err) {} try { journal('Mariés', 'Selfie supprimé', String(de[1] || de[0])); } catch (err) {} break; }
+    return { ok: true, selfies: lireSelfies() };
+  }
   if (p.places) {   // nombre de places d'un faire-part (invités de dernière minute)
     const c = String(p.places.code || '').toLowerCase(), n = Math.round(Number(p.places.max));
     const l = trouver(c);
@@ -206,7 +219,7 @@ function admin(code, p) {
     else if (p.rappel === 'desactiver') { desactiverRappel(); try { journal('Mariés', 'Rappel e-mail désactivé', ''); } catch (err) {} }
     return { ok: true, rappel: etatRappel() };
   }
-  if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); out.historique = historique(); try { out.rappel = etatRappel(); } catch (err) {} try { out.capsule = lireCapsule(); } catch (err) {} try { out.selfies = lireSelfies(); } catch (err) {} }
+  if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); out.historique = historique(); try { out.rappel = etatRappel(); } catch (err) {} try { out.capsule = lireCapsule(); } catch (err) {} try { out.selfies = lireSelfies(); } catch (err) {} try { out.jeu = statsJeu(); } catch (err) {} }
   return out;
 }
 
@@ -802,7 +815,7 @@ function lireSelfies() {
   const n = sh.getLastRow() - 1, debut = Math.max(2, sh.getLastRow() - 59);   // les 60 plus récents
   const v = sh.getRange(debut, 1, sh.getLastRow() - debut + 1, 6).getValues().reverse();
   let dossier = ''; try { dossier = dossierSelfies().getUrl(); } catch (e) {}
-  return { total: n, dossier: dossier, liste: v.map(r => ({ date: formatDate(r[0]), noms: String(r[2]), de: String(r[3]), url: 'https://drive.google.com/file/d/' + r[4] + '/view', vignette: String(r[5]) })) };
+  return { total: n, dossier: dossier, liste: v.map(r => ({ date: formatDate(r[0]), noms: String(r[2]), de: String(r[3]), id: String(r[4]), url: 'https://drive.google.com/file/d/' + r[4] + '/view', vignette: String(r[5]) })) };
 }
 
 // ---------- Jeu « La parola del giorno » : 5 mots italiens par jour, classements séparés ----------
@@ -825,12 +838,13 @@ function jeu(code, p) {
     const auj = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
     if (!prenom) return { erreur: true, message: 'Indiquez votre prénom' };
     if (jour !== auj) return { erreur: true, message: "Ces mots ne sont plus ceux du jour" };
+    if (jour > JOUR_BRUNCH) return { erreur: true, message: 'Le jeu est terminé' };
     if (!(mot >= 1 && mot <= MOTS_PAR_JOUR)) return { erreur: true, message: 'Mot inconnu' };
     const k = cleJeu(prenom);
     const duJour = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === jour);
     if (duJour.some(r => Number(r[4]) === mot) || duJour.length >= MOTS_PAR_JOUR) res = { ok: true, deja: true };
     else {
-      const ligne = [code, String(feuille().getRange(l, C.noms).getValue()), prenom, jour, mot, p.bon ? 1 : 0];
+      const ligne = [code, String(feuille().getRange(l, C.noms).getValue()), prenom, jour, mot, p.bon ? (jour === JOUR_MARIAGE ? 2 : 1) : 0];   // le Jour J compte double
       sh.appendRow([new Date(), code, sur(ligne[1]), sur(prenom), "'" + jour, mot, ligne[5]]);
       lignes.push(ligne);
     }
@@ -844,11 +858,22 @@ function classementJeu(lignes, moi) {
     const code = String(r[0]), t = typeDe(code); if (t === 'chef') return;   // les mariés peuvent jouer mais n'apparaissent pas au classement
     const k = code + '|' + cleJeu(r[2]);
     if (!g[k]) g[k] = { prenom: String(r[2]).trim(), points: 0, joues: 0, groupe: t === 'brunch' ? 'brunch' : 'mariage', toi: code === moi };
-    g[k].points += Number(r[5]) ? 1 : 0; g[k].joues++;
+    g[k].points += Number(r[5]) || 0; g[k].joues++;
   });
   const L = Object.keys(g).map(k => g[k]).sort((a, b) => b.points - a.points || a.joues - b.joues || a.prenom.localeCompare(b.prenom));
   const top = gr => L.filter(x => x.groupe === gr).slice(0, 30).map(x => ({ prenom: x.prenom, points: x.points, joues: x.joues, toi: x.toi }));
   // chaque groupe ne voit que son propre classement (les mariés voient les deux)
   const t = typeDe(moi);
   return t === 'chef' ? { mariage: top('mariage'), brunch: top('brunch') } : t === 'brunch' ? { brunch: top('brunch') } : { mariage: top('mariage') };
+}
+// Pour l'onglet 🛠️ : tous les joueurs (mariés compris), avec leur faire-part
+function statsJeu() {
+  const sh = feuilleJeu(), g = {};
+  const lignes = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 6).getValues() : [];
+  lignes.forEach(r => {
+    const code = String(r[0]), k = code + '|' + cleJeu(r[2]), t = typeDe(code);
+    if (!g[k]) g[k] = { code: code, noms: String(r[1]), prenom: String(r[2]).trim(), points: 0, joues: 0, dernier: '', groupe: t === 'chef' ? 'maries' : t === 'brunch' ? 'brunch' : 'mariage' };
+    g[k].points += Number(r[5]) || 0; g[k].joues++; if (String(r[3]) > g[k].dernier) g[k].dernier = String(r[3]);
+  });
+  return { joueurs: Object.keys(g).map(k => g[k]).sort((a, b) => b.points - a.points || a.prenom.localeCompare(b.prenom)), reponses: lignes.length };
 }
