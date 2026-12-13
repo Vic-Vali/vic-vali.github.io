@@ -281,7 +281,10 @@ body.noscroll{overflow:hidden}
 .capsule textarea{width:100%;margin-top:8px}.capsule input{width:100%;margin-top:8px}.capsule button{margin-top:10px}.capok{color:var(--green);margin:8px 0 0!important}
 .capsule{background:linear-gradient(160deg,color-mix(in srgb,#c9a227 12%,var(--card)),var(--soft))}
 .capn{margin:6px 0 2px}.capn b{font:500 30px/1 Jost,sans-serif;color:#a8861c}
-.selbtn{cursor:pointer;margin-top:8px}.selimg{display:block;width:100%;border-radius:14px;margin-top:12px;box-shadow:0 8px 24px rgb(0 0 0/.15)}
+.selbtn{cursor:pointer;margin-top:8px}.selbtns{gap:10px;flex-wrap:wrap}.selbtns .selbtn{flex:1 1 40%;width:auto;background:none;box-shadow:none;min-height:42px;font:500 16px Jost,sans-serif}
+#cam{position:fixed;inset:0;z-index:90;background:rgb(20 30 10/.85);display:flex;align-items:center;justify-content:center;padding:20px}
+#cam .cambox{max-width:640px;width:100%;background:var(--card);border-radius:22px;padding:16px}#cam video{width:100%;border-radius:14px;transform:scaleX(-1);background:#000;display:block}
+.camact{gap:10px;margin-top:12px}.camact button{flex:1;margin:0;width:auto}.selimg{display:block;width:100%;border-radius:14px;margin-top:12px;box-shadow:0 8px 24px rgb(0 0 0/.15)}
 .selact{gap:10px;margin-top:10px;flex-wrap:wrap}.selact button,.selact .btnl{flex:1 1 40%;margin:0;width:auto}
 #chut{position:fixed;inset:0;z-index:90;background:rgb(20 30 10/.82);display:flex;align-items:center;justify-content:center;padding:20px}
 #chut .chutbox{max-width:420px;background:var(--card);border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgb(0 0 0/.35);animation:monte .3s ease-out}
@@ -633,7 +636,16 @@ function capsuleHTML(){if(joursAvant(OUV_CAPSULE)<=0)return '';
   <button type="button" id="capGo">🔒 Sceller mon mot</button><p class="capok small" id="capOk" role="status"></p></div>`;}
 // ---------- Cadre selfie ----------
 function selfieHTML(){return `<div class="selfie"><h3>📸 Selfie Dolce Vita</h3><p class="small">Prenez une photo : elle s'encadre toute seule aux couleurs du mariage, prête à partager.</p>
-  <label class="btnl selbtn">📷 Prendre ou choisir une photo<input type="file" id="selIn" accept="image/*" hidden></label><div id="selOut"></div></div>`;}
+  <div class="row selbtns">${ORDI?'<button type="button" class="btnl selbtn" id="selCam">📷 Webcam</button><label class="btnl selbtn">🖼️ Choisir une photo<input type="file" id="selIn" accept="image/*" hidden></label>':'<label class="btnl selbtn">📷 Prendre ou choisir une photo<input type="file" id="selIn" accept="image/*" hidden></label>'}</div><div id="selOut"></div></div>`;}
+// Ordinateur (souris, pas d'écran tactile) avec webcam possible
+const ORDI=matchMedia('(hover: hover) and (pointer: fine)').matches&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+async function webcam(){let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});}
+  catch(e){$('selOut').innerHTML='<p class="small">La webcam n\'est pas accessible (autorisation refusée ou pas de caméra). Vous pouvez choisir une photo à la place.</p>';return;}
+  document.body.insertAdjacentHTML('beforeend','<div id="cam" role="dialog" aria-modal="true" aria-label="Webcam"><div class="cambox"><video id="camV" autoplay playsinline muted></video><div class="row camact"><button type="button" id="camShot">📸 Prendre la photo</button><button type="button" class="ghost" id="camX">Annuler</button></div></div></div>');
+  const v=$('camV');v.srcObject=st;const fin=()=>{st.getTracks().forEach(t=>t.stop());$('cam').remove();};
+  $('camX').onclick=fin;
+  $('camShot').onclick=()=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(v,0,0);fin();c.toBlob(b=>faireSelfie(b),'image/jpeg',.92);};}
+document.addEventListener('click',e=>{if(e.target.id==='selCam')webcam();});
 const SVG_LEM=()=>{const e=document.querySelector('svg.lemons');if(!e)return null;const c=e.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width','544');c.setAttribute('height','252');c.removeAttribute('class');return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(c.outerHTML);};
 const chargerImg=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src;});
 async function faireSelfie(file){const out=$('selOut');out.innerHTML='<p class="small">Encadrement…</p>';
