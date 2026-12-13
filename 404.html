@@ -291,7 +291,7 @@ body.noscroll{overflow:hidden}
 .jqui{margin:8px 0 0!important}.jmsg{color:#8a3020;margin:8px 0 0!important}.lien{color:var(--blue);text-decoration:underline;cursor:pointer}
 .jdots{display:flex;justify-content:center;gap:6px;margin:12px 0 0}.jdots span{width:10px;height:10px;border-radius:50%;background:var(--line)}.jdots .cur{background:#c9a227}.jdots .ok{background:#4d6b26}.jdots .ko{background:#b3412e}
 .jnext{margin-top:10px}.jbilan{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--card);border:1px dashed #c9a227;text-align:center}.jbilan ul{list-style:none;padding:0;margin:8px 0 0;text-align:left}.jbilan li{padding:3px 0}.jbilan li.ok{color:var(--green)}.jbilan li.ko{color:#8a3020}
-.selg li{position:relative}.supb{width:auto;min-height:0;margin:4px 0 0;padding:4px 10px;font-size:14px;background:var(--card);color:#8a3020;border:1px solid #c98b7e;box-shadow:none;border-radius:999px}.supb.sur{background:#8a3020;color:#fff}
+.selg li{position:relative}.supb{width:auto;min-height:0;margin:4px 0 0;padding:4px 10px;font-size:14px;background:var(--card);color:#8a3020;border:1px solid #c98b7e;box-shadow:none;border-radius:999px;color:light-dark(#8a3020,#f0a693)!important}.supb.sur{background:#8a3020;color:#fff!important}
 .jst li{position:relative;padding-right:56px}.jst .supb{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}.jst .supb.sur{right:8px}
 .jserie{text-align:center;margin:10px 0 0!important;color:#b5651d}.jjj{margin:6px 0 0!important;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#f3d64a 25%,var(--card));font-size:15px}
 .tabs .dot{display:inline-block;width:8px;height:8px;margin:0 0 0 4px;border-radius:50%;background:#e8b931;vertical-align:top;box-shadow:0 0 0 2px var(--card)}
@@ -302,7 +302,7 @@ body.noscroll{overflow:hidden}
 .jct{text-align:center;margin:12px 0 0!important;font-weight:500}
 .jlist{list-style:none;margin:10px 0 0;padding:0}.jlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line)}.jlist li.toi{background:color-mix(in srgb,#f3d64a 22%,var(--card));border-radius:10px}
 .jr{width:30px;text-align:center;font-size:18px}.jn{flex:1}.jn small{color:var(--mute)}.jp{white-space:nowrap}
-.cadres{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}.cadres button{flex:1 1 auto;width:auto;margin:0;min-height:38px;padding:0 10px;font-size:14px;background:var(--card);color:var(--blue);border:1px solid var(--line);box-shadow:none}.cadres button[aria-pressed=true]{background:var(--blue);color:#fff}
+.cadres{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}.cadres button{flex:1 1 auto;width:auto;margin:0;min-height:38px;padding:0 10px;font-size:14px;background:var(--card);color:var(--blue);border:1px solid var(--line);box-shadow:none}.cadres button[aria-pressed=true]{background:var(--blue);color:var(--bg)!important}.cadres button:not([aria-pressed=true]){color:var(--blue)!important}
 .selsend{margin-top:12px}.selsend input{width:100%}.selsend button{margin-top:8px}.selsend .small{margin:6px 0 0;color:var(--green)}
 .selg{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.selg img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;box-shadow:0 3px 10px rgb(0 0 0/.12)}.selg small{display:block;font-size:11.5px;color:var(--mute);margin-top:4px;line-height:1.3}.selg small b{display:block;color:var(--ink);font-size:12.5px}
 .selbtn{cursor:pointer;margin-top:8px}.selbtns{display:flex;flex-direction:column;gap:8px}.selbtns .selbtn{margin:0}.selbtns .selbtn{flex:none;width:100%;background:none;box-shadow:none;min-height:42px;font:500 16px Jost,sans-serif}
@@ -796,6 +796,11 @@ function classHTML(){const C=JEU.cl,t=(window.JEUCTX||{}).type,v=t==='chef'?(JEU
 const filtreCl=c=>{const t=(window.JEUCTX||{}).type;return t==='chef'?{mariage:c.mariage.map(x=>Object.assign({},x,{toi:false})),brunch:c.brunch.map(x=>Object.assign({},x,{toi:false}))}:t==='brunch'?{brunch:c.brunch}:{mariage:c.mariage};};
 const DEMO_CL={mariage:[{prenom:'Audrey',points:9,joues:10},{prenom:'Clément',points:8,joues:9},{prenom:'Marie',points:6,joues:6,toi:true},{prenom:'Lucas',points:6,joues:8},{prenom:'Nina',points:3,joues:5}],
   brunch:[{prenom:'Laurence',points:5,joues:6},{prenom:'Paul',points:4,joues:4},{prenom:'Yacine',points:2,joues:3}]};
+// Si ce téléphone a oublié la partie du jour (mise à jour, autre navigateur…), on la reprend depuis le Sheet
+function recupJeu(pr){const X=window.JEUCTX||{};if(!X.live||!pr)return;const {j}=motsDuJour();
+  api({action:'jeu',id:X.code,etat:pr,jour:j}).then(d=>{if(!d||d.erreur||!Array.isArray(d.aujourdhui)||!d.aujourdhui.length)return;const f=etatJ(j);if(f.r.length>=d.aujourdhui.length)return;
+    const r=[];d.aujourdhui.sort((a,b)=>a.mot-b.mot).forEach(x=>{r[x.mot-1]=Object.assign({rep:'(déjà joué)',bon:!!x.bon,env:1},x.bon===2?{dbl:1}:{});});if(r.some(x=>!x))return;
+    f.r=r;LS.set(cleJ(j),JSON.stringify(f));if(d.classement)JEU.cl=d.classement;JEU.msg='✓ Partie du jour retrouvée.';majJeu();}).catch(()=>{});}
 function majJeu(){const b=$('jeu');if(b)b.outerHTML=jeuHTML();pastille();}
 // 7. Podium final (après le brunch)
 function podiumHTML(){if(!JEU.cl&&!JEU.chg){JEU.chg=1;appelJeu().then(d=>{JEU.cl=d.classement;majJeu();}).catch(()=>{JEU.cl={};majJeu();});}
@@ -812,7 +817,7 @@ function inscrireJeu(){const pr=LS.get('vv_jeu_prenom')||'';if(!pr)return;const 
   JEU.msg='';att.reduce((p0,[x,k])=>p0.then(()=>appelJeu({prenom:pr,jour:j,mot:k+1,bon:!!x.bon}).then(d=>{const g=etatJ(j);if(g.r[k])g.r[k].env=1;LS.set(cleJ(j),JSON.stringify(g));if(d.classement)JEU.cl=d.classement;})),Promise.resolve())
     .then(()=>{JEU.msg='';majJeu();}).catch(err=>{JEU.msg="Point pas encore inscrit ("+esc((err&&err.message)||err)+").";majJeu();});}
 document.addEventListener('submit',e=>{const fo=e.target;if(!fo.dataset||!fo.dataset.form)return;e.preventDefault();const v=$(fo.dataset.form).value.trim();if(!v){$(fo.dataset.form).focus();return;}
-  if(fo.dataset.form==='jPre'){LS.set('vv_jeu_prenom',v);JEU.prenom=null;majJeu();const r=$('jRep');r&&r.focus();return;}
+  if(fo.dataset.form==='jPre'){LS.set('vv_jeu_prenom',v);JEU.prenom=null;majJeu();const r=$('jRep');r&&r.focus();recupJeu(v);return;}
   if(fo.dataset.form==='jRep'){const {j,l}=motsDuJour(),f=etatJ(j);if(f.r.length>=PAR_JOUR)return;const i=l[f.r.length];f.r.push(Object.assign({rep:v,bon:bonneRep(i,v)},motsDuJour().dbl?{dbl:1}:{}));LS.set(cleJ(j),JSON.stringify(f));JEU.vu=1;JEU.msg='';majJeu();if(f.r.length===PAR_JOUR&&f.r.every(x=>x.bon))pluieCitron();inscrireJeu();const b=$('jNext');b&&b.focus();}
   else if(JEU.ent){JEU.ent.r=v;JEU.ent.ok=bonneRep(JEU.ent.l[JEU.ent.k],v);if(JEU.ent.ok)JEU.ent.s++;majJeu();const b=$('jSuiv');b&&b.focus();}});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#jeu'))return;
@@ -900,7 +905,7 @@ const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
-const CODE_ATTENDU='2026-12-14a';   // à changer en même temps que VERSION_CODE dans Code.gs
+const CODE_ATTENDU='2026-12-14b';   // à changer en même temps que VERSION_CODE dans Code.gs
 function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
   const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
   const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);

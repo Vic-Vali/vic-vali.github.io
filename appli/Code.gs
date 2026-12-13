@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2026-12-14a';
+const VERSION_CODE = '2026-12-14b';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -848,6 +848,10 @@ function jeu(code, p) {
       sh.appendRow([new Date(), code, sur(ligne[1]), sur(prenom), "'" + jour, mot, ligne[5]]);
       lignes.push(ligne);
     }
+  }
+  if (p.etat) {   // le téléphone a oublié sa partie : on renvoie les mots déjà joués aujourd'hui sous ce prénom
+    const k = cleJeu(p.etat), auj = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
+    res.aujourdhui = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === auj).map(r => ({ mot: Number(r[4]), bon: Number(r[5]) || 0 }));
   }
   res.classement = classementJeu(lignes, code);
   return res;
