@@ -232,7 +232,8 @@ body.shopen{padding-bottom:75vh}
 .lq{display:inline}.sq{display:none}
 @media(max-width:440px){.lq{display:none}.sq{display:inline}}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-@media(max-width:480px){.tabs{flex-wrap:wrap;border-radius:20px;overflow:visible}.tabs button,.tabs.five button{flex:1 1 30%;min-height:38px;font-size:14px;padding:0 6px;border-radius:999px}.tabs .lk{display:inline!important;font-size:11px}}
+.tabs.two{flex-wrap:wrap;border-radius:20px;overflow:visible}.tabs.two button,.tabs.two.five button{flex:1 1 30%;min-height:38px;padding:0 6px;border-radius:999px}.tabs.two .lk{display:inline!important}
+@media(max-width:480px){.tabs.two button{font-size:14px}.tabs.two .lk{font-size:11px}}
 .figer{max-width:560px;margin:26px auto 0;padding:14px;border:2px solid #c9a227;border-radius:12px;background:color-mix(in srgb,#f2d64b 12%,var(--card))}
 .figer .linkbtn{margin:8px auto 0}
 #figerI{margin:0;width:100%;min-height:52px;font-size:16px;background:#c9a227;color:#2b3a14;box-shadow:none}
@@ -890,4 +891,10 @@ else{
     .catch(()=>{clearTimeout(t);$('wait').textContent="Impossible de charger le questionnaire. Vérifiez votre connexion, puis rechargez la page.";});
 }
 }</script>
+<script>
+(function(){const t=document.getElementById('tabs');if(!t)return;
+let busy=false;function fit(){if(busy)return;busy=true;const was=t.classList.contains('two');t.classList.remove('two');const two=!!t.offsetParent&&t.scrollWidth>t.clientWidth+1;if(two)t.classList.add('two');requestAnimationFrame(()=>{busy=false;});}
+new ResizeObserver(fit).observe(t);new MutationObserver(ms=>{if(ms.some(m=>m.target!==t))fit();}).observe(t,{subtree:true,attributes:true,attributeFilter:['class'],childList:true,characterData:true});
+addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);fit();})();
+</script>
 </body></html>
