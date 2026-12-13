@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2026-12-13b';
+const VERSION_CODE = '2026-12-13c';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -206,7 +206,7 @@ function admin(code, p) {
     else if (p.rappel === 'desactiver') { desactiverRappel(); try { journal('Mariés', 'Rappel e-mail désactivé', ''); } catch (err) {} }
     return { ok: true, rappel: etatRappel() };
   }
-  if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); out.historique = historique(); try { out.rappel = etatRappel(); } catch (err) {} try { out.capsule = lireCapsule(); } catch (err) {} }
+  if (p.tableau) { out.tableau = tableau(); out.sheet = SpreadsheetApp.getActive().getUrl(); out.historique = historique(); try { out.rappel = etatRappel(); } catch (err) {} try { out.capsule = lireCapsule(); } catch (err) {} try { out.selfies = lireSelfies(); } catch (err) {} }
   return out;
 }
 
@@ -305,7 +305,7 @@ function apercuLien(url) {
 
 // À lancer une fois depuis l'éditeur (bouton Exécuter) pour autoriser les aperçus de liens
 // À exécuter une fois dans l'éditeur : autorise les aperçus de liens, la météo, les e-mails et le rappel automatique
-function autoriserApercus() { Logger.log(JSON.stringify(apercuLien('https://www.google.com'))); try { activerRappel(); Logger.log('Rappel activé'); } catch (e) { Logger.log(e); } MailApp.getRemainingDailyQuota(); }
+function autoriserApercus() { Logger.log(JSON.stringify(apercuLien('https://www.google.com'))); try { activerRappel(); Logger.log('Rappel activé'); } catch (e) { Logger.log(e); } MailApp.getRemainingDailyQuota(); DriveApp.getRootFolder(); }
 
 // Appelée par la page hébergée sur GitHub (évite le bug Google des comptes multiples)
 function doPost(e) {
@@ -317,6 +317,7 @@ function doPost(e) {
     else if (p.action === 'save') res = enregistrer(code, p.reponse || {});
     else if (p.action === 'admin') res = admin(code, p);
     else if (p.action === 'capsule') res = deposerCapsule(code, p);
+    else if (p.action === 'selfie') res = deposerSelfie(code, p);
     else res = { erreur: true, message: 'Action inconnue' };
   } catch (err) {
     res = { erreur: true, message: String(err && err.message || err) };
@@ -736,6 +737,7 @@ function verification() {
   try { r.numeros = !!SpreadsheetApp.getActive().getSheetByName(ONGLET_NUMEROS); } catch (e) {}
   try { r.rappel = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'envoyerRappels'); } catch (e) {}
   try { r.quota = MailApp.getRemainingDailyQuota(); } catch (e) {}
+  try { DriveApp.getRootFolder(); r.drive = true; } catch (e) { r.drive = false; }
   try { r.internet = UrlFetchApp.fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m', { muteHttpExceptions: true }).getResponseCode() === 200; } catch (e) { r.internet = false; }
   return r;
 }
@@ -764,4 +766,40 @@ function lireCapsule() {
   const ouverte = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd') >= OUVERTURE_CAPSULE;
   return { nb: lignes.length, ouverture: OUVERTURE_CAPSULE, ouverte: ouverte,
     mots: ouverte ? lignes.map(r => ({ date: formatDate(r[0]), noms: String(r[2]), de: String(r[3]), texte: String(r[4]) })) : [] };
+}
+
+// ---------- Selfies envoyés par les invités (dossier Drive + vignettes dans l'onglet caché « Selfies ») ----------
+const DOSSIER_SELFIES = 'Selfies mariage Victor & Valiha';
+function dossierSelfies() {
+  const it = DriveApp.getFoldersByName(DOSSIER_SELFIES);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(DOSSIER_SELFIES);
+}
+function feuilleSelfies() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName('Selfies');
+  if (!sh) { sh = ss.insertSheet('Selfies'); sh.getRange(1, 1, 1, 6).setValues([['Date', 'Code', 'Faire-part', 'De la part de', 'Fichier', 'Vignette']]).setFontWeight('bold'); sh.setFrozenRows(1); sh.hideSheet(); }
+  return sh;
+}
+function deposerSelfie(code, p) {
+  const l = trouver(code); if (!l) return { erreur: true, message: 'Lien inconnu' };
+  const m = String(p.image || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/), v = String(p.vignette || '');
+  if (!m || m[1].length > 4000000) return { erreur: true, message: 'Photo illisible ou trop grande' };
+  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v) || v.length > 45000) return { erreur: true, message: 'Vignette illisible' };
+  const sh = feuilleSelfies();
+  const deja = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().filter(r => String(r[0]) === code).length : 0;
+  if (deja >= 30) return { erreur: true, message: 'Vous avez déjà envoyé beaucoup de photos 😊' };
+  const noms = String(feuille().getRange(l, C.noms).getValue()), de = String(p.de || '').trim().slice(0, 120);
+  const nom = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd HH-mm-ss') + ' ' + code.toUpperCase() + '.jpg';
+  const f = dossierSelfies().createFile(Utilities.newBlob(Utilities.base64Decode(m[1]), 'image/jpeg', nom));
+  sh.appendRow([new Date(), code, sur(noms), sur(de), f.getId(), v]);
+  try { journal(noms + ' (' + code.toUpperCase() + ')', 'A envoyé un selfie', de); } catch (err) {}
+  return { ok: true };
+}
+function lireSelfies() {
+  const sh = SpreadsheetApp.getActive().getSheetByName('Selfies');
+  if (!sh || sh.getLastRow() < 2) return { total: 0, liste: [], dossier: '' };
+  const n = sh.getLastRow() - 1, debut = Math.max(2, sh.getLastRow() - 59);   // les 60 plus récents
+  const v = sh.getRange(debut, 1, sh.getLastRow() - debut + 1, 6).getValues().reverse();
+  let dossier = ''; try { dossier = dossierSelfies().getUrl(); } catch (e) {}
+  return { total: n, dossier: dossier, liste: v.map(r => ({ date: formatDate(r[0]), noms: String(r[2]), de: String(r[3]), url: 'https://drive.google.com/file/d/' + r[4] + '/view', vignette: String(r[5]) })) };
 }
