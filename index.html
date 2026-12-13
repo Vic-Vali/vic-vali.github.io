@@ -294,6 +294,7 @@ body.noscroll{overflow:hidden}
 .selg li{position:relative}.supb{width:auto;min-height:0;margin:4px 0 0;padding:4px 10px;font-size:14px;background:var(--card);color:#8a3020;border:1px solid #c98b7e;box-shadow:none;border-radius:999px;color:light-dark(#8a3020,#f0a693)!important}.supb.sur{background:#8a3020;color:#fff!important}
 .jst li{position:relative;padding-right:56px}.jst .supb{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}.jst .supb.sur{right:8px}
 .jqui2 .jchip{display:flex;flex:1 1 40%;gap:0}.jqui2 .jchip button[data-jpr]{flex:1;border-radius:999px 0 0 999px}.jqui2 .jx{flex:none!important;width:40px;padding:0!important;border-radius:0 999px 999px 0!important;border-left:0!important;font-size:13px!important;color:var(--mute)!important}
+.jniv{display:block;margin-top:4px;font:500 13px Jost,sans-serif;color:var(--mute)}.jniv.n1{color:#4d8b2a}.jniv.n2{color:#b5841d}.jniv.n3{color:#b3412e}
 .jserie{text-align:center;margin:10px 0 0!important;color:#b5651d}.jjj{margin:6px 0 0!important;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#f3d64a 25%,var(--card));font-size:15px}
 .tabs .dot{display:inline-block;width:8px;height:8px;margin:0 0 0 4px;border-radius:50%;background:#e8b931;vertical-align:top;box-shadow:0 0 0 2px var(--card)}
 .jfin{text-align:center;margin-top:12px}.jfint{font:600 24px/1.2 "Cormorant Garamond",serif;color:var(--green);margin:0!important}
@@ -1288,7 +1289,133 @@ const MOTS=[['amore','amour'],['sposa','mariée','épouse'],['sposo','marié','�
  ['orario','horaire','heure'],
  ['miele','miel'],
  ['straordinario','extraordinaire'],
- ['abito','robe','costume|habit']];
+ ['abito','robe','costume|habit'],
+ // Mots difficiles (3 points), choisis et traduits à la main
+ ['scoiattolo','écureuil'],
+ ['pipistrello','chauve-souris'],
+ ['cavatappi','tire-bouchon'],
+ ['tartaruga','tortue'],
+ ['lumaca','escargot'],
+ ['riccio','hérisson'],
+ ['volpe','renard'],
+ ['gufo','hibou','chouette'],
+ ['cinghiale','sanglier'],
+ ['zanzara','moustique'],
+ ['formica','fourmi'],
+ ['ragno','araignée'],
+ ['coniglio','lapin'],
+ ['maiale','cochon','porc'],
+ ['pecora','mouton','brebis'],
+ ['capra','chèvre'],
+ ['mucca','vache'],
+ ['gabbiano','mouette','goéland'],
+ ['rondine','hirondelle'],
+ ['delfino','dauphin'],
+ ['balena','baleine'],
+ ['granchio','crabe'],
+ ['aragosta','homard','langouste'],
+ ['polpo','poulpe','pieuvre'],
+ ['cetriolo','concombre'],
+ ['melanzana','aubergine'],
+ ['zucchina','courgette'],
+ ['carciofo','artichaut'],
+ ['prezzemolo','persil'],
+ ['aglio','ail'],
+ ['cipolla','oignon'],
+ ['ciliegia','cerise'],
+ ['anguria','pastèque'],
+ ['mirtillo','myrtille'],
+ ['lampone','framboise'],
+ ['nocciola','noisette'],
+ ['mandorla','amande'],
+ ['noce','noix'],
+ ['pentola','casserole','marmite'],
+ ['padella','poêle'],
+ ['mestolo','louche'],
+ ['grembiule','tablier'],
+ ['ombrello','parapluie'],
+ ['ombrellone','parasol'],
+ ['asciugamano','serviette','serviette de bain'],
+ ['spazzolino','brosse à dents'],
+ ['sapone','savon'],
+ ['cuscino','oreiller','coussin'],
+ ['lenzuolo','drap'],
+ ['coperta','couverture'],
+ ['cassetto','tiroir'],
+ ['chiodo','clou'],
+ ['martello','marteau'],
+ ['forbici','ciseaux'],
+ ['ago','aiguille'],
+ ['calzini','chaussettes'],
+ ['sciarpa','écharpe'],
+ ['guanti','gants'],
+ ['stivali','bottes'],
+ ['orecchino','boucle d\'oreille'],
+ ['collana','collier'],
+ ['sopracciglio','sourcil'],
+ ['ciglia','cils'],
+ ['gomito','coude'],
+ ['caviglia','cheville'],
+ ['polso','poignet'],
+ ['mento','menton'],
+ ['guancia','joue'],
+ ['starnuto','éternuement'],
+ ['singhiozzo','hoquet'],
+ ['sbadiglio','bâillement'],
+ ['solletico','chatouilles','chatouille'],
+ ['arcobaleno','arc-en-ciel'],
+ ['tramonto','coucher de soleil','crépuscule'],
+ ['alba','aube','lever du soleil'],
+ ['temporale','orage'],
+ ['fulmine','éclair','foudre'],
+ ['nebbia','brouillard'],
+ ['grandine','grêle'],
+ ['ruscello','ruisseau'],
+ ['scogliera','falaise'],
+ ['conchiglia','coquillage'],
+ ['sabbia','sable'],
+ ['onda','vague'],
+ ['sgabello','tabouret'],
+ ['altalena','balançoire'],
+ ['aquilone','cerf-volant'],
+ ['giocattolo','jouet'],
+ ['filastrocca','comptine'],
+ ['indovinello','devinette'],
+ ['pettegolezzo','potin','commérage|ragot'],
+ ['sgambetto','croche-pied','croche-patte'],
+ ['chiacchierare','bavarder','papoter'],
+ ['sbrigarsi','se dépêcher','dépêcher'],
+ ['arrabbiarsi','se fâcher','se mettre en colère'],
+ ['innamorarsi','tomber amoureux'],
+ ['brindare','trinquer','porter un toast'],
+ ['festeggiare','fêter','célébrer'],
+ ['abbracciare','enlacer','serrer dans ses bras|embrasser'],
+ ['sussurrare','chuchoter','murmurer'],
+ ['starnutire','éternuer'],
+ ['russare','ronfler'],
+ ['sbagliare','se tromper','tromper'],
+ ['spegnere','éteindre'],
+ ['accendere','allumer'],
+ ['svegliarsi','se réveiller','réveiller'],
+ ['addormentarsi','s\'endormir','endormir'],
+ ['asciugare','sécher','essuyer'],
+ ['stirare','repasser'],
+ ['apparecchiare','mettre la table'],
+ ['sparecchiare','débarrasser la table','débarrasser'],
+ ['cognato','beau-frère'],
+ ['suocera','belle-mère'],
+ ['nipotino','petit-fils','petit-enfant'],
+ ['fidanzamento','fiançailles'],
+ ['bomboniera','ballotin de dragées','boîte à dragées'],
+ ['tovagliolo','serviette','serviette de table'],
+ ['cucchiaino','petite cuillère','cuillère à café'],
+ ['stuzzicadenti','cure-dent','cure-dents'],
+ ['scarafaggio','cafard','blatte'],
+ ['lucciola','luciole'],
+ ['cavalletta','sauterelle'],
+ ['girandola','moulinet','tourniquet']];
+// Niveau de chaque mot : 1 = facile (proche du français), 2 = moyen, 3 = difficile → autant de points
+const NIV='1222221222121211221222221222221221222222112222222222222122122222122212222222112221222221221111122122213133222222221222322221212122212212221212221121212121211211122221112122122222222221221212212112111112122222221221222222121211221222221211221112121111222222122212212212211122122221221222221211122112212222111111121121212212121222222211112222221222111221212122211212122211221122222221211221212212212222112121122221211111122221212222112112121122221222222211212122211222121221212221221121112212222111122222222121121112222122212212211212212211222121212221121222112121222212221221212122122122211221222212211222222111221212122212112212222111222222112122212221211122211222212121222112221222222112333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333';
 const NB_BASE=MOTS.length;
 // Le Jour J : 5 mots spéciaux mariage, qui comptent double
 MOTS.push(['gli sposi','les mariés','les époux|mariés'],['le fedi','les alliances','alliance'],['i confetti','les dragées','dragée'],['la torta nuziale','la pièce montée','le gâteau de mariage|gâteau des mariés|gateau de mariage'],['il primo ballo','la première danse','premier bal|première danse|1ère danse']);
@@ -1307,7 +1434,10 @@ function permDe(cle){if(PERMS[cle])return PERMS[cle];let h=2166136261;for(const 
 const N0=numJeu('2026-12-14');   // avant : ancienne liste de 130 mots dans l'ordre (même pour tous)
 const motsDuJour=()=>{const j=jourJeu(),n=numJeu(j),P=permDe(String((window.JEUCTX||{}).code||'demo').toLowerCase()+'|'+cleP()),idx=k=>n<N0?(((n*PAR_JOUR+k)%130)+130)%130:P[((n-N0)*PAR_JOUR+k)%NB_BASE];
   return {j,n,dbl:j===JOURJ,fin:j>JOURB,l:j===JOURJ?[0,1,2,3,4].map(k=>NB_BASE+k):[0,1,2,3,4].map(idx)};};
-const ptsDe=x=>x.bon?(x.dbl?2:1):0;
+const nivDe=i=>i>=NB_BASE?1:(+NIV[i]||2);
+const ptsDe=x=>x.bon?(x.pts||1)*(x.dbl?2:1):0;
+const NIVTXT=['','facile','moyen','difficile'];
+const nivBadge=(i,dbl)=>{const n=nivDe(i),p=n*(dbl?2:1);return `<span class="jniv n${n}">${'★'.repeat(n)} ${NIVTXT[n]} · <span class="num">${p}</span> pt${p>1?'s':''}</span>`;};
 // 2. Série : jours d'affilée où l'on a joué (sur ce téléphone)
 function serieJeu(){const d=NOWP();d.setHours(12,0,0,0);const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   if(!etatJ(f(d)).r.length)d.setDate(d.getDate()-1);let n=0;while(n<400&&etatJ(f(d)).r.length){n++;d.setDate(d.getDate()-1);}return n;}
@@ -1338,16 +1468,16 @@ setInterval(()=>{const t=$('jTimer');if(!t)return;if(t.dataset.j&&t.dataset.j!==
 const saisieJ=(id,btn,lab)=>`<form class="jpre" data-form="${id}" autocomplete="off"><input type="text" id="${id}" maxlength="60" placeholder="En français…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit" id="${btn}">${lab}</button></form>`;
 function jeuHTML(){
   const {j,l,dbl,fin}=motsDuJour(),f=etatJ(j),pr=LS.get('vv_jeu_prenom')||'',k=f.r.length,fini=k>=PAR_JOUR,pts=f.r.reduce((a,x)=>a+ptsDe(x),0);
-  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin?'':dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, 5 mots spécial mariage qui comptent <b>double</b>.</p>`:`<p class="small">Chaque jour, <b>5 mots italiens</b> : tapez leur traduction (les fautes d'orthographe sont pardonnées 😉). 1 point par bonne réponse.</p>`);
+  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin?'':dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, 5 mots spécial mariage qui comptent <b>double</b>.</p>`:`<p class="small">Chaque jour, <b>5 mots italiens</b> : tapez leur traduction (les fautes d'orthographe sont pardonnées 😉). 1, 2 ou 3 points selon la difficulté ★.</p>`);
   if(JEU.ent)h+=entHTML();
   else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button></div>`;return h+'</div>';}
   else if(!pr&&!JEU.autre&&choixJeu().length)h+=`<p class="small" style="margin:12px 0 0">Qui joue sur ce téléphone ?</p><div class="cadres jqui2">${choixJeu().map(x=>`<span class="jchip"><button type="button" data-jpr="${esc(x)}">${esc(x)}</button><button type="button" class="jx" data-jdel="${esc(x)}" aria-label="Retirer ${esc(x)} de ce téléphone">✕</button></span>`).join('')}<button type="button" data-jpr="">+ Quelqu'un d'autre</button></div>${JEU.msg?`<p class="small jqui">${JEU.msg}</p>`:''}`;
   else if(!pr)h+=`<p class="small" style="margin:12px 0 0">Pour le classement, sous quel prénom jouez-vous ?</p><form class="jpre" data-form="jPre" autocomplete="off"><input type="text" id="jPre" maxlength="40" placeholder="Votre prénom" autocomplete="given-name" value="${esc(JEU.prenom||'')}"><button type="submit">C'est parti</button></form>`;
   else{const prev=JEU.vu&&k>0&&!fini?f.r[k-1]:null;
-    if(prev){const i=l[k-1];h+=`<div class="jmot"><span class="small">Mot <span class="num">${k}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b></div>`+resJ(prev,i)+`<button type="button" id="jNext" class="jnext">Mot suivant →</button>`;}
-    else if(!fini){const i=l[k];h+=`<div class="jdots" aria-hidden="true">${[0,1,2,3,4].map(x=>`<span class="${x<k?(f.r[x].bon?'ok':'ko'):x===k?'cur':''}"></span>`).join('')}</div><div class="jmot"><span class="small">Mot <span class="num">${k+1}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b></div>`+saisieJ('jRep','jVal','Valider')+(k?'':serieHTML());}
+    if(prev){const i=l[k-1];h+=`<div class="jmot"><span class="small">Mot <span class="num">${k}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b>${nivBadge(i,dbl)}</div>`+resJ(prev,i)+`<button type="button" id="jNext" class="jnext">Mot suivant →</button>`;}
+    else if(!fini){const i=l[k];h+=`<div class="jdots" aria-hidden="true">${[0,1,2,3,4].map(x=>`<span class="${x<k?(f.r[x].bon?'ok':'ko'):x===k?'cur':''}"></span>`).join('')}</div><div class="jmot"><span class="small">Mot <span class="num">${k+1}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b>${nivBadge(i,dbl)}</div>`+saisieJ('jRep','jVal','Valider')+(k?'':serieHTML());}
     else{if(JEU.vu)h+=`<div class="jmot"><span class="small">Mot <span class="num">5</span>/<span class="num">5</span></span><b>${esc(MOTS[l[4]][0])}${DIRE(MOTS[l[4]][0])}</b></div>`+resJ(f.r[4],l[4]);
-      h+=`<div class="jbilan"><b>Aujourd'hui : <span class="num">${pts}</span>/<span class="num">${dbl?10:5}</span>${dbl?' pts':''}</b> ${f.r.every(x=>x.bon)?'🏆 Perfetto !':f.r.filter(x=>x.bon).length>=3?'🍋 Bravo !':'Coraggio, à demain !'}<ul>${l.map((i,x)=>`<li class="${f.r[x].bon?'ok':'ko'}">${f.r[x].bon?'✓':'✗'} <i>${esc(MOTS[i][0])}</i> = ${solJ(i)}</li>`).join('')}</ul></div>`+serieHTML();
+      h+=`<div class="jbilan"><b>Aujourd'hui : <span class="num">${f.r.filter(x=>x.bon).length}</span>/<span class="num">5</span> · <span class="num">${pts}</span> point${pts>1?'s':''}</b> ${f.r.every(x=>x.bon)?'🏆 Perfetto !':f.r.filter(x=>x.bon).length>=3?'🍋 Bravo !':'Coraggio, à demain !'}<ul>${l.map((i,x)=>`<li class="${f.r[x].bon?'ok':'ko'}">${f.r[x].bon?'✓':'✗'} <i>${esc(MOTS[i][0])}</i> = ${solJ(i)}</li>`).join('')}</ul></div>`+serieHTML();
       h+=`${j===JOURB?'<p class="jtimer">🏁 C\'était le dernier jour ! Demain, le podium final.</p>':`<p class="jtimer">⏳ 5 nouveaux mots dans <b id="jTimer" data-j="${j}">${resteJeu()}</b></p>`}`;}
     if(f.r.some(x=>!x.env))h+=`<p class="small jmsg">${JEU.msg||'Inscription des points…'} <span role="button" tabindex="0" class="lien" id="jRe">Réessayer</span></p>`;
     else if(JEU.msg)h+=`<p class="small jmsg" role="status">${JEU.msg}</p>`;
@@ -1355,7 +1485,7 @@ function jeuHTML(){
   h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">${JEU.ent?'← Mots du jour':'🎯 S\'entraîner'}</button><button type="button" class="btnl" id="jCl" aria-expanded="${JEU.ouvert}">🏆 Classement</button></div>`;
   if(JEU.ouvert)h+=classHTML();
   return h+'</div>';}
-const resJ=(x,i)=>`<p class="jres ${x.bon?'ok':'ko'}" role="status">${x.bon?'✓ Bravo ! +'+(x.dbl?'2 points':'1 point')+(normJ(x.rep).trim()!==normJ(MOTS[i][1]).trim()?'<br><small>« '+esc(x.rep)+' » : on accepte, la réponse exacte est « '+solJ(i)+' »</small>':''):'✗ Raté… <i>'+esc(MOTS[i][0])+'</i> veut dire « '+solJ(i)+' »<br><small>Vous aviez tapé « '+esc(x.rep)+' »</small>'}</p>`;
+const resJ=(x,i)=>`<p class="jres ${x.bon?'ok':'ko'}" role="status">${x.bon?'✓ Bravo ! +'+ptsDe(x)+(ptsDe(x)>1?' points':' point')+(normJ(x.rep).trim()!==normJ(MOTS[i][1]).trim()?'<br><small>« '+esc(x.rep)+' » : on accepte, la réponse exacte est « '+solJ(i)+' »</small>':''):'✗ Raté… <i>'+esc(MOTS[i][0])+'</i> veut dire « '+solJ(i)+' »<br><small>Vous aviez tapé « '+esc(x.rep)+' »</small>'}</p>`;
 function entHTML(){const E=JEU.ent;if(E.k>=E.l.length)return `<div class="jmot"><span class="small">Entraînement terminé</span><b><span class="num">${E.s}</span> / <span class="num">${E.l.length}</span></b></div><p class="small" style="text-align:center">${E.s>=8?'Bravissimo ! 🍋':E.s>=5?'Bene, bene ! Encore un petit effort.':'Coraggio ! On recommence ?'}</p><button type="button" id="jEnc">Encore 10 mots</button>`;
   const i=E.l[E.k];
   return `<div class="jmot"><span class="small">Entraînement · <span class="num">${E.k+1}</span>/<span class="num">${E.l.length}</span> · score <span class="num">${E.s}</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b></div>`+
@@ -1376,7 +1506,7 @@ function recupJeu(pr){const X=window.JEUCTX||{};if(!X.live||!pr)return Promise.r
   return api({action:'jeu',id:X.code,etat:pr,jour:j}).then(d=>{if(!d||d.erreur)return;let chg=0;
     (d.jours||[]).forEach(x=>{if(x!==j&&!etatJ(x).r.length){LS.set(cleJ(x),JSON.stringify({r:[{rep:'',bon:false,env:1}]}));chg=1;}});   // pour la série 🔥
     const A=Array.isArray(d.aujourdhui)?d.aujourdhui:[],f=etatJ(j);
-    if(A.length>f.r.length){const r=[];A.sort((a,b)=>a.mot-b.mot).forEach(x=>{r[x.mot-1]=Object.assign({rep:'(déjà joué)',bon:!!x.bon,env:1},x.bon===2?{dbl:1}:{});});
+    if(A.length>f.r.length){const r=[];A.sort((a,b)=>a.mot-b.mot).forEach(x=>{r[x.mot-1]={rep:'(déjà joué)',bon:!!x.bon,pts:x.bon||1,env:1};});
       if(!r.some(x=>!x)&&r.length===A.length){f.r=r;LS.set(cleJ(j),JSON.stringify(f));JEU.msg='✓ Partie du jour retrouvée.';chg=1;}}
     if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;chg=1;}if(d.classement)JEU.cl=d.classement;if(chg)majJeu();}).catch(()=>{});}
 // À l'ouverture : si le téléphone a oublié le prénom, on le retrouve (un seul joueur sur ce faire-part) ou on propose de le choisir d'un toucher
@@ -1399,14 +1529,14 @@ function podiumHTML(){if(!JEU.cl&&!JEU.chg){JEU.chg=1;appelJeu().then(d=>{JEU.cl
   return h+'</div>';}
 function appelJeu(extra){const X=window.JEUCTX||{};
   if(!X.live)return new Promise(k=>setTimeout(()=>{const c=JSON.parse(JSON.stringify(DEMO_CL));if(extra&&extra.prenom&&X.type!=='chef'){const g=X.type==='brunch'?'brunch':'mariage',m=c[g].find(x=>x.toi&&x.prenom.toLowerCase()===extra.prenom.toLowerCase());
-    if(m){m.points+=extra.bon?1:0;m.joues++;}else c[g].push({prenom:extra.prenom,points:extra.bon?1:0,joues:1,toi:true});c[g].sort((a,b)=>b.points-a.points||a.joues-b.joues);}DEMO_CL.mariage=c.mariage;DEMO_CL.brunch=c.brunch;k({ok:true,classement:filtreCl(c)});},350));
+    if(m){m.points+=extra.bon?(extra.pts||1):0;m.joues++;}else c[g].push({prenom:extra.prenom,points:extra.bon?(extra.pts||1):0,joues:1,toi:true});c[g].sort((a,b)=>b.points-a.points||a.joues-b.joues);}DEMO_CL.mariage=c.mariage;DEMO_CL.brunch=c.brunch;k({ok:true,classement:filtreCl(c)});},350));
   return api(Object.assign({action:'jeu',id:X.code},extra||{})).then(d=>{if(d&&d.erreur)throw new Error(d.message);return d;});}
 function inscrireJeu(){const pr=LS.get('vv_jeu_prenom')||'';if(!pr)return;const {j}=motsDuJour(),f=etatJ(j),att=f.r.map((x,k)=>[x,k]).filter(([x])=>!x.env);if(!att.length)return;
-  JEU.msg='';att.reduce((p0,[x,k])=>p0.then(()=>appelJeu({prenom:pr,jour:j,mot:k+1,bon:!!x.bon}).then(d=>{const g=etatJ(j);if(g.r[k])g.r[k].env=1;LS.set(cleJ(j),JSON.stringify(g));if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;})),Promise.resolve())
+  JEU.msg='';att.reduce((p0,[x,k])=>p0.then(()=>appelJeu({prenom:pr,jour:j,mot:k+1,bon:!!x.bon,pts:x.pts||1}).then(d=>{const g=etatJ(j);if(g.r[k])g.r[k].env=1;LS.set(cleJ(j),JSON.stringify(g));if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;})),Promise.resolve())
     .then(()=>{JEU.msg='';majJeu();}).catch(err=>{JEU.msg="Point pas encore inscrit ("+esc((err&&err.message)||err)+").";majJeu();});}
 document.addEventListener('submit',e=>{const fo=e.target;if(!fo.dataset||!fo.dataset.form)return;e.preventDefault();const v=$(fo.dataset.form).value.trim();if(!v){$(fo.dataset.form).focus();return;}
   if(fo.dataset.form==='jPre'){setJoueur(v);JEU.prenom=null;majJeu();const r=$('jRep');r&&r.focus();recupJeu(v);return;}
-  if(fo.dataset.form==='jRep'){const {j,l}=motsDuJour(),f=etatJ(j);if(f.r.length>=PAR_JOUR)return;const i=l[f.r.length];f.r.push(Object.assign({rep:v,bon:bonneRep(i,v)},motsDuJour().dbl?{dbl:1}:{}));LS.set(cleJ(j),JSON.stringify(f));JEU.vu=1;JEU.msg='';majJeu();if(f.r.length===PAR_JOUR&&f.r.every(x=>x.bon))pluieCitron();inscrireJeu();const b=$('jNext');b&&b.focus();}
+  if(fo.dataset.form==='jRep'){const {j,l}=motsDuJour(),f=etatJ(j);if(f.r.length>=PAR_JOUR)return;const i=l[f.r.length];f.r.push(Object.assign({rep:v,bon:bonneRep(i,v),pts:nivDe(i)},motsDuJour().dbl?{dbl:1}:{}));LS.set(cleJ(j),JSON.stringify(f));JEU.vu=1;JEU.msg='';majJeu();if(f.r.length===PAR_JOUR&&f.r.every(x=>x.bon))pluieCitron();inscrireJeu();const b=$('jNext');b&&b.focus();}
   else if(JEU.ent){JEU.ent.r=v;JEU.ent.ok=bonneRep(JEU.ent.l[JEU.ent.k],v);if(JEU.ent.ok)JEU.ent.s++;majJeu();const b=$('jSuiv');b&&b.focus();}});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#jeu'))return;
   if(t.id==='jPasse'&&JEU.ent){JEU.ent.r='';JEU.ent.ok=false;majJeu();return;}
@@ -1496,7 +1626,7 @@ const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
-const CODE_ATTENDU='2026-12-14d';   // à changer en même temps que VERSION_CODE dans Code.gs
+const CODE_ATTENDU='2026-12-14e';   // à changer en même temps que VERSION_CODE dans Code.gs
 function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
   const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
   const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);

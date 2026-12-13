@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2026-12-14d';
+const VERSION_CODE = '2026-12-14e';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -844,7 +844,7 @@ function jeu(code, p) {
     const duJour = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === jour);
     if (duJour.some(r => Number(r[4]) === mot) || duJour.length >= MOTS_PAR_JOUR) res = { ok: true, deja: true };
     else {
-      const ligne = [code, String(feuille().getRange(l, C.noms).getValue()), prenom, jour, mot, p.bon ? (jour === JOUR_MARIAGE ? 2 : 1) : 0];   // le Jour J compte double
+      const ligne = [code, String(feuille().getRange(l, C.noms).getValue()), prenom, jour, mot, p.bon ? Math.min(3, Math.max(1, Math.round(Number(p.pts) || 1))) * (jour === JOUR_MARIAGE ? 2 : 1) : 0];   // 1 à 3 points selon la difficulté, double le Jour J
       sh.appendRow([new Date(), code, sur(ligne[1]), sur(prenom), "'" + jour, mot, ligne[5]]);
       lignes.push(ligne);
     }
