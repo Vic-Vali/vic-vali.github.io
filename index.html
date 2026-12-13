@@ -206,6 +206,33 @@ body.shopen{padding-bottom:75vh}
 .shmv[disabled]{opacity:.35}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;padding:12px 18px;border-radius:12px;background:#2b3a14;color:#fff;font-size:15px;box-shadow:0 6px 20px rgb(0 0 0/.3);max-width:calc(100% - 30px)}
 #toast.ko{background:#a3241b}
+.trl{list-style:none;padding:0;margin:6px auto 0;max-width:560px;display:grid;gap:5px;text-align:left}
+.trl li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:7px;background:var(--soft);font-size:14.5px}
+.trl li small{display:block;color:var(--mute);font-size:12.5px}
+.trl.reg b{color:var(--blue);font-size:17px}
+.trh{max-width:560px;margin:14px auto 2px;text-align:left;font-size:15px;color:var(--blue)}
+.cd{display:flex;flex-direction:column;align-items:center;margin:4px auto 16px}
+.cd b{font:400 clamp(40px,12vw,58px)/1 Italiana,serif;color:#c9a227}
+.cd span{font-size:14px;color:var(--mute);margin-top:4px}
+.prog{list-style:none;padding:0;margin:8px auto 10px;max-width:520px;display:grid;gap:0;text-align:left;position:relative}
+.prog li{display:flex;gap:14px;align-items:flex-start;padding:10px 4px 14px;position:relative}
+.prog li:not(:last-child)::before{content:"";position:absolute;left:33px;top:42px;bottom:-4px;width:2px;background:color-mix(in srgb,var(--green) 30%,transparent)}
+.prog .ph{flex:none;width:66px;text-align:center;font-weight:600;color:#fff;background:var(--blue);border-radius:999px;padding:5px 0;font-size:14px}
+.prog .pt b{display:block;font:italic 600 22px/1.2 "Cormorant Garamond",serif;color:var(--blue)}
+.prog .pt small{display:block;color:var(--ink);font-size:14.5px;margin-top:2px}
+.agenda{max-width:520px;margin:18px auto 0}
+.agbtn{margin:0;width:100%}
+.agenda p{margin-top:8px!important}
+.agenda a{color:var(--green);font-weight:500}
+.annonce{display:flex;gap:10px;align-items:flex-start;max-width:560px;margin:12px auto 0;padding:11px 14px;border-radius:10px;background:#fdf1cf;border:1px solid #e6cf86;color:#5a4710;font-size:15px;text-align:left}
+.annonce>span{font-size:20px;line-height:1.2}
+.annonce>div{flex:1}
+.annonce .anp{display:block;font-size:12.5px;opacity:.8;margin-top:4px}
+#clos{text-align:center}
+.lq{display:inline}.sq{display:none}
+@media(max-width:440px){.lq{display:none}.sq{display:inline}}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+@media(max-width:480px){.tabs{flex-wrap:wrap;border-radius:20px;overflow:visible}.tabs button,.tabs.five button{flex:1 1 30%;min-height:38px;font-size:14px;padding:0 6px;border-radius:999px}.tabs .lk{display:inline!important;font-size:11px}}
 .figer{max-width:560px;margin:26px auto 0;padding:14px;border:2px solid #c9a227;border-radius:12px;background:color-mix(in srgb,#f2d64b 12%,var(--card))}
 .figer .linkbtn{margin:8px auto 0}
 #figerI{margin:0;width:100%;min-height:52px;font-size:16px;background:#c9a227;color:#2b3a14;box-shadow:none}
@@ -279,8 +306,9 @@ button[disabled]{opacity:.6;cursor:wait}
   <h1 class="names">Victor <i>&amp;</i> Valiha</h1>
   <svg class="sep" viewBox="0 0 200 26" aria-hidden="true"><path d="M14 14C50 9 80 16 100 13S150 9 186 13" stroke="#7b4a3c" stroke-width="1.3" fill="none" stroke-linecap="round"/><g transform="translate(30 13) rotate(-150) scale(0.8)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(48 11) rotate(-40) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#8c8a2c"/></g><g transform="translate(66 13) rotate(30) scale(0.75)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#2f6e2c"/></g><g transform="translate(84 10) rotate(-60) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(116 10) rotate(-120) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(134 13) rotate(150) scale(0.75)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#2f6e2c"/></g><g transform="translate(152 11) rotate(-140) scale(0.7)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#8c8a2c"/></g><g transform="translate(170 13) rotate(-30) scale(0.8)"><path d="M0 0C5 -4.8 14 -4.4 20 0C14 4 5 4 0 0Z" fill="#3f8a3a"/></g><g transform="translate(100 13)"><g fill="#fffdf6" stroke="#e2dabd" stroke-width=".5"><ellipse cy="-3" rx="2.2" ry="3.2"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(72)"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(144)"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(216)"/><ellipse cy="-3" rx="2.2" ry="3.2" transform="rotate(288)"/></g><circle r="1.7" fill="#f2c418"/></g></svg>
   <div class="invit hidden" id="pour"><span class="k">Ce questionnaire est pour</span><strong id="pourNoms"></strong></div>
+  <div id="annonce" class="annonce hidden" role="note"></div>
 </header>
-<nav class="tabs hidden" id="tabs" role="tablist"><button type="button" role="tab" id="tQ" aria-selected="true">Questionnaire</button><button type="button" role="tab" id="tI" aria-selected="false">Infos<span class="lg"> pratiques</span></button><button type="button" role="tab" id="tP" aria-selected="false">Photos<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tM" aria-selected="false">Merci<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tT" aria-selected="false" class="hidden" aria-label="Infos techniques">🛠️<span class="lg"> Infos tech.</span></button></nav>
+<nav class="tabs hidden" id="tabs" role="tablist"><button type="button" role="tab" id="tQ" aria-selected="true"><span class="lq">Questionnaire</span><span class="sq">Réponse</span></button><button type="button" role="tab" id="tR" aria-selected="false">Programme</button><button type="button" role="tab" id="tI" aria-selected="false">Infos<span class="lg"> pratiques</span></button><button type="button" role="tab" id="tP" aria-selected="false">Photos<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tM" aria-selected="false">Merci<span class="lk" aria-hidden="true"> 🔒</span></button><button type="button" role="tab" id="tT" aria-selected="false" class="hidden" aria-label="Infos techniques">🛠️<span class="lg"> Infos tech.</span></button></nav>
 <div id="pQ">
   <p class="when">Merci de nous faire parvenir votre réponse avant le 15 février 2027</p>
   <p class="tip">Veuillez compléter un seul questionnaire pour toutes les personnes mentionnées dans votre faire-part.</p>
@@ -312,13 +340,15 @@ button[disabled]{opacity:.6;cursor:wait}
   <p class="err" id="err" role="alert"></p>
 </form>
 
+<div id="clos" class="hidden"><h2>Les réponses sont closes</h2><p>La date limite du 15 février 2027 est passée : il n'est plus possible de répondre en ligne.</p><p id="closMail"></p></div>
 <div id="merci" class="hidden">
   <h2>Merci !</h2>
-  <p>Votre réponse est bien enregistrée. Vous pouvez revenir la modifier à tout moment en scannant le même QR code.</p>
+  <p id="merciTxt">Votre réponse est bien enregistrée. Vous pouvez revenir la modifier à tout moment en scannant le même QR code.</p>
   <dl id="recap"></dl>
   <button class="ghost" id="edit" type="button">Modifier la réponse</button>
 </div>
 </div>
+<div id="pR" class="hidden infos"></div>
 <div id="pI" class="hidden infos"></div>
 <div id="pP" class="hidden infos"></div>
 <div id="pM" class="hidden infos"></div>
@@ -393,6 +423,8 @@ const DEF_INFOS={
   temoin:[P_DEPL+' Pour le lieu de réception, il y a un parking juste devant le Clos des Eyssauts.','En tant que témoins, votre hébergement est pris en charge par nos soins du **jeudi 29 avril au dimanche 2 mai**.',"Respirez l'air de la Provence en visitant Saint-Chamas et ses alentours.",P_PARK],
   brunch:['Vous êtes conviés au **Brunch Al Sole**, qui aura lieu à partir de **11h00** à Saint-Chamas (13), 451 avenue Adam de Craponne.','Si vous le souhaitez, vous pouvez débuter votre journée par la découverte de la ville et de son marché saturnal.',P_DEPL,P_PARK]},
  regles:{mairie:REGLES_MAIRIE,mariage:REGLES_MARIAGE,brunch:REGLES_BRUNCH},
+ programme:{jour:[['14h30','Il Municipio','Cérémonie civile à la mairie de Saint-Chamas'],['16h45','Benvenuti','Accueil au Domaine du Clos des Eyssauts, rafraîchissements sotto il sole'],['17h00','La Promessa','Cérémonie laïque, con amore, emozione e ricordi'],['18h00','La Festa','Cin cin ! On trinque, on dîne, on danse jusqu\'au bout de la nuit']],
+  brunch:[['11h00','Brunch Al Sole','451 avenue Adam de Craponne, Saint-Chamas. Pourquoi pas commencer par le marché ?']]},
  adresses:[{nom:'Mairie',adr:'Place de la Mairie, 13250 Saint-Chamas',q:'Mairie de Saint-Chamas, Place de la Mairie, 13250 Saint-Chamas',pour:['invite','temoin']},
   {nom:'Clos des Eyssauts',adr:'Route de Saint-Chamas, 13450 Grans',q:'Domaine du Clos des Eyssauts, Grans',pour:['invite','temoin']},
   {nom:'Brunch',adr:'451 avenue Adam de Craponne, 13250 Saint-Chamas',q:'451 avenue Adam de Craponne, 13250 Saint-Chamas',pour:['invite','temoin','brunch']}]
@@ -402,6 +434,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const infosDe=x=>{const d=clone(DEF_INFOS);if(!x||typeof x!=='object')return d;
   if(x.conseils)['invite','temoin','brunch'].forEach(k=>{if(Array.isArray(x.conseils[k]))d.conseils[k]=x.conseils[k].map(String);});
   if(x.regles)['mairie','mariage','brunch'].forEach(k=>{if(Array.isArray(x.regles[k]))d.regles[k]=x.regles[k].map(r=>[String(r[0]||''),String(r[1]||''),String(r[2]||'')]);});
+  if(x.programme)['jour','brunch'].forEach(k=>{if(Array.isArray(x.programme[k]))d.programme[k]=x.programme[k].map(r=>[String(r[0]||''),String(r[1]||''),String(r[2]||'')]);});
   if(Array.isArray(x.adresses))d.adresses=x.adresses.map(a=>({nom:String(a.nom||''),adr:String(a.adr||''),q:String(a.q||''),pour:Array.isArray(a.pour)?a.pour:['invite','temoin','brunch']}));
   return d;};
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<span class="hl">$1</span>').replace(/ ([!?:;»])/g,' $1').replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,'<br>');
@@ -419,6 +452,39 @@ function infosHTML(type,contact,numeros,infos,ed){
   const paras=(mail?[mail]:[]).concat(I.conseils[t].map((p,i)=>p.trim()||ed?`<p${DE(ed,'c:'+i)}>${DRAG(ed)}${fmt(p)||'<i>(vide)</i>'}</p>`:'').filter(Boolean));
   const presta=type==='temoin'||type==='chef'?acc('📇','Prestataires','Officiant, DJ, photographe… leurs coordonnées')+numHTML(numeros)+(ed?'<p class="edhint">Cette liste se modifie dans le Google Sheet, onglet « Numéros utiles ».</p>':''):'';
   return SUBNAV+paras.join(ORN)+(ed?EDB('c','Ajouter un conseil'):'')+presta+acc('⚠️','À respecter',type==='brunch'?'Les règles du brunch':'Les règles à la mairie, au mariage et au brunch')+reglesHTML(type,I,ed)+acc('📍','Adresses',type==='brunch'?'Le lieu du brunch':'Mairie, lieu de réception, brunch')+adrList(type,I,ed)+'</div></details></div>';
+}
+// ---------- Programme, compte à rebours et agenda ----------
+const JOURJ='2027-04-30',JOURB='2027-05-01';
+const DATE_LIMITE=new Date('2027-02-15T23:59:59+01:00');
+const DATEN={jour:'Vendredi 30 avril 2027',brunch:'Samedi 1er mai 2027 · le lendemain'};
+const ADR_AGENDA={jour:'Mairie de Saint-Chamas, Place de la Mairie, 13250 Saint-Chamas',brunch:'451 avenue Adam de Craponne, 13250 Saint-Chamas'};
+const joursAvant=d=>{const now=new Date(),p=new Date(now.toLocaleString('en-US',{timeZone:'Europe/Paris'}));const t=new Date(d+'T00:00:00');p.setHours(0,0,0,0);return Math.round((t-p)/864e5);};
+function countdown(type){const d=type==='brunch'?JOURB:JOURJ,n=joursAvant(d);
+  if(n>1)return `<div class="cd"><b>J-${n}</b><span>${type==='brunch'?'avant le brunch':'avant le grand jour'}</span></div>`;
+  if(n===1)return '<div class="cd"><b>Demain !</b><span>On a hâte de vous voir</span></div>';
+  if(n===0)return '<div class="cd"><b>C\'est aujourd\'hui !</b><span>Bienvenue 💛</span></div>';
+  return '<div class="cd"><b>Merci</b><span>d\'avoir partagé ce moment avec nous</span></div>';}
+const hm=s=>{const m=String(s||'').match(/(\d{1,2})\s*[h:]\s*(\d{0,2})/i);return m?[+m[1],+(m[2]||0)]:null;};
+const icsDate=(d,h,m,plus)=>{const t=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),h-2,m)+(plus||0)*36e5);return t.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');};
+function agendaEvents(type,I){const ev=[];
+  const mk=(k,titre,dur)=>{const L=I.programme[k];const t=hm(L[0]&&L[0][0])||(k==='jour'?[14,30]:[11,0]);const d=k==='jour'?JOURJ:JOURB;
+    ev.push({titre,start:icsDate(d,t[0],t[1]),end:icsDate(d,t[0],t[1],dur),lieu:ADR_AGENDA[k],desc:L.map(x=>x[0]+' – '+x[1]+(x[2]?' : '+x[2]:'')).join('\n')});};
+  if(type!=='brunch')mk('jour','Mariage de Victor & Valiha',12);
+  if(I.programme.brunch.length)mk('brunch','Brunch Al Sole · Victor & Valiha',4);
+  return ev;}
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
+function downloadIcs(type,I){
+  const ev=agendaEvents(type,I),now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Victor & Valiha//Mariage//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH'].concat(...ev.map((e,i)=>['BEGIN:VEVENT','UID:vv-'+i+'-'+e.start+'@vic-vali.github.io','DTSTAMP:'+now,'DTSTART:'+e.start,'DTEND:'+e.end,'SUMMARY:'+icsEsc(e.titre),'LOCATION:'+icsEsc(e.lieu),'DESCRIPTION:'+icsEsc(e.desc),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.titre),'END:VALARM','END:VEVENT']),['END:VCALENDAR']).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='mariage-victor-valiha.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
+const gcal=e=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.titre)+'&dates='+e.start+'/'+e.end+'&location='+encodeURIComponent(e.lieu)+'&details='+encodeURIComponent(e.desc);
+function progHTML(type,infos,ed){
+  const I=infosDe(infos),t=type==='chef'?'temoin':type;
+  const bloc=(k)=>{const L=I.programme[k];if(!L.length&&!ed)return '';
+    return `<h3 class="nt">${DATEN[k]}</h3><ol class="prog">`+L.map((x,i)=>`<li${DE(ed,'p:'+k+':'+i)}>${DRAG(ed)}<span class="ph">${esc(x[0])}</span><span class="pt"><b>${esc(x[1])||(ed?'<i>Sans titre</i>':'')}</b>${x[2]?`<small>${fmt(x[2])}</small>`:''}</span></li>`).join('')+'</ol>'+(ed?EDB('p:'+k,'Ajouter un moment'):'');};
+  const ev=agendaEvents(t,I);
+  return '<h2>Programme</h2>'+countdown(t)+(t==='brunch'?'':bloc('jour'))+bloc('brunch')+
+    `<div class="agenda"><button type="button" class="agbtn" data-ics="1">📅 Ajouter à mon agenda</button><p class="small">Ou avec Google Agenda : ${ev.map(e=>`<a href="${gcal(e)}" target="_blank" rel="noopener">${esc(e.titre.replace(' · Victor & Valiha','').replace(' de Victor & Valiha',''))}</a>`).join(' · ')}</p></div>`;
 }
 const LOCK='<svg class="lock" viewBox="0 0 84 96" aria-hidden="true"><path d="M22 42V30a20 20 0 0 1 40 0v12" fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round"/><rect x="8" y="40" width="68" height="52" rx="10" fill="var(--blue)"/><circle cx="42" cy="62" r="7" fill="#fdf8e6"/><path d="M39 64h6l2 14h-10z" fill="#fdf8e6"/><path d="M60 52c4-6 10-6 12 0" stroke="#fdf8e6" stroke-width="2" fill="none" opacity=".35"/></svg>';
 const txt=t=>String(t||'').trim().split(/\n+/).filter(l=>l.trim()).map(l=>'<p>'+esc(l).replace(/ ([!?:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)+'</p>').join('');
@@ -468,8 +534,9 @@ function chefLogin(w){
 }
 let SAVED=null;
 const DEMO_IMG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7b8"/><stop offset="1" stop-color="#f1d58a"/></linearGradient></defs><rect width="320" height="180" fill="url(#s)"/><circle cx="240" cy="60" r="26" fill="#fff4c4"/><path d="M0 130Q80 100 160 120T320 110V180H0Z" fill="#a9b97f"/><path d="M0 150Q100 130 200 145T320 140V180H0Z" fill="#7f9658"/><path d="M60 140C64 110 66 90 70 70C74 90 76 110 80 140Z" fill="#34502f"/><path d="M250 138C253 115 255 100 258 85C261 100 263 115 266 138Z" fill="#34502f"/><text x="160" y="40" text-anchor="middle" font-family="serif" font-size="18" fill="#4d6b26">exemple</text></svg>');
-function tab(k){[['tQ','pQ'],['tI','pI'],['tP','pP'],['tM','pM'],['tT','pT']].forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===k);show(pn,i===k);});}
-$('tQ').addEventListener('click',()=>tab(0));$('tI').addEventListener('click',()=>tab(1));$('tP').addEventListener('click',()=>tab(2));$('tM').addEventListener('click',()=>tab(3));$('tT').addEventListener('click',()=>tab(4));
+const TABS=[['tQ','pQ'],['tR','pR'],['tI','pI'],['tP','pP'],['tM','pM'],['tT','pT']];
+function tab(k){TABS.forEach(([t,pn],i)=>{$(t).setAttribute('aria-selected',i===k);show(pn,i===k);});const b=$(TABS[k][0]);if(b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'});}
+TABS.forEach(([t],i)=>$(t).addEventListener('click',()=>tab(i)));
 // ---------- Onglet « Infos techniques » (mariés uniquement) ----------
 const BASE='https://vic-vali.github.io/';
 let TAB=null,SHEET='',TQ='',TV='liens',HIST=[];
@@ -484,12 +551,27 @@ function techHead(){
   return `<h2>Infos techniques</h2><p class="small">Réservé à vous deux : tous les faire-parts, leurs liens et leurs réponses.</p>
   <div class="tiles4">${tile(n,'faire-parts')}${tile(oui.length,'viennent','oui')}${tile(pers,'personnes','oui')}${tile(non,'ne viennent pas','non')}${tile(n-oui.length-non,'pas encore répondu','att')}</div>
   <div class="tbar"><input type="search" id="tq" placeholder="🔍 Rechercher un nom, un code…" value="${esc(TQ)}" autocomplete="off">
-  <div class="pv seg" role="group" aria-label="Affichage"><button type="button" data-tv="liens" aria-pressed="${TV==='liens'}">Liens</button><button type="button" data-tv="tableau" aria-pressed="${TV==='tableau'}">Tableau</button><button type="button" data-tv="historique" aria-pressed="${TV==='historique'}">Historique</button></div></div>
+  <div class="pv seg" role="group" aria-label="Affichage"><button type="button" data-tv="liens" aria-pressed="${TV==='liens'}">Liens</button><button type="button" data-tv="tableau" aria-pressed="${TV==='tableau'}">Tableau</button><button type="button" data-tv="traiteur" aria-pressed="${TV==='traiteur'}">Traiteur</button><button type="button" data-tv="historique" aria-pressed="${TV==='historique'}">Historique</button></div></div>
   <div id="tlist"></div>
   <div class="row" style="justify-content:center;margin-top:16px"><button type="button" class="ghost" id="trefresh" style="width:auto;margin:0">↻ Actualiser</button>${SHEET?`<a class="ghostlink" href="${esc(SHEET)}" target="_blank" rel="noopener">Ouvrir le Google Sheet →</a>`:''}</div>`;
 }
+function traiteurHTML(){
+  const grp=(titre,rows)=>{const P=[];rows.forEach(r=>(r.personnes||[]).forEach(p=>P.push(Object.assign({fp:r.noms},p))));
+    const reg={};P.forEach(p=>{const k=p.regime||'Non précisé';reg[k]=(reg[k]||0)+1;});
+    const enf=P.filter(p=>String(p.age||'').trim()),all=P.filter(p=>String(p.allergie||'').trim()),aut=P.filter(p=>p.regime==='Autre');
+    const tile=(v,l,c)=>`<div class="tile ${c||''}"><b>${v}</b><small>${l}</small></div>`;
+    const list=(t,L,f)=>L.length?`<h4 class="trh">${t}</h4><ul class="trl">`+L.map(f).join('')+'</ul>':'';
+    return `<h3 class="nt" style="margin-top:18px">${titre}</h3><div class="tiles4">${tile(P.length,'personnes','oui')}${tile(P.length-enf.length,'adultes')}${tile(enf.length,'enfants')}${tile(all.length,'allergies','non')}</div>`+
+      `<ul class="trl reg">`+Object.keys(reg).sort((a,b)=>reg[b]-reg[a]).map(k=>`<li><span>${esc(k)}</span><b>${reg[k]}</b></li>`).join('')+'</ul>'+
+      list('⚠️ Allergies graves',all,p=>`<li><span><b>${esc(p.nom||'?')}</b> · ${esc(p.allergie)}<small>${esc(p.fp)}</small></span></li>`)+
+      list('Régimes « Autre »',aut,p=>`<li><span><b>${esc(p.nom||'?')}</b> · ${esc(p.autre||'?')}<small>${esc(p.fp)}</small></span></li>`)+
+      list('👶 Enfants',enf,p=>`<li><span><b>${esc(p.nom||'?')}</b> · ${esc(p.age)} ans<small>${esc(p.fp)}</small></span></li>`);};
+  const viennent=TAB.filter(r=>stCls(r.statut)==='oui');
+  return '<p class="small" style="margin-top:12px">Calculé à partir des réponses « Vient ».</p>'+grp('🍽️ Repas du mariage',viennent.filter(r=>r.type!=='brunch'))+grp('☀️ Brunch (invités du brunch uniquement)',viennent.filter(r=>r.type==='brunch'));
+}
 function techList(){
   const q=TQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  if(TV==='traiteur')return traiteurHTML();
   if(TV==='historique'){const h=HIST.filter(x=>!q||[x.date,x.qui,x.quoi,x.detail].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
     if(!h.length)return '<p class="small" style="margin-top:14px">'+(HIST.length?'Aucun résultat.':'Aucune modification pour l\'instant.')+'</p>';
     return '<p class="small" style="margin:12px 0 6px">Les plus récentes en premier</p><ul class="hist">'+h.map(x=>`<li class="${x.qui==='Mariés'?'m':''}"><small>${esc(x.date)}</small><b>${esc(x.qui)}</b> · ${esc(x.quoi)}${x.detail?`<span>${esc(x.detail)}</span>`:''}</li>`).join('')+'</ul>';}
@@ -507,10 +589,10 @@ const DEMO_HIST=[{date:'12/12/2026 à 21h05',qui:'Mariés',quoi:'Infos pratiques
  {date:'12/12/2026 à 20h10',qui:'Valiha (VICT02)',quoi:'A répondu',detail:'Vient · 2 personnes · faire-part : Victor PINKAS et Valiha MACON'},
  {date:'11/12/2026 à 09h40',qui:'Nirina (NIRI05)',quoi:'A répondu',detail:'Ne vient pas · faire-part : Nirina MACON'},
  {date:'10/12/2026 à 18h02',qui:'Audrey (AUDR04)',quoi:'A modifié sa réponse',detail:'Vient · 2 personnes · faire-part : Audrey MACON et Clément SAAS'}];
-const DEMO_TAB=[{code:'vict02',noms:'Victor PINKAS et Valiha MACON',statut:'Vient',nb:'2',pers:'Victor : Je mange de tout\nValiha : Végétarien',email:'',msg:'',par:'Valiha',maj:'12/12/2026 à 20h10',type:'chef'},
- {code:'audr04',noms:'Audrey MACON et Clément SAAS',statut:'Vient',nb:'2',pers:'Audrey : Je mange de tout\nClément : Vegan · ALLERGIE : noix',email:'audrey@exemple.fr',msg:'Trop hâte !',par:'Audrey',maj:'10/12/2026 à 18h02',type:'temoin'},
+const DEMO_TAB=[{code:'vict02',personnes:[{nom:'Victor',regime:'Je mange de tout'},{nom:'Valiha',regime:'Végétarien'}],noms:'Victor PINKAS et Valiha MACON',statut:'Vient',nb:'2',pers:'Victor : Je mange de tout\nValiha : Végétarien',email:'',msg:'',par:'Valiha',maj:'12/12/2026 à 20h10',type:'chef'},
+ {code:'audr04',personnes:[{nom:'Audrey',regime:'Je mange de tout'},{nom:'Clément',regime:'Vegan',allergie:'noix'},{nom:'Léo',age:'4',regime:'Autre',autre:'sans lactose'}],noms:'Audrey MACON et Clément SAAS',statut:'Vient',nb:'3',pers:'Audrey : Je mange de tout\nClément : Vegan · ALLERGIE : noix',email:'audrey@exemple.fr',msg:'Trop hâte !',par:'Audrey',maj:'10/12/2026 à 18h02',type:'temoin'},
  {code:'niri05',noms:'Nirina MACON',statut:'Ne vient pas',nb:'0',pers:'',email:'',msg:'Désolée, on pensera fort à vous',par:'Nirina',maj:'11/12/2026 à 09h40',type:'temoin'},
- {code:'laur29',noms:'Laurence et Paul EXEMPLE',statut:'Pas encore répondu',nb:'',pers:'',email:'',msg:'',par:'',maj:'',type:'brunch'},
+ {code:'laur29',personnes:[{nom:'Laurence',regime:'Je mange de tout'},{nom:'Paul',regime:'Végétarien',allergie:'crustacés'}],noms:'Laurence et Paul EXEMPLE',statut:'Vient',nb:'2',pers:'',email:'',msg:'',par:'',maj:'',type:'brunch'},
  {code:'gaut22',noms:'Gauthier PINKAS',statut:'Pas encore répondu',nb:'',pers:'',email:'',msg:'',par:'',maj:'',type:'invite'}];
 // ---------- Mode modification des mariés (pensé pour le téléphone) ----------
 let INF=null,SAVED_INF=null;
@@ -526,13 +608,13 @@ function setupChef(boot,live,lockTab){
   const call=extra=>live?api(Object.assign({action:'admin',id:boot.code,mdp:MDP},extra))
     :Promise.resolve({ok:true,reglages:clone((extra&&extra.reglages)||REGL||vide),infos:extra&&'infos' in extra?clone(extra.infos):undefined,
       tableau:extra&&extra.tableau?DEMO_TAB:undefined,historique:extra&&extra.tableau?DEMO_HIST:undefined});
-  const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};SAVED=clone(REGL);if(d.ref!==undefined)REF=d.ref||'';};
+  const got=d=>{REGL=d.reglages;REGL.liens=REGL.liens||{};REGL.annonce=REGL.annonce||{texte:'',pour:['invite','temoin','brunch']};SAVED=clone(REGL);if(d.ref!==undefined)REF=d.ref||'';};
   document.body.insertAdjacentHTML('beforeend',`<button type="button" id="edfab" class="hidden">✏️ Modifier la page</button>
 <div id="edbar" class="hidden"><div class="edb1"><b>✏️ Mode modification</b><button type="button" id="edstop">✓ Terminer</button></div>
 <div class="edb2"><span>Version pour :</span>${Object.keys(AUD).map(k=>`<button type="button" data-aud="${k}">${AUD[k]}</button>`).join('')}</div></div>
 <div id="sheet" class="hidden" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh-h"><b id="shT"></b><button type="button" id="shX" aria-label="Fermer sans enregistrer">✕</button></div><div class="sh-b" id="shB"></div><div class="sh-f" id="shF"></div></div>
 <div id="toast" class="hidden" role="status"></div>`);
-  const curTab=()=>['pI','pP','pM'].find(id=>!$(id).classList.contains('hidden'));
+  const curTab=()=>['pR','pI','pP','pM'].find(id=>!$(id).classList.contains('hidden'));
   const toast=(m,ko)=>{const t=$('toast');t.textContent=m;t.className=ko?'ko':'';clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className='hidden';},2600);};
   const phFor=a=>{const p=REGL.photos;return {texte:p.textes[a],mariage:a==='brunch'?'':p.mariage,brunch:p.brunch,apercu:p.apercu,liens:REGL.liens};};
   const meFor=a=>({texte:REGL.merci[a],liens:REGL.liens});
@@ -541,6 +623,7 @@ function setupChef(boot,live,lockTab){
   const renderPages=()=>{
     const accs=[...$('pI').querySelectorAll('.acc[open] summary b')].map(b=>b.textContent);
     if(ED.on){
+      $('pR').innerHTML=hint+progHTML(ED.aud,INF,true);
       $('pI').innerHTML=hint+infosHTML(ED.aud,boot.contact||'',boot.numeros,INF,true)+`<div class="figer"><button type="button" id="figerI">📌 Enregistrer cette version comme définitive</button>
         <p class="edhint">${REF?'Version définitive enregistrée le '+esc(REF)+'.':'Aucune version définitive pour l\'instant.'} Elle sert de point de sauvegarde : vous pourrez toujours y revenir.</p>
         <button type="button" class="linkbtn" id="resetI">${REF?'Revenir à la version définitive':'Remettre les textes d\'origine'}</button></div>`;
@@ -548,11 +631,16 @@ function setupChef(boot,live,lockTab){
       $('pM').innerHTML=edStat('merci')+merciHTML(meFor(ED.aud),true);
       if(ED.cur){const el=document.querySelector(`[data-ed="${ED.cur}"]`);if(el)el.classList.add('edcur');}
     }else{
+      $('pR').innerHTML=progHTML('chef',INF);
       $('pI').innerHTML=infosHTML('chef',boot.contact||'',boot.numeros,INF);
       $('pP').innerHTML=photosHTML('temoin',REGL?(REGL.photos.ouvert?phFor('temoin'):{}):boot.photos);
       $('pM').innerHTML=merciHTML(REGL?(REGL.merci.ouvert?meFor('temoin'):{}):boot.merci);
       if(!REGL)['I','P','M'].forEach(w=>$('p'+w).insertAdjacentHTML('beforeend',chefLogin(w)));
     }
+    const A=REGL&&REGL.annonce,G2={invite:'invités',temoin:'témoins',brunch:'brunch'};
+    if(ED.on){$('annonce').innerHTML=A&&A.texte?`<span aria-hidden="true">📣</span><div data-ed="an">${fmt(A.texte)}<small class="anp">${A.pour.includes(ED.aud)?'':'⚠️ Pas visible pour cette version · '}Visible pour : ${A.pour.map(k=>G2[k]).join(', ')||'personne'}</small></div>`:'<div data-ed="an" class="edph">＋ Écrire une annonce en haut du site</div>';show('annonce',true);}
+    else if(A){$('annonce').innerHTML=A.texte?'<span aria-hidden="true">📣</span><div>'+fmt(A.texte)+'</div>':'';show('annonce',!!A.texte);}
+    if(ED.on&&ED.cur==='an'){const el=document.querySelector('[data-ed="an"]');if(el)el.classList.add('edcur');}
     $('pI').querySelectorAll('.acc').forEach(d=>{if(accs.includes(d.querySelector('summary b').textContent))d.open=true;});
     if(REGL){lockTab('tP',SAVED.photos.ouvert);lockTab('tM',SAVED.merci.ouvert);}
     updUI();
@@ -565,14 +653,19 @@ function setupChef(boot,live,lockTab){
     if(t==='c')return {kind:'c',list:INF.conseils[ED.aud],i:+a};
     if(t==='r')return {kind:'r',list:INF.regles[a],i:+b,bloc:a};
     if(t==='a')return {kind:'a',list:INF.adresses,i:+a};
+    if(t==='p')return {kind:'p',list:INF.programme[a],i:+b,bloc:a};
     return {kind:t,sub:a};};
-  const drawSheet=()=>{const it=item();let T='',B='';const mov=['c','r','a'].includes(it.kind);
+  const drawSheet=()=>{const it=item();let T='',B='';const mov=['c','r','a','p'].includes(it.kind);
     if(it.kind==='c'){T='Conseil · version '+AUD[ED.aud];B=`<textarea data-f="v" rows="4" placeholder="Votre conseil…">${esc(it.list[it.i])}</textarea><p class="shhint">Astuce : écrivez **un mot** entre deux étoiles doubles pour le mettre en valeur.</p>`;}
     else if(it.kind==='r'){const r=it.list[it.i];T='Règle · '+BLOCN[it.bloc];
       B=`<label>Emoji <small>(faites glisser →)</small></label><div class="emos">${EMOS.map(e=>`<button type="button" data-emo="${e}" aria-pressed="${e===r[0]}">${e}</button>`).join('')}</div><label for="f1">Titre</label><input id="f1" type="text" data-f="1" value="${esc(r[1])}" maxlength="120" placeholder="Ex. : Piste de danse"><label for="f2">Explication</label><textarea id="f2" data-f="2" rows="3" placeholder="Ex. : Tout le monde danse !">${esc(r[2])}</textarea>`;}
     else if(it.kind==='a'){const a=it.list[it.i];T='Adresse';
       B=`<label for="f1">Nom</label><input id="f1" type="text" data-f="nom" value="${esc(a.nom)}" placeholder="Ex. : Mairie" maxlength="80"><label for="f2">Adresse</label><input id="f2" type="text" data-f="adr" value="${esc(a.adr)}" placeholder="N°, rue, code postal, ville" maxlength="200">
       <label>Visible pour</label><div class="pour">${Object.keys(AUD).map(k=>`<label><input type="checkbox" data-pour="${k}" ${a.pour.includes(k)?'checked':''}> ${AUD[k]}</label>`).join('')}</div>`;}
+    else if(it.kind==='p'){const x=it.list[it.i];T='Programme · '+(it.bloc==='jour'?'jour du mariage':'brunch');
+      B=`<label for="f0">Heure</label><input id="f0" type="text" data-f="0" value="${esc(x[0])}" placeholder="Ex. : 14h30" maxlength="20" inputmode="text"><label for="f1">Titre</label><input id="f1" type="text" data-f="1" value="${esc(x[1])}" placeholder="Ex. : Il Municipio" maxlength="120"><label for="f2">Description</label><textarea id="f2" data-f="2" rows="2" placeholder="Ex. : Cérémonie civile à la mairie">${esc(x[2])}</textarea>`;}
+    else if(it.kind==='an'){const A=REGL.annonce;T='Annonce en haut du site';
+      B=`<textarea data-f="v" rows="3" placeholder="Ex. : Pensez à répondre avant le 15 février !">${esc(A.texte)}</textarea><label>Visible pour</label><div class="pour">${Object.keys(AUD).map(k=>`<label><input type="checkbox" data-pour="${k}" ${A.pour.includes(k)?'checked':''}> ${AUD[k]}</label>`).join('')}</div><p class="shhint">Laissez vide puis Valider pour retirer l'annonce.</p>`;}
     else if(it.kind==='pt'){T='Texte des photos · version '+AUD[ED.aud];B=`<textarea data-f="v" rows="5" placeholder="Ex. : Merci d'avoir été là ! Voici nos photos…">${esc(REGL.photos.textes[ED.aud])}</textarea><p class="shhint">Vous pouvez coller un lien internet : son aperçu s'affichera.</p>`;}
     else if(it.kind==='mt'){T='Mot de remerciement · version '+AUD[ED.aud];B=`<textarea data-f="v" rows="6" placeholder="Votre petit mot…">${esc(REGL.merci[ED.aud])}</textarea><p class="shhint">Il est signé « Victor &amp; Valiha » automatiquement. Vous pouvez coller un lien internet.</p>`;}
     else if(it.kind==='pl'){T=it.sub==='mariage'?'Album du mariage':'Album du brunch';B=`<label for="f1">Lien de l'album</label><input id="f1" type="url" data-f="v" inputmode="url" autocomplete="off" placeholder="https://…" value="${esc(REGL.photos[it.sub])}"><p class="shhint">${it.sub==='mariage'?'Les invités du brunch ne voient pas cet album.':'Visible par tout le monde.'} Laissez vide pour retirer le lien.</p>`;}
@@ -585,9 +678,10 @@ function setupChef(boot,live,lockTab){
     if(isNew)setTimeout(()=>{const f=$('shB').querySelector('input[type=text],textarea');if(f)f.focus();},350);};
   const closeSheet=()=>{ED.cur=null;show('sheet',false);document.body.classList.remove('shopen');renderPages();};
   const cancel=()=>{if(ED.snap){INF=ED.snap.INF;REGL=ED.snap.REGL;}closeSheet();};
-  const isInf=k=>['c','r','a'].includes(k);
+  const isInf=k=>['c','r','a','p'].includes(k);
   const resume=(it,what)=>{const G={invite:'invités',temoin:'témoins',brunch:'brunch'};
     if(it.kind==='c')return 'Conseil '+what+' ('+G[ED.aud]+')';
+    if(it.kind==='p')return 'Programme ('+it.bloc+') '+what.replace(/ée$/,'é')+' : '+((it.list[it.i]||ED.snap.INF.programme[it.bloc][it.i]||[])[1]||'');
     if(it.kind==='r')return 'Règle '+what+' ('+it.bloc+') : '+((it.list[it.i]||ED.snap.INF.regles[it.bloc][it.i]||[])[1]||'');
     return 'Adresse '+what+' : '+((it.list[it.i]||ED.snap.INF.adresses[it.i]||{}).nom||'');};
   const save=what=>{const it=item(),b=$('shOk');if(b){b.disabled=true;b.textContent='Envoi…';}
@@ -596,11 +690,11 @@ function setupChef(boot,live,lockTab){
         ED.snap=null;closeSheet();toast('✓ Enregistré, c\'est en ligne');})
      .catch(e=>{toast("Ça n'a pas marché : "+((e&&e.message)||e),true);if(b){b.disabled=false;b.textContent='✓ Valider';}});};
   $('sheet').addEventListener('input',e=>{const f=e.target.dataset.f;if(f===undefined)return;const it=item(),v=e.target.value;
-    if(it.kind==='c')it.list[it.i]=v;else if(it.kind==='r')it.list[it.i][+f]=v;else if(it.kind==='a')it.list[it.i][f]=v;
+    if(it.kind==='c')it.list[it.i]=v;else if(it.kind==='r'||it.kind==='p')it.list[it.i][+f]=v;else if(it.kind==='an')REGL.annonce.texte=v;else if(it.kind==='a')it.list[it.i][f]=v;
     else if(it.kind==='pt')REGL.photos.textes[ED.aud]=v;else if(it.kind==='mt')REGL.merci[ED.aud]=v;
     else if(it.kind==='pl'){REGL.photos[it.sub]=v.trim();REGL.photos.apercu[it.sub]=null;}
     if(e.target.tagName==='TEXTAREA')grow(e.target);renderPages();});
-  $('sheet').addEventListener('change',e=>{const k=e.target.dataset.pour;if(!k)return;const a=item().list[item().i];
+  $('sheet').addEventListener('change',e=>{const k=e.target.dataset.pour;if(!k)return;const it0=item(),a=it0.kind==='an'?REGL.annonce:it0.list[it0.i];
     a.pour=e.target.checked?[...new Set(a.pour.concat(k))]:a.pour.filter(x=>x!==k);renderPages();});
   $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=item();
     if(b.id==='shX')cancel();
@@ -612,7 +706,8 @@ function setupChef(boot,live,lockTab){
       const k=ED.cur;ED.cur='x:0';call({infos:INF,resume:r}).then(d=>{INF=infosDe(d.infos);SAVED_INF=clone(INF);boot.infos=d.infos;TAB=null;ED.snap=null;closeSheet();toast('🗑 Supprimé');})
         .catch(err=>{ED.cur=k;cancel();toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});}});
   // --- la page en mode modification ---
-  ['pI','pP','pM'].forEach(id=>{
+  $('annonce').addEventListener('click',e=>{if(ED.on&&e.target.closest('[data-ed="an"]')){e.preventDefault();openSheet('an');}});
+  ['pR','pI','pP','pM'].forEach(id=>{
     $(id).addEventListener('click',e=>{
       if(ED.on&&e.target.closest('a')&&e.target.closest('[data-ed]'))e.preventDefault();
       const b=e.target.closest('button');
@@ -621,8 +716,9 @@ function setupChef(boot,live,lockTab){
       if(b&&b.dataset.add){const k=b.dataset.add;let key;
         if(k==='c'){INF.conseils[ED.aud].push('');key='c:'+(INF.conseils[ED.aud].length-1);}
         else if(k==='a'){INF.adresses.push({nom:'',adr:'',q:'',pour:ED.aud==='brunch'?['brunch']:['invite','temoin','brunch']});key='a:'+(INF.adresses.length-1);}
+        else if(k[0]==='p'){const bl=k.split(':')[1];INF.programme[bl].push(['','','']);key='p:'+bl+':'+(INF.programme[bl].length-1);}
         else{const bl=k.split(':')[1];INF.regles[bl].push(['✨','','']);key='r:'+bl+':'+(INF.regles[bl].length-1);}
-        const snap={INF:clone(INF),REGL:clone(REGL)};if(k==='c')snap.INF.conseils[ED.aud].pop();else if(k==='a')snap.INF.adresses.pop();else snap.INF.regles[k.split(':')[1]].pop();
+        const snap={INF:clone(INF),REGL:clone(REGL)};if(k==='c')snap.INF.conseils[ED.aud].pop();else if(k==='a')snap.INF.adresses.pop();else if(k[0]==='p')snap.INF.programme[k.split(':')[1]].pop();else snap.INF.regles[k.split(':')[1]].pop();
         openSheet(key,true);ED.snap=snap;return;}
       if(b&&b.dataset.tog){const k=b.dataset.tog;REGL[k].ouvert=!REGL[k].ouvert;b.disabled=true;
         call({reglages:REGL}).then(d=>{got(d);TAB=null;renderPages();toast(REGL[k].ouvert?'🔓 Ouvert à tous':'🔒 Refermé');}).catch(err=>{REGL[k].ouvert=!REGL[k].ouvert;renderPages();toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});return;}
@@ -643,7 +739,7 @@ function setupChef(boot,live,lockTab){
 
   // --- glisser-déposer au doigt (poignée ⠿) ---
   let DRG=null;
-  const listOf=k=>{const [t,a]=k.split(':');return t==='c'?INF.conseils[ED.aud]:t==='r'?INF.regles[a]:INF.adresses;};
+  const listOf=k=>{const [t,a]=k.split(':');return t==='c'?INF.conseils[ED.aud]:t==='r'?INF.regles[a]:t==='p'?INF.programme[a]:INF.adresses;};
   const pre=k=>k.replace(/\d+$/,'');
   const dragMove=y=>{const d=DRG;d.y=y;d.el.style.transform=`translateY(${y-d.y0+(scrollY-d.s0)}px)`;
     let pos=d.items.length;for(let i=0;i<d.items.length;i++){const r=d.items[i].getBoundingClientRect();if(d.items[i]!==d.el&&y<r.top+r.height/2){pos=i;break;}}
@@ -660,7 +756,7 @@ function setupChef(boot,live,lockTab){
     const from=d.items.indexOf(d.el);let to=d.pos>from?d.pos-1:d.pos;if(to===from||to<0)return;
     const L=listOf(d.k),fi=+d.k.match(/\d+$/)[0],ti=+d.items[Math.min(to,d.items.length-1)].dataset.ed.match(/\d+$/)[0];
     const snap=clone(INF);L.splice(ti,0,L.splice(fi,1)[0]);renderPages();
-    const t=d.k.split(':')[0],what=t==='c'?'Ordre des conseils modifié':t==='r'?'Ordre des règles modifié ('+d.k.split(':')[1]+')':'Ordre des adresses modifié';
+    const t=d.k.split(':')[0],what=t==='c'?'Ordre des conseils modifié':t==='p'?'Ordre du programme modifié':t==='r'?'Ordre des règles modifié ('+d.k.split(':')[1]+')':'Ordre des adresses modifié';
     call({infos:INF,resume:what}).then(r=>{INF=infosDe(r.infos);SAVED_INF=clone(INF);boot.infos=r.infos;TAB=null;renderPages();toast('✓ Déplacé, c\'est en ligne');})
       .catch(err=>{INF=snap;renderPages();toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});};
   document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
@@ -767,13 +863,22 @@ else{
   const c=String(boot.code||'').toLowerCase(),qv=new URLSearchParams(location.search).get('v');
   const type=qv||boot.type||(TEMOINS.includes(c)?'temoin':BRUNCH.includes(c)?'brunch':'invite');
   $('pI').innerHTML=infosHTML(type,boot.contact||'',boot.numeros,boot.infos);
+  $('pR').innerHTML=progHTML(type,boot.infos);
+  $('pR').addEventListener('click',e=>{const b=e.target.closest('[data-ics]');if(b&&!document.body.classList.contains('edit'))downloadIcs(type==='chef'?'temoin':type,infosDe(boot.infos));});
+  if(boot.annonce&&boot.annonce.texte){$('annonce').innerHTML='<span aria-hidden="true">📣</span><div>'+fmt(boot.annonce.texte)+'</div>';show('annonce',true);}
   const lockTab=(t,open)=>$(t).querySelector('.lk').style.display=open?'none':'';
   $('pP').innerHTML=photosHTML(type==='chef'?'temoin':type,boot.photos);$('pM').innerHTML=merciHTML(boot.merci);
   lockTab('tP',/class="album" href|class="mtxt"/.test($('pP').innerHTML));lockTab('tM',!!(boot.merci&&boot.merci.texte));
   show('tabs',true);
   if(type==='chef')setupChef(boot,live,lockTab);
-  if(location.hash==='#infos')tab(1);if(location.hash==='#photos')tab(2);if(location.hash==='#merci')tab(3);
+  const H={'#programme':1,'#infos':2,'#photos':3,'#merci':4};if(H[location.hash])tab(H[location.hash]);
   fill(boot.reponse);show('f',true);
+  const clos=(Date.now()>DATE_LIMITE.getTime()||new URLSearchParams(location.search).get('ferme')==='1')&&type!=='chef';
+  if(clos){document.querySelector('#pQ .when').textContent='Les réponses sont closes depuis le 15 février 2027.';show('f',false);show('edit',false);
+    if(boot.reponse){recap(boot.reponse);$('merciTxt').textContent='Voici la réponse enregistrée pour votre faire-part. Pour toute modification, contactez-nous par e-mail.';show('merci',true);}
+    else{show('clos',true);document.querySelector('#pQ .when').classList.add('hidden');}
+    document.querySelector('#pQ .tip').classList.add('hidden');
+    if(boot.contact)$('closMail').innerHTML='Pour toute question, écrivez-nous :<br><a class="mail" href="mailto:'+esc(boot.contact)+'">'+esc(boot.contact)+'</a>';}
 }
 
 };

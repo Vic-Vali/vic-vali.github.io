@@ -23,6 +23,8 @@ const CHEFS = ['vict02'];
 // Mot de passe demandé aux mariés pour modifier Photos / Remerciements depuis le site.
 // À remplir seulement dans Apps Script, JAMAIS sur GitHub. Vide = modification impossible.
 const MDP_CHEFS = '';
+// Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
+const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
 const PHOTOS_MARIAGE = '';
@@ -118,6 +120,7 @@ function lireFaireP(code) {
   const ph = P.ouvert ? { texte: P.textes[tm], mariage: type === 'brunch' ? '' : P.mariage, brunch: P.brunch,
     apercu: { mariage: type === 'brunch' ? null : P.apercu.mariage, brunch: P.apercu.brunch }, liens: liensDe(P.textes[tm], g.liens) } : {};
   return { code: code, type: type, noms: String(v[C.noms - 1]), max: Number(v[C.max - 1]) || MAX_PAR_DEFAUT, reponse: rep, contact: EMAIL_ALERTE,
+    annonce: g.annonce.texte && (type === 'chef' || g.annonce.pour.indexOf(tm) >= 0) ? { texte: g.annonce.texte } : {},
     photos: ph, merci: g.merci.ouvert && g.merci[tm] ? { texte: g.merci[tm], liens: liensDe(g.merci[tm], g.liens) } : {},
     numeros: type === 'temoin' || type === 'chef' ? numerosUtiles() : [], infos: lireInfos() };
 }
@@ -136,6 +139,7 @@ function reglages() {
     photos: { ouvert: !!ph.ouvert, textes: { invite: t((ph.textes || {}).invite || ph.texte), temoin: t((ph.textes || {}).temoin || ph.texte), brunch: t((ph.textes || {}).brunch || ph.texte) },
       mariage: t(ph.mariage || PHOTOS_MARIAGE), brunch: t(ph.brunch || PHOTOS_BRUNCH), apercu: { mariage: (ph.apercu || {}).mariage || null, brunch: (ph.apercu || {}).brunch || null } },
     merci: { ouvert: !!me.ouvert, invite: t(me.invite), temoin: t(me.temoin), brunch: t(me.brunch) },
+    annonce: { texte: t((g.annonce || {}).texte), pour: Array.isArray((g.annonce || {}).pour) ? g.annonce.pour : ['invite', 'temoin', 'brunch'] },
     liens: g.liens || {}
   };
 }
@@ -156,7 +160,8 @@ function admin(code, p) {
     const g = {
       photos: { ouvert: !!rp.ouvert, textes: { invite: String(tx.invite || ''), temoin: String(tx.temoin || ''), brunch: String(tx.brunch || '') },
         mariage: mar, brunch: bru, apercu: { mariage: apercuLien(mar), brunch: apercuLien(bru) } },
-      merci: { ouvert: !!(r.merci && r.merci.ouvert), invite: String(r.merci && r.merci.invite || ''), temoin: String(r.merci && r.merci.temoin || ''), brunch: String(r.merci && r.merci.brunch || '') }
+      merci: { ouvert: !!(r.merci && r.merci.ouvert), invite: String(r.merci && r.merci.invite || ''), temoin: String(r.merci && r.merci.temoin || ''), brunch: String(r.merci && r.merci.brunch || '') },
+      annonce: { texte: String(r.annonce && r.annonce.texte || '').slice(0, 1000), pour: (r.annonce && Array.isArray(r.annonce.pour) ? r.annonce.pour : []).filter(x => ['invite', 'temoin', 'brunch'].indexOf(x) >= 0) }
     };
     g.liens = {};
     [g.photos.textes.invite, g.photos.textes.temoin, g.photos.textes.brunch, g.merci.invite, g.merci.temoin, g.merci.brunch]
@@ -186,8 +191,10 @@ function admin(code, p) {
 // Onglet « Infos techniques » des mariés : tous les faire-parts, leurs liens et leurs réponses
 function tableau() {
   const sh = feuille(); if (!sh || sh.getLastRow() < 2) return [];
+  const js = sh.getRange(2, C.json, sh.getLastRow() - 1, 1).getValues();
   return sh.getRange(2, 1, sh.getLastRow() - 1, C.maj).getDisplayValues()
-    .map((v, i) => ({ ligne: i + 2, code: v[C.code - 1], noms: v[C.noms - 1], max: v[C.max - 1], lien: v[C.lien - 1], statut: v[C.statut - 1],
+    .map((v, i) => ({ personnes: (() => { try { const r = JSON.parse(js[i][0] || 'null'); return r && r.presence === 'Oui' ? r.personnes.map((p, k) => ({ nom: k === 0 ? r.nom : p.nom, age: p.age, regime: p.regime, autre: p.autre, allergie: p.allergie })) : []; } catch (e) { return []; } })(),
+      ligne: i + 2, code: v[C.code - 1], noms: v[C.noms - 1], max: v[C.max - 1], lien: v[C.lien - 1], statut: v[C.statut - 1],
       nb: v[C.nb - 1], pers: v[C.pers - 1], email: v[C.email - 1], msg: v[C.msg - 1], par: v[C.par - 1], maj: v[C.maj - 1], type: typeDe(v[C.code - 1]) }))
     .filter(r => String(r.noms).trim());
 }
@@ -214,6 +221,7 @@ function diffReglages(a, b) {
   if (a.photos.brunch !== b.photos.brunch) d.push('lien album brunch');
   if (a.merci.ouvert !== b.merci.ouvert) d.push(b.merci.ouvert ? 'Remerciements ouverts' : 'Remerciements refermés');
   Object.keys(G).forEach(k => { if (a.merci[k] !== b.merci[k]) d.push('texte Merci (' + G[k] + ')'); });
+  if (JSON.stringify(a.annonce) !== JSON.stringify(b.annonce)) d.push(b.annonce.texte ? 'Annonce : « ' + b.annonce.texte.slice(0, 60) + ' »' : 'Annonce retirée');
   return d.join(' · ') || 'Aucun changement';
 }
 function diffInfos(a, b) {
@@ -310,6 +318,7 @@ function enregistrer(code, r) {
   try {
     const ligne = trouver(code);
     if (!ligne) throw new Error('Faire-part introuvable');
+    if (new Date() > DATE_LIMITE && typeDe(code) !== 'chef') throw new Error('Les réponses sont closes depuis le 15 février. Contactez-nous par e-mail.');
     const sh = feuille();
     const max = Number(sh.getRange(ligne, C.max).getValue()) || MAX_PAR_DEFAUT;
     const t = (s, n) => String(s == null ? '' : s).slice(0, n || 200).trim();
