@@ -401,11 +401,41 @@ a.album:hover{border-color:var(--green)}
 .adr.num a.m{font-size:15px;letter-spacing:0;word-break:break-all}
 .wait{text-align:center;color:var(--mute);padding:30px 0}
 button[disabled]{opacity:.6;cursor:wait}
+/* page de garde des invités du brunch : reprend le recto de leur carte (img/brunch-*.jpg découpés dedans) */
+#garde{position:relative;overflow:hidden;border-radius:10px;background:#1a2c5c;color:#fdf6e3;text-align:center;box-shadow:0 24px 50px -28px rgb(20 30 60/.6)}
+#garde>img{display:block;width:100%;height:auto}
+#garde .gh{-webkit-mask:linear-gradient(#000 94%,transparent);mask:linear-gradient(#000 94%,transparent)}
+#garde .gb{-webkit-mask:linear-gradient(transparent,#000 28%);mask:linear-gradient(transparent,#000 28%)}
+#garde .gt{padding:0 clamp(20px,6vw,56px);margin-top:4px}
+#garde .gn{margin:0 0 10px;font-size:16px;color:#f0d774;text-wrap:balance}
+#garde h1{margin:0;font:600 clamp(26px,9vw,50px)/1.08 "Cormorant Garamond",serif;color:#fdf6e3;text-wrap:balance}
+#garde .gp{display:block;width:min(300px,82%);height:auto;margin:14px auto 0}
+#garde .gf{display:block;width:120px;height:1px;margin:18px auto;background:#d9b44a}
+#garde p{margin:0 0 12px;font-size:18px;line-height:1.5;text-wrap:pretty}
+#garde .gd{margin:18px 0 0;padding:14px 12px;border:1px solid #d9b44a;border-radius:10px;font-size:17px}
+#garde .gd b{display:block;font:600 25px/1.2 "Cormorant Garamond",serif;color:#f0d774;margin-bottom:4px}
+#garde sup{font-size:.65em;line-height:0}
+#garde #gardeOk{margin:20px 0 0;background:#f2d64b;color:#1a2c5c;font-size:18px;min-height:54px}
+#garde #gardeOk:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style></head><body>
 <div class="tiles" aria-hidden="true"><svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><filter id="aql" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="8"/><feDisplacementMap in="SourceGraphic" scale="4"/><feGaussianBlur stdDeviation=".4"/></filter></defs><g filter="url(#aql)"><path d="M0 230C150 190 300 200 450 215S750 170 900 185 1100 200 1200 190V420H0Z" fill="#e3e6d2"/><path d="M0 270C200 235 380 250 560 262S860 222 1000 232 1150 245 1200 240V420H0Z" fill="#cfd6b4"/><g transform="translate(800 214)"><rect x="0" y="0" width="70" height="26" fill="#ead2ae"/><path d="M-4 2L35-12L74 2Z" fill="#c9805a"/><rect x="50" y="-14" width="16" height="40" fill="#e4c79e"/><path d="M47-12L58-20L69-12Z" fill="#b96d4a"/><rect x="6" y="8" width="4" height="7" fill="#a98a66"/><rect x="17" y="8" width="4" height="7" fill="#a98a66"/><rect x="28" y="8" width="4" height="7" fill="#a98a66"/><rect x="39" y="8" width="4" height="7" fill="#a98a66"/></g><path d="M0 310C180 280 360 290 540 300S900 262 1200 280V420H0Z" fill="#b9c592"/><path d="M380 318Q540 304 720 314" stroke="#a7b57f" stroke-width="3" fill="none" opacity=".7"/><path d="M420 334Q580 320 760 330" stroke="#a7b57f" stroke-width="3" fill="none" opacity=".7"/><path d="M460 350Q620 336 800 346" stroke="#a7b57f" stroke-width="3" fill="none" opacity=".7"/><path d="M500 366Q660 352 840 362" stroke="#a7b57f" stroke-width="3" fill="none" opacity=".7"/><path d="M0 360C220 335 420 345 640 352S1000 330 1200 340V420H0Z" fill="#9fb078"/><path d="M90 130C104.3 172.5 105.6 257.5 99.1 300L80.9 300C74.4 257.5 75.7 172.5 90 130Z" fill="#4c6a3f"/><path d="M130 90C146.5 143.75 148.0 251.25 140.5 305L119.5 305C112.0 251.25 113.5 143.75 130 90Z" fill="#34502f"/><path d="M175 150C188.2 187.5 189.4 262.5 183.4 300L166.6 300C160.6 262.5 161.8 187.5 175 150Z" fill="#4c6a3f"/><path d="M990 102C1004.3 149.5 1005.6 244.5 999.1 292L980.9 292C974.4 244.5 975.7 149.5 990 102Z" fill="#4c6a3f"/><path d="M1035 66C1051.5 123.5 1053.0 238.5 1045.5 296L1024.5 296C1017.0 238.5 1018.5 123.5 1035 66Z" fill="#34502f"/><path d="M1080 140C1093.2 180.0 1094.4 260.0 1088.4 300L1071.6 300C1065.6 260.0 1066.8 180.0 1080 140Z" fill="#34502f"/><path d="M760 176C765.5 191.0 766.0 221.0 763.5 236L756.5 236C754.0 221.0 754.5 191.0 760 176Z" fill="#3f5a36"/><path d="M780 164C786.6 182.5 787.2 219.5 784.2 238L775.8 238C772.8 219.5 773.4 182.5 780 164Z" fill="#3f5a36"/><path d="M895 164C900.5 179.5 901.0 210.5 898.5 226L891.5 226C889.0 210.5 889.5 179.5 895 164Z" fill="#34502f"/><path d="M620 220C624.95 233.0 625.4 259.0 623.15 272L616.85 272C614.6 259.0 615.05 233.0 620 220Z" fill="#4c6a3f"/></g></svg></div>
 <div class="wrap">
 <p class="note hidden" id="demo">Aperçu pour tester : rien n'est envoyé.</p>
-<div class="card">
+<section id="garde" class="hidden" aria-labelledby="gardeT">
+  <img class="gh" src="/img/brunch-haut.jpg" width="1063" height="345" alt="">
+  <div class="gt">
+    <p class="gn" id="gardeN"></p>
+    <h1 id="gardeT">Nous nous marions !</h1>
+    <img class="gp" src="/img/brunch-prenoms.png" width="570" height="122" alt="Victor &amp; Valiha">
+    <span class="gf" aria-hidden="true"></span>
+    <p>Notre mariage aura lieu le vendredi&nbsp;30&nbsp;avril&nbsp;2027.</p>
+    <p>Le lendemain, nous organisons un brunch pour prolonger la fête, et nous serions très heureux de vous y retrouver et de partager ce moment avec vous.</p>
+    <p class="gd"><b>Le brunch de notre mariage</b>Samedi 1<sup>er</sup> mai 2027<br>À partir de 11h00<br>451 avenue Adam de Craponne<br>Saint-Chamas</p>
+    <button type="button" id="gardeOk">Répondre à l'invitation</button>
+  </div>
+  <img class="gb" src="/img/brunch-bas.jpg" width="1063" height="196" alt="">
+</section>
+<div class="card" id="carte">
 <button type="button" id="aplus" aria-label="Agrandir le texte" title="Agrandir le texte">A<sup>+</sup></button>
 <header>
   <svg class="lemons" viewBox="-6 -4 272 126" aria-hidden="true"><defs><radialGradient id="lem" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#f7ea8e"/><stop offset=".6" stop-color="#efd84e"/><stop offset="1" stop-color="#e2c234"/></radialGradient><filter id="aqua" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs><path d="M8 40C46 22 86 42 126 32S206 12 252 26" stroke="#7b4a3c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M90 35Q93 45 96 51M150 28Q150 41 152 49" stroke="#7b4a3c" stroke-width="1.4" fill="none" stroke-linecap="round"/><g filter="url(#aqua)" opacity=".96"><g transform="translate(14 38) rotate(165) scale(.75)"><path d="M0 0C7.5 -7.2 21.0 -6.6 30 0C21.0 6.0 7.5 6.0 0 0Z" fill="#3f8a3a"/><path d="M1 0Q15.0 -0.6 28 0" stroke="#a6d391" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(30 31) rotate(-75)"><path d="M0 0C6.5 -6.2 18.2 -5.7 26 0C18.2 5.2 6.5 5.2 0 0Z" fill="#8c8a2c"/><path d="M1 0Q13.0 -0.5 24 0" stroke="#cfcd85" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(40 30) rotate(40)"><path d="M0 0C7.5 -7.2 21.0 -6.6 30 0C21.0 6.0 7.5 6.0 0 0Z" fill="#2f6e2c"/><path d="M1 0Q15.0 -0.6 28 0" stroke="#8cc07a" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(68 31) rotate(-120)"><path d="M0 0C6.0 -5.8 16.8 -5.3 24 0C16.8 4.8 6.0 4.8 0 0Z" fill="#3f8a3a"/><path d="M1 0Q12.0 -0.5 22 0" stroke="#a6d391" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(92 37) rotate(30)"><path d="M0 0C5.5 -5.3 15.4 -4.8 22 0C15.4 4.4 5.5 4.4 0 0Z" fill="#8c8a2c"/><path d="M1 0Q11.0 -0.4 20 0" stroke="#cfcd85" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(122 33) rotate(-60)"><path d="M0 0C6.5 -6.2 18.2 -5.7 26 0C18.2 5.2 6.5 5.2 0 0Z" fill="#3f8a3a"/><path d="M1 0Q13.0 -0.5 24 0" stroke="#a6d391" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(150 29) rotate(140)"><path d="M0 0C6.0 -5.8 16.8 -5.3 24 0C16.8 4.8 6.0 4.8 0 0Z" fill="#2f6e2c"/><path d="M1 0Q12.0 -0.5 22 0" stroke="#8cc07a" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(186 19) rotate(60)"><path d="M0 0C8.0 -7.7 22.4 -7.0 32 0C22.4 6.4 8.0 6.4 0 0Z" fill="#3f8a3a"/><path d="M1 0Q16.0 -0.6 30 0" stroke="#a6d391" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(200 16) rotate(-50)"><path d="M0 0C6.5 -6.2 18.2 -5.7 26 0C18.2 5.2 6.5 5.2 0 0Z" fill="#8c8a2c"/><path d="M1 0Q13.0 -0.5 24 0" stroke="#cfcd85" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(228 18) rotate(110)"><path d="M0 0C7.0 -6.7 19.6 -6.2 28 0C19.6 5.6 7.0 5.6 0 0Z" fill="#2f6e2c"/><path d="M1 0Q14.0 -0.6 26 0" stroke="#8cc07a" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(244 22) rotate(-20)"><path d="M0 0C5.0 -4.8 14.0 -4.4 20 0C14.0 4.0 5.0 4.0 0 0Z" fill="#3f8a3a"/><path d="M1 0Q10.0 -0.4 18 0" stroke="#a6d391" stroke-width=".7" fill="none" opacity=".7"/></g><g transform="translate(97 76) rotate(78) scale(1.05)"><path d="M-27 0Q-25-3-22-6Q-15-18 0-18Q15-18 22-6Q25-3 27 0Q25 3 22 6Q15 18 0 18Q-15 18-22 6Q-25 3-27 0Z" fill="url(#lem)"/><path d="M-14-9Q-2-15 10-11" stroke="#fff6c8" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5"/></g><g transform="translate(153 78) rotate(96) scale(1.0)"><path d="M-27 0Q-25-3-22-6Q-15-18 0-18Q15-18 22-6Q25-3 27 0Q25 3 22 6Q15 18 0 18Q-15 18-22 6Q-25 3-27 0Z" fill="url(#lem)"/><path d="M-14-9Q-2-15 10-11" stroke="#fff6c8" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5"/></g></g><g transform="translate(54 27) scale(1.2)"><g fill="#fffdf6" stroke="#e2dabd" stroke-width=".5"><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(0)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(72)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(144)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(216)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(288)"/></g><circle r="2.1" fill="#f2c418"/><circle r=".9" fill="#b9c94a"/></g><g transform="translate(176 20) scale(1.05)"><g fill="#fffdf6" stroke="#e2dabd" stroke-width=".5"><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(0)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(72)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(144)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(216)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(288)"/></g><circle r="2.1" fill="#f2c418"/><circle r=".9" fill="#b9c94a"/></g><g transform="translate(214 15) scale(0.8)"><g fill="#fffdf6" stroke="#e2dabd" stroke-width=".5"><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(0)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(72)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(144)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(216)"/><ellipse cy="-3.6" rx="2.6" ry="3.8" transform="rotate(288)"/></g><circle r="2.1" fill="#f2c418"/><circle r=".9" fill="#b9c94a"/></g></svg>
@@ -2103,13 +2133,20 @@ function envoyer(r){
 $('edit').addEventListener('click',()=>{fillB(boot.reponse);show('merci',false);show('f',true);window.scrollTo({top:0});});
 
 show('wait',false);
-if(boot.erreur){show('oops',true);}
+if(boot.erreur){garde(false);show('oops',true);}
 else{
   if(boot.noms){$('pourNoms').textContent=boot.noms;show('pour',true);}
   const c=String(boot.code||'').toLowerCase(),qv=new URLSearchParams(location.search).get('v');
   const type=qv||boot.type||(TEMOINS.includes(c)?'temoin':BRUNCH.includes(c)?'brunch':'invite');
   $('pI').innerHTML=infosHTML(type,boot.contact||'',boot.numeros,boot.infos);
   $('pR').innerHTML=progHTML(type,boot.infos);
+  if(type!=='brunch')garde(false);
+  else if(gardeVue()){
+    $('gardeN').textContent=boot.noms||'';
+    if(boot.reponse)$('gardeOk').textContent='Voir ou modifier ma réponse';
+    if(Date.now()>DATE_LIMITE.getTime())$('gardeOk').textContent='Voir les informations';
+    garde(true);
+  }
   if(boot.annonce&&boot.annonce.texte){$('annonce').innerHTML='<span aria-hidden="true">📣</span><div>'+fmt(boot.annonce.texte)+'</div>';show('annonce',true);}
   const lockTab=(t,open)=>$(t).querySelector('.lk').style.display=open?'none':'';
   $('pP').innerHTML=photosHTML(type==='chef'?'temoin':type,boot.photos);$('pM').innerHTML=merciHTML(boot.merci);
@@ -2143,6 +2180,13 @@ else{
 }
 
 };
+// Page de garde (invités du brunch seulement) : à chaque scan du QR code, jusqu'à la veille du brunch.
+// Pas depuis l'icône de l'écran d'accueil (pas de code dans l'adresse) ni un lien direct vers un onglet.
+let gardeFermee=false;
+function gardeVue(){return !!code&&!gardeFermee&&!location.hash&&joursAvant(JOURB)>0;}
+function garde(on){show('garde',on);show('carte',!on);}
+$('gardeOk').addEventListener('click',()=>{gardeFermee=true;garde(false);window.scrollTo(0,0);});
+if(BRUNCH.includes(code)&&gardeVue())garde(true);   // tout de suite, sans attendre la réponse de Google
 if(isDemo)start({code:'demo',noms:'Marie et Paul Dupont',max:6,reponse:null,numeros:[{role:'Officiant',nom:'Exemple Dupont',tel:'06 00 00 00 00',mail:'officiant@exemple.fr'},{role:'DJ',nom:'Exemple Martin',tel:'06 11 11 11 11'}]},false);
 else{
   const cd=code||LS.get('vv_code')||'';   // icône sur l'écran d'accueil : on retrouve le faire-part
