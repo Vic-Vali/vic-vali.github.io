@@ -1785,7 +1785,7 @@ function tireIntrus(n,X){const ks=melange(Object.keys(FAM)),mots=k=>melange(FAM[
 // Nouvelle partie : t(liste, n) tire des mots sans donner ceux du jour ; X = mots à éviter
 const commenceMot=E=>{const m=lettres(MOTS[E.l[E.k]][0]);let t,n=0;do{t=melange([...m]);}while(t.join('')===m&&n++<20);E.t=t;E.ch=[];E.ess=0;};
 function nouveau4(E,t,X){const m=E.mode,jr=!!E.jour;if(JEUX5.includes(m))return nouveau5(E,X);
-  if(m==='citron'){E.l=t(poolTheme('amore').filter(i=>simple(i,4,9)),jr?2:1);E.lu='';}
+  if(m==='citron'){E.l=t(suiteN(NB_BASE,i=>simple(i,3,12)),jr?2:1);E.lu='';}
   else if(m==='mystere'){E.l=t(suiteN(NB_MAIN,i=>nivDe(i)<3&&simple(i,5,5)),1);E.e=[];E.c='';}
   else if(m==='lettres'){E.l=t(suiteN(NB_MAIN,i=>nivDe(i)<3&&simple(i,4,8)),jr?5:10);commenceMot(E);}
   else{E.q=tireIntrus(jr?5:10,X);E.rep=null;}
