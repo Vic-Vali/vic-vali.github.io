@@ -311,7 +311,7 @@ body.noscroll{overflow:hidden}
 .jtui{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0}.jeu .jtui button{width:50px;min-height:50px;margin:0;padding:0;border-radius:12px;font:600 24px Jost,sans-serif;background:#f3d64a;color:#2b3a14!important;border:0;box-shadow:inset 0 -3px 0 rgb(0 0 0/.15);touch-action:manipulation}.jeu .jtui button:disabled{opacity:.2}
 .jmys{margin:12px auto 0;width:max-content}.jmys>div{display:flex;gap:5px;margin-top:5px}.jmys span{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:8px;background:var(--card);font:600 24px Jost,sans-serif;color:var(--ink)}.jmys .pl{border-color:var(--mute)}.jleg{text-align:center;margin:8px 0 0!important}.jleg span{display:inline-block;width:22px;border-radius:5px;font-weight:600;margin-left:6px}
 .jint{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}.jeu .jint button{margin:0;min-height:78px;padding:8px;border-radius:14px;background:var(--card);color:var(--ink)!important;border:1.5px solid var(--green);box-shadow:none;opacity:1}.jint i{display:block;font:italic 600 24px/1.2 "Cormorant Garamond",serif;overflow-wrap:anywhere}.jint small{color:inherit;font-size:14px}.jeu .jint .oui{background:#4d7a1f;border-color:#4d7a1f;color:#fff!important}.jeu .jint .non{background:#b3412e;border-color:#b3412e;color:#fff!important}
-.rd.dix i{font-size:24px;margin-top:12px;height:24px}
+.rd .fait{opacity:.28}.rd.dix i{font-size:24px;margin-top:12px;height:24px}
 .jroue{margin:14px 0 0;padding:14px 12px;border-radius:14px;background:color-mix(in srgb,#f3d64a 22%,var(--card));border:1px solid #c9a227;text-align:center}.jroue>small{display:block;color:var(--mute);font-size:14px}.jroue>b{display:block;font:600 23px/1.2 "Cormorant Garamond",serif;color:var(--green)}.rw{position:relative;width:212px;height:212px;margin:16px auto 10px}.rd{position:absolute;inset:0;border-radius:50%;border:6px solid #c9a227;box-shadow:0 8px 20px -8px rgb(80 70 30/.5);}.rd span{position:absolute;inset:0;display:flex;justify-content:center;pointer-events:none}.rd i{font-style:normal;font-size:32px;line-height:1;margin-top:18px;height:32px}.rd::after{content:"";position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:#fffdf5;border:4px solid #c9a227}.rp{position:absolute;top:-12px;left:50%;transform:translateX(-50%);border:13px solid transparent;border-top:22px solid #8a3020;border-bottom:0}.jeu .jroue button{width:auto;margin:10px auto 0;padding:0 26px}
 .jdj{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px;border-radius:14px;background:color-mix(in srgb,#f3d64a 22%,var(--card));border:1px solid #c9a227}.jdji{font-size:28px;line-height:1}.jdj div{flex:1;min-width:0}.jdj b{display:block;font:600 21px/1.15 "Cormorant Garamond",serif;color:var(--green)}.jdj small{display:block;color:var(--mute);font-size:14px}.jeu .jdj button{width:auto;margin:0;min-height:42px;padding:0 18px;font-size:16px}.jdjl{margin:2px 0 0!important;color:var(--mute)}
 .jmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.jeu .jmodes button{margin:0;padding:12px 10px;min-height:0;border-radius:14px;background:var(--card);color:var(--ink)!important;border:1px solid var(--line);box-shadow:none;text-align:left;font-size:15px;line-height:1.25}.jmodes button>span{display:block;font-size:22px;line-height:1.2}.jmodes b{display:block;margin:4px 0 2px;font:600 20px/1.1 "Cormorant Garamond",serif;color:var(--green)}.jmodes small{display:block;color:var(--mute);font-size:13.5px}.jmodes button:last-child:nth-child(odd){grid-column:1/-1}
@@ -1494,7 +1494,7 @@ const JEU_DEB='2026-12-01';
 const jourJeu=()=>{const p=NOWP();return p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0')+'-'+String(p.getDate()).padStart(2,'0');};
 const numJeu=j=>Math.round((new Date(j+'T12:00')-new Date(JEU_DEB+'T12:00'))/864e5);
 function rng(s){return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
-const PAR_JOUR=5,MOT_JEU=6,MAX_JEU=10;   // mot n° 6 dans le Sheet = points du jeu du jour (0 à 10)
+const PAR_JOUR=5,MOT_JEU=6,MAX_JEU=10;   // mots n° 6 et 7 dans le Sheet = points des jeux tirés à la roulette (0 à 10 chacun)
 // Ordre des mots : mélangé une fois pour toutes (le même pour tout le monde), sans répétition avant le mariage
 // Ordre des mots : un tirage propre à chaque joueur (faire-part + prénom), sans répétition avant le mariage
 const mulb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -1515,17 +1515,17 @@ function tirageJour(cle,n){const K=cle+'@'+n;if(TIRAGES[K])return TIRAGES[K];con
   return TIRAGES[K]=res;}
 const motsDuJour=()=>{const j=jourJeu(),n=numJeu(j),cle=String((window.JEUCTX||{}).code||'demo').toLowerCase()+'|'+cleP();
   return {j,n,dbl:j===JOURJ,fin:j>JOURB,l:j===JOURJ?[0,1,2,3,4].map(k=>NB_BASE+k):n<N0?[0,1,2,3,4].map(k=>(((n*PAR_JOUR+k)%130)+130)%130):tirageJour(cle,n)};};
-const nivDe=i=>i>=NB_BASE?1:(+NIV[i]||2);
+const nivDe=i=>i>=NB_BASE?2:(+NIV[i]||2);
 const ptsDe=x=>x.bon?(x.pts||1)*(x.dbl?2:1):0;
 const NIVTXT=['','facile','moyen','difficile'];
 const nivBadge=(i,dbl)=>{const n=nivDe(i),p=n*(dbl?2:1);return `<span class="jniv n${n}">${'★'.repeat(n)} ${NIVTXT[n]} · <span class="num">${p}</span> pt${p>1?'s':''}</span>`;};
 // 2. Série : jours d'affilée où l'on a joué (sur ce téléphone)
 function serieJeu(){const d=NOWP();d.setHours(12,0,0,0);const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  const joue=x=>{const e=etatJ(x);return e.r.length||(e.j&&(e.j.pts||e.j.fini));};
+  const joue=x=>{const e=etatJ(x);return e.r.length||SLOTS.some(s=>e[s]&&(e[s].pts||e[s].fini));};
   if(!joue(f(d)))d.setDate(d.getDate()-1);let n=0;while(n<400&&joue(f(d))){n++;d.setDate(d.getDate()-1);}return n;}
 const serieHTML=()=>{const n=serieJeu();return n>=2?`<p class="jserie">🔥 <b><span class="num">${n}</span> jours d'affilée</b>${n>=7?' · Fantastico !':''}</p>`:'';};
-// 3. Pastille sur l'onglet tant que les mots du jour ne sont pas joués
-function pastille(){const t=$('tJ');if(!t)return;const {j,fin}=motsDuJour(),f=etatJ(j),a=!fin&&(f.r.length<PAR_JOUR||!(f.j&&f.j.fini));let d=t.querySelector('.dot');
+// 3. Pastille sur l'onglet tant que les deux jeux du jour ne sont pas finis
+function pastille(){const t=$('tJ');if(!t)return;const {j,fin}=motsDuJour(),f=etatJ(j),a=!fin&&!toutFini(f);let d=t.querySelector('.dot');
   if(a&&!d)t.insertAdjacentHTML('beforeend','<span class="dot" aria-label="(à jouer)"></span>');else if(!a&&d)d.remove();}
 const etatJ=j=>{let f=null;try{f=JSON.parse(LS.get(cleJ(j))||'null');}catch(e){}return f&&Array.isArray(f.r)?f:{r:[]};};
 const cleP=()=>normJ(LS.get('vv_jeu_prenom')||'').trim().replace(/ /g,'-');
@@ -1534,7 +1534,7 @@ const cleJ=j=>'vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'
 function totalLocal(){const pre='vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'_'+cleP()+'_';let t=0;
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf(pre)===0&&/\d{4}-\d\d-\d\d$/.test(k)){const f=JSON.parse(localStorage.getItem(k)||'{}');(f.r||[]).forEach(x=>{t+=ptsDe(x);});t+=ptsJ(f);}}}catch(e){}return t;}
 const totalJeu=()=>{const s=JEU.total&&JEU.total[cleP()];return Math.max(typeof s==='number'?s:0,totalLocal());};
-function setJoueur(v){JEU.qui=0;LS.set('vv_jeu_prenom',v);try{const M=JSON.parse(LS.get('vv_jeu_masques')||'[]');LS.set('vv_jeu_masques',JSON.stringify(M.filter(x=>normJ(x)!==normJ(v))));}catch(e){}let L=[];try{L=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}if(v&&!L.some(x=>normJ(x)===normJ(v))){L.push(v);LS.set('vv_jeu_joueurs',JSON.stringify(L.slice(-8)));}}
+function setJoueur(v){JEU.qui=0;if(JEU.ecran==='nom')JEU.ecran=null;LS.set('vv_jeu_prenom',v);try{const M=JSON.parse(LS.get('vv_jeu_masques')||'[]');LS.set('vv_jeu_masques',JSON.stringify(M.filter(x=>normJ(x)!==normJ(v))));}catch(e){}let L=[];try{L=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}if(v&&!L.some(x=>normJ(x)===normJ(v))){L.push(v);LS.set('vv_jeu_joueurs',JSON.stringify(L.slice(-8)));}}
 // Réponse tapée : on tolère majuscules, accents, articles, tirets et fautes de frappe
 const normJ=t=>' '+String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,' ')+' ';
 const sansArt=t=>t.replace(/^ (le|la|les|l|un|une|des|du|de|mon|ma|mes|on) /,' ').replace(/^ (le|la|les|l) /,' ').replace(/s /g,' ').replace(/x /g,' ').trim();
@@ -1549,32 +1549,33 @@ function resteJeu(){const p=NOWP(),m=new Date(p);m.setHours(24,0,0,0);const s=Ma
 setInterval(()=>{const t=$('jTimer');if(!t)return;if(t.dataset.j&&t.dataset.j!==jourJeu()){majJeu();return;}t.innerHTML=resteJeu();},1000);
 const saisieJ=(id,btn,lab,ph)=>`<form class="jpre" data-form="${id}" autocomplete="off"><input type="text" id="${id}" maxlength="60" placeholder="${ph||'En français…'}" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit" id="${btn}">${lab}</button></form>`;
 function piedJ(f,pr){let h='';if(!pr)return h;
-    if(f.r.some(x=>!x.env)||aEnvoyer(f.j))h+=`<p class="small jmsg">${JEU.msg||'Inscription des points…'} <span role="button" tabindex="0" class="lien" id="jRe">Réessayer</span></p>`;
+    if(f.r.some(x=>!x.env)||SLOTS.some(s=>aEnvoyer(f[s])))h+=`<p class="small jmsg">${JEU.msg||'Inscription des points…'} <span role="button" tabindex="0" class="lien" id="jRe">Réessayer</span></p>`;
     else if(JEU.msg)h+=`<p class="small jmsg" role="status">${JEU.msg}</p>`;
     h+=`<p class="small jqui">${(window.JEUCTX||{}).type==='chef'?'Vous jouez pour le plaisir : les mariés n\'apparaissent pas au classement. ':''}Joueur : <b>${esc(pr)}</b> · ⭐ <b><span class="num">${totalJeu()}</span> point${totalJeu()>1?'s':''}</b> au total · <span role="button" tabindex="0" class="lien" id="jChg">changer de joueur</span></p>`;
   return h;}
 const retourJ=t=>`<p class="jmh"><b>${t}</b><span role="button" tabindex="0" class="lien" id="jAcc">← Retour</span></p>`;
-function accueilHTML(f,j,dbl,pts){const x=dbl?2:1,k=f.r.length,J=f.j,nb=n=>`<span class="num">${n}</span>`;
-  return tuiles('data-ecran',[['mots','📖','Les 5 mots du jour',k>=PAR_JOUR?`✓ Joué · ${nb(pts)}/${nb(MAX_JEU*x)} points`:k?`En cours · mot ${nb(k+1)}/${nb(PAR_JOUR)}`:`Jusqu'à ${nb(MAX_JEU*x)} points`],
-    ['roue','🎡','La roulette',J?(J.fini?`✓ Joué · ${nb(J.pts*x)}/${nb(MAX_JEU*x)} points`:`${MODES[J.mode][1]} · ${J.ouvert?'à continuer':'à jouer'}`):`Un jeu au hasard, jusqu'à ${nb(MAX_JEU*x)} points`]]).replace('"jmodes"','"jmodes jacc"');}
-// Un jeu fini : on propose l'autre, à faire le même jour
-function suiteJ(f,ici){const M=f.r.length>=PAR_JOUR,R=!!(f.j&&f.j.fini);if(ici==='mots'?!M:!R)return '';
-  return M&&R?'<p class="small jctr">🍋 Vous avez joué aux deux jeux du jour. A domani !</p>':`<button type="button" class="jnext" data-ecran="${ici==='mots'?'roue':'mots'}">${ici==='mots'?'🎡 Jouer à la roulette':'📖 Jouer aux 5 mots du jour'}</button>`;}
+// Accueil : les jeux déjà tirés aujourd'hui, puis la roulette tant qu'il reste un tirage
+function accueilHTML(f,j,dbl){const T=tires(f);
+  return T.map(s=>carteJour(f,s,j,dbl)).join('')+(T.length<TOURS?roueHTML(dbl?2:1,f):'')+(toutFini(f)?'<p class="small jctr">🍋 Vous avez joué à vos deux jeux du jour. À demain !</p>':'')+(T.length>=TOURS?minuitHTML(j):'')+serieHTML();}
+const minuitHTML=j=>j===JOURB?'<p class="jtimer">🏁 C\'était le dernier jour ! Demain, le podium final.</p>':`<p class="jtimer">⏳ Deux nouveaux tirages dans <b id="jTimer" data-j="${j}">${resteJeu()}</b></p>`;
+// Un jeu fini : on propose la suite, à faire le même jour
+function suiteJ(f,ici){if(!finiS(f,ici))return '';const T=tires(f),a=T.find(s=>!finiS(f,s));
+  if(a)return a==='b'?'<button type="button" class="jnext" data-ecran="mots">📖 Jouer aux 5 mots du jour</button>':`<button type="button" class="jnext" data-jour="${a}">${infoM(f[a].mode)[0]} Jouer à « ${infoM(f[a].mode)[1]} »</button>`;
+  return T.length<TOURS?'<button type="button" class="jnext" data-ecran="roue">🎡 Relancer la roulette</button>':'<p class="small jctr">🍋 Vous avez joué à vos deux jeux du jour. À demain !</p>';}
 function jeuHTML(){
   const {j,l,dbl,fin}=motsDuJour(),f=etatJ(j),pr=LS.get('vv_jeu_prenom')||'',k=f.r.length,fini=k>=PAR_JOUR,pts=f.r.reduce((a,x)=>a+ptsDe(x),0);
-  const qui=!pr&&(JEU.ecran||JEU.qui),acc=!JEU.ent&&!fin&&!JEU.ecran&&!qui,mots=JEU.ecran!=='roue';   // accueil → 5 mots du jour ou roulette ; le prénom n'est demandé qu'au premier choix
-  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin||JEU.ent||!acc&&!pr?'':(dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, tous les points comptent <b>double</b>.</p>`:'')+(acc?'<p class="small">Chaque jour, deux jeux à faire une fois chacun. Commencez par celui que vous voulez, puis faites l’autre !</p>':mots?`<p class="small">Tapez la traduction en français (les fautes d'orthographe sont pardonnées 😉). 1, 2 ou 3 points selon la difficulté ★.</p>`:''));
-  if(JEU.ent)h+=entHTML()+(JEU.ent.jour===j?suiteJ(f,'roue'):'');
+  const qui=!pr&&(JEU.ecran||JEU.qui),mots=JEU.ecran==='mots'&&tires(f).includes('b'),acc=!JEU.ent&&!fin&&!mots&&!qui;   // accueil = la roulette ; le prénom n'est demandé qu'au premier lancer
+  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin||JEU.ent||!acc&&!pr?'':(dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, tous les points comptent <b>double</b>.</p>`:'')+(acc?'<p class="small">Lancez la roulette <b>deux fois par jour</b> : deux jeux différents, jusqu’à <span class="num">'+MAX_JEU*(dbl?2:1)+'</span> points chacun.</p>':mots?`<p class="small">Tapez la traduction en français (les fautes d'orthographe sont pardonnées 😉). 1, 2 ou 3 points selon la difficulté ★.</p>`:''));
+  if(JEU.ent)h+=entHTML()+(JEU.ent.jour===j?suiteJ(f,JEU.ent.sl||'j'):'');
   else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button>${btnCh()}</div>`;if(JEU.ch)h+=chercheHTML();return h+'</div>';}
-  else if(acc)h+=accueilHTML(f,j,dbl,pts)+piedJ(f,pr);
+  else if(acc)h+=accueilHTML(f,j,dbl)+piedJ(f,pr);
   else if(!pr&&!JEU.autre&&choixJeu().length)h+=retourJ('')+`<p class="small" style="margin:12px 0 0">Qui joue sur ce téléphone ?</p><div class="cadres jqui2">${choixJeu().map(x=>`<span class="jchip"><button type="button" data-jpr="${esc(x)}">${esc(x)}</button><button type="button" class="jx" data-jdel="${esc(x)}" aria-label="Retirer ${esc(x)} de ce téléphone">✕</button></span>`).join('')}<button type="button" data-jpr="">+ Quelqu'un d'autre</button></div>${JEU.msg?`<p class="small jqui">${JEU.msg}</p>`:''}`;
   else if(!pr)h+=retourJ('')+`<p class="small" style="margin:12px 0 0">Pour le classement, sous quel prénom jouez-vous ?</p><form class="jpre" data-form="jPre" autocomplete="off"><input type="text" id="jPre" maxlength="40" placeholder="Votre prénom" autocomplete="given-name" value="${esc(JEU.prenom||'')}"><button type="submit">C'est parti</button></form>`;
-  else if(!mots)h+=retourJ('🎡 La roulette')+carteJour(f,j,dbl)+suiteJ(f,'roue')+piedJ(f,pr);
   else{const prev=JEU.vu&&k>0&&!fini?f.r[k-1]:null;h+=retourJ('📖 Les 5 mots du jour');
     if(!fini){const i=l[k];h+=(prev?prevJ(k,l[k-1],prev):'')+`<div class="jdots" aria-hidden="true">${[0,1,2,3,4].map(x=>`<span class="${x<k?(f.r[x].bon?'ok':'ko'):x===k?'cur':''}"></span>`).join('')}</div><div class="jmot"><span class="small">Mot <span class="num">${k+1}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b>${nivBadge(i,dbl)}</div>`+saisieJ('jRep','jVal','Valider')+(k?'':serieHTML());}
     else{if(JEU.vu)h+=`<div class="jmot"><span class="small">Mot <span class="num">5</span>/<span class="num">5</span></span><b>${esc(MOTS[l[4]][0])}${DIRE(MOTS[l[4]][0])}</b></div>`+resJ(f.r[4],l[4]);
-      h+=`<div class="jbilan"><b>Aujourd'hui : <span class="num">${f.r.filter(x=>x.bon).length}</span>/<span class="num">5</span> · <span class="num">${pts}</span> point${pts>1?'s':''}</b> ${f.r.every(x=>x.bon)?'🏆 Perfetto !':f.r.filter(x=>x.bon).length>=3?'🍋 Bravo !':'Coraggio, à demain !'}<ul>${l.map((i,x)=>`<li class="${f.r[x].bon?'ok':'ko'}">${f.r[x].bon?'✓':'✗'} <i>${esc(MOTS[i][0])}</i> = ${solJ(i)}</li>`).join('')}</ul></div>`+suiteJ(f,'mots')+serieHTML();
-      h+=`${j===JOURB?'<p class="jtimer">🏁 C\'était le dernier jour ! Demain, le podium final.</p>':`<p class="jtimer">⏳ 5 nouveaux mots et un nouveau jeu dans <b id="jTimer" data-j="${j}">${resteJeu()}</b></p>`}`;}
+      h+=`<div class="jbilan"><b>Aujourd'hui : <span class="num">${f.r.filter(x=>x.bon).length}</span>/<span class="num">5</span> · <span class="num">${pts}</span> point${pts>1?'s':''}</b> ${f.r.every(x=>x.bon)?'🏆 Perfetto !':f.r.filter(x=>x.bon).length>=3?'🍋 Bravo !':'Coraggio, à demain !'}<ul>${l.map((i,x)=>`<li class="${f.r[x].bon?'ok':'ko'}">${f.r[x].bon?'✓':'✗'} <i>${esc(MOTS[i][0])}</i> = ${solJ(i)}</li>`).join('')}</ul></div>`+suiteJ(f,'b')+serieHTML();
+      if(tires(f).length>=TOURS)h+=minuitHTML(j);}
     h+=piedJ(f,pr);}
   h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">${JEU.ent?'← Accueil du jeu':'🎯 S\'entraîner'}</button><button type="button" class="btnl" id="jCl" aria-expanded="${JEU.ouvert}">🏆 Classement</button>${btnCh()}</div>`;
   if(JEU.ch)h+=chercheHTML();
@@ -1605,34 +1606,45 @@ function lanceMode(m,th){
   if(m==='theme'&&!th){JEU.ent={mode:'theme'};majJeu();return;}
   const l=m==='envers'?tireMots(suiteN(NB_MAIN,i=>normJ(MOTS[i][0])!==normJ(MOTS[i][1])),10):m==='theme'?tireMots(poolTheme(th),10):m==='chrono'?tireMots(suiteN(NB_MAIN,i=>nivDe(i)<3),200):tireMots(suiteN(NB_BASE),10);
   JEU.ent={mode:m,th,l,k:0,s:0,pr:null};if(m==='chrono')JEU.ent.pret=1;majJeu();if(m==='oreille')diteEnt();}
-// Jeu du jour : chaque joueur lance la roulette une fois par jour. Le résultat est fixé par le faire-part, le prénom et la date :
-// recharger la page ou changer de téléphone redonne le même jeu. En 10 jours, chacun passe une fois par les dix jeux.
-const ROT6=['meles','envers','oreille','theme','chrono','fleches'],ROT10=ROT6.concat('citron','mystere','lettres','intrus'),N10=numJeu('2027-01-03');   // N10 : premier jour à dix jeux ; avant, on garde l'ancien tirage
-const rotDe=n=>n<N10?ROT6:ROT10;
-const modeJour=j=>{const n=numJeu(j),R=rotDe(n),T=R.length,d=T===10?n-N10:n,b=Math.floor(d/T),l=R.slice(),r=mulb(fnv((T===10?'roue10|':'roue|')+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'|'+cleP()+'|'+b));for(let i=T-1;i>0;i--){const k=Math.floor(r()*(i+1));[l[i],l[k]]=[l[k],l[i]];}const m=l[d-b*T];return m==='oreille'&&!PEUT_DIRE?'envers':m;};
+// Jeux du jour : chaque joueur lance la roulette deux fois par jour, pour deux jeux différents. Le résultat est fixé par le faire-part, le prénom et la date :
+// recharger la page ou changer de téléphone redonne les mêmes jeux. En 11 jours, chacun passe deux fois par les onze jeux.
+const ROUE=['mots','meles','envers','oreille','theme','chrono','fleches','citron','mystere','lettres','intrus'],TOURS=2;
+const infoM=m=>m==='mots'?['📖','Les 5 mots du jour']:MODES[m];
+// Partie du jour enregistrée : f.r = les 5 mots, f.j et f.j2 = les autres jeux tirés (mots 6 et 7 du Sheet), f.o = tirages dans l'ordre ('b' = les 5 mots)
+const SLOTS=['j','j2'];
+const tires=f=>{const o=(f.o||[]).slice();if(f.r.length&&!o.includes('b'))o.push('b');SLOTS.forEach(s=>{if(f[s]&&!o.includes(s))o.push(s);});return o;};
+const finiS=(f,s)=>s==='b'?f.r.length>=PAR_JOUR:!!(f[s]&&f[s].fini);
+const toutFini=f=>{const T=tires(f);return T.length>=TOURS&&T.every(s=>finiS(f,s));};
+// Ordre des onze jeux pour le bloc b, puis les deux jeux du jour (le Jour J, les 5 mots du mariage sont toujours dedans)
+const ordreRoue=(p,b)=>{const l=ROUE.slice(),r=mulb(fnv('roue11|'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'|'+p+'|'+b));for(let i=l.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[l[i],l[k]]=[l[k],l[i]];}return l;};
+const suiteRoue=(p,b)=>{const l=ordreRoue(p,b);if(l[0]===ordreRoue(p,b-1)[ROUE.length-1])[l[0],l[1]]=[l[1],l[0]];return l;};
+const pairJour=(j,p)=>{const n=numJeu(j),q=p===undefined?cleP():p,N=ROUE.length,a=[0,1].map(k=>suiteRoue(q,Math.floor((2*n+k)/N))[(2*n+k)%N]);if(j===JOURJ&&!a.includes('mots'))a[1]='mots';return a;};
+function prochainJeu(f,j){const u=tires(f).map(s=>s==='b'?'mots':f[s].mode);return pairJour(j).concat(suiteRoue(cleP(),0)).find(m=>!u.includes(m)&&(m!=='oreille'||PEUT_DIRE));}
 const COUL=['#f3d64a','#8fae5b','#fff6d8','#e59a6b','#6f9440'];
-const roueHTML=x=>{const R=rotDe(numJeu(jourJeu())),a=360/R.length,fond=R.map((_,i)=>`${R.length===6&&i===5?'#f9e9a0':COUL[i%5]} ${i*a}deg ${(i+1)*a}deg`).join(',');return `<div class="jroue"><b>Quel jeu aujourd'hui ?</b><div class="rw"><div class="rd${R.length>6?' dix':''}" id="jDisque" style="background:conic-gradient(from ${-a/2}deg,${fond})">${R.map((m,i)=>`<span style="transform:rotate(${i*a}deg)"><i style="transform:rotate(${-i*a}deg)">${MODES[m][0]}</i></span>`).join('')}</div><span class="rp" aria-hidden="true"></span></div><p class="small jctr" id="jTire" role="status"><span class="num">${MAX_JEU*x}</span> points à gagner, un seul tirage par jour</p><button type="button" id="jRoue">Lancer la roulette</button></div>`;};
-function lanceRoue(){const {j,fin}=motsDuJour(),f=etatJ(j);if(fin||f.j||JEU.tourne)return;const m=modeJour(j),R=rotDe(numJeu(j)),d=$('jDisque'),doux=matchMedia('(prefers-reduced-motion:reduce)').matches,pr=cleP();JEU.tourne=1;$('jRoue').disabled=true;
+const roueHTML=(x,f)=>{const R=ROUE,a=360/R.length,T=tires(f),u=T.map(s=>s==='b'?'mots':f[s].mode),fond=R.map((_,i)=>`${i===10?'#fff6d8':COUL[i%5]} ${i*a}deg ${(i+1)*a}deg`).join(',');return `<div class="jroue"><b>${T.length?'Et votre deuxième jeu ?':'Quel jeu aujourd\'hui ?'}</b><div class="rw"><div class="rd dix" id="jDisque" style="background:conic-gradient(from ${-a/2}deg,${fond})">${R.map((m,i)=>`<span style="transform:rotate(${i*a}deg)"${u.includes(m)?' class="fait"':''}><i style="transform:rotate(${-i*a}deg)">${infoM(m)[0]}</i></span>`).join('')}</div><span class="rp" aria-hidden="true"></span></div><p class="small jctr" id="jTire" role="status">Tirage <span class="num">${T.length+1}</span>/<span class="num">${TOURS}</span> · <span class="num">${MAX_JEU*x}</span> points à gagner</p><button type="button" id="jRoue">${T.length?'Relancer la roulette':'Lancer la roulette'}</button></div>`;};
+function lanceRoue(){const {j,fin}=motsDuJour(),f=etatJ(j);if(fin||JEU.tourne||tires(f).length>=TOURS)return;if(!cleP()){JEU.ecran='nom';majJeu();const i=$('jPre');i&&i.focus();return;}
+  const m=prochainJeu(f,j),R=ROUE,d=$('jDisque'),doux=matchMedia('(prefers-reduced-motion:reduce)').matches,pr=cleP();JEU.tourne=1;$('jRoue').disabled=true;
   d.style.transition=doux?'none':'transform 3.6s cubic-bezier(.12,.7,.1,1)';d.style.transform='rotate('+(1800-R.indexOf(m)*360/R.length+Math.round((Math.random()-.5)*216/R.length))+'deg)';
-  setTimeout(()=>{$('jTire')&&($('jTire').innerHTML='🎉 <b>'+MODES[m][1]+' !</b>');setTimeout(()=>{JEU.tourne=0;if(pr===cleP()&&j===jourJeu()){const g=etatJ(j);if(!g.j){g.j=creeJour(j,m);LS.set(cleJ(j),JSON.stringify(g));}}majJeu();},doux?0:900);},doux?0:3700);}
+  setTimeout(()=>{$('jTire')&&($('jTire').innerHTML='🎉 <b>'+infoM(m)[1]+' !</b>');setTimeout(()=>{JEU.tourne=0;if(pr===cleP()&&j===jourJeu()){const g=etatJ(j);if(tires(g).length<TOURS&&prochainJeu(g,j)===m){const s=m==='mots'?'b':g.j?'j2':'j',o=tires(g);if(s!=='b')g[s]=creeJour(j,m,s);g.o=o.concat(s);LS.set(cleJ(j),JSON.stringify(g));}}majJeu();const c=$('jeu');c&&c.scrollIntoView({block:'start',behavior:doux?'auto':'smooth'});},doux?0:900);},doux?0:3700);}
 const themeJour=j=>Object.keys(THEMES)[Math.floor(numJeu(j)/6)%4];
-const ptsJ=f=>f&&f.j?(f.j.pts||0)*(f.j.jour===JOURJ?2:1):0;
+const ptsJ=f=>SLOTS.reduce((t,s)=>t+(f&&f[s]?(f[s].pts||0)*(f[s].jour===JOURJ?2:1):0),0);
 const aEnvoyer=J=>!!J&&(J.env===undefined?!!(J.pts||J.fini):J.pts>J.env)&&(J.mode!=='chrono'||!!J.fini);
-function creeJour(j,mode){const avant=ALEA,S=new Set(),L=motsDuJour().l,I=indexM();L.forEach(i=>I.forEach((m,k)=>{if(m.it===I[i].it)S.add(k);}));
-  ALEA=mulb(fnv('jeu|'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'|'+cleP()+'|'+j));
-  try{const E={mode,jour:j,k:0,s:0,pts:0,pr:null},t=(p,n)=>melange(p.filter(i=>!S.has(i))).slice(0,n);
+function creeJour(j,mode,sl){const avant=ALEA,S=new Set(),I=indexM(),f=etatJ(j),A=f[sl==='j2'?'j':'j2'],L=motsDuJour().l.concat(!A?[]:A.g?A.g.w.map(x=>x.i).filter(i=>i>=0):A.mode==='chrono'?[]:A.l||[]);   // jamais les mots de l'autre jeu du jour
+  L.forEach(i=>I.forEach((m,k)=>{if(m.it===I[i].it)S.add(k);}));
+  ALEA=mulb(fnv('jeu|'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'|'+cleP()+'|'+j+(sl==='j2'?'|2':'')));
+  try{const E={mode,sl,jour:j,k:0,s:0,pts:0,pr:null},t=(p,n)=>melange(p.filter(i=>!S.has(i))).slice(0,n);
     if(JEUX4.includes(mode))nouveau4(E,t,new Set(L.map(i=>I[i].it)));else if(mode==='meles')E.g=grilleMm(5,S);else if(mode==='fleches'){E.g=grilleMf(5,7,S);E.cur=0;}
     else if(mode==='chrono'){E.l=t(suiteN(NB_MAIN,i=>nivDe(i)<3),200);E.pret=1;}
     else{if(mode==='theme')E.th=themeJour(j);E.l=t(mode==='theme'?poolTheme(E.th):suiteN(NB_MAIN,i=>nivDe(i)<3&&normJ(MOTS[i][0])!==normJ(MOTS[i][1])),5);}
     return E;}finally{ALEA=avant;}}
-function ouvreJour(){const {j,fin}=motsDuJour();if(fin)return;const f=etatJ(j);if(!f.j||f.j.recu)return;JEU.ent=f.j;JEU.ent.ouvert=1;if(JEU.ent.fin&&!JEU.ent.fini&&Date.now()>=JEU.ent.fin){finChrono();return;}sauveG();majJeu();diteEnt();}
+function ouvreJour(s){const {j,fin}=motsDuJour();if(fin)return;if(s==='b'){JEU.ent=null;JEU.ecran='mots';JEU.vu=0;majJeu();const r=$('jRep');r&&r.focus();return;}const f=etatJ(j);if(!f[s]||f[s].recu)return;JEU.ecran=null;JEU.ent=f[s];JEU.ent.sl=s;JEU.ent.ouvert=1;if(JEU.ent.fin&&!JEU.ent.fini&&Date.now()>=JEU.ent.fin){finChrono();return;}sauveG();majJeu();diteEnt();}
 // Points de la partie en cours, enregistrés sur le téléphone puis envoyés
 function compteJour(E){if(JEUX4.includes(E.mode)){compte4(E);return;}const W=E.g&&E.g.w;if(W){E.pts=2*W.filter(x=>x.ok&&!x.vu).length;if(W.every(x=>x.ok))E.fini=1;}else if(E.mode==='chrono')E.pts=Math.min(MAX_JEU,E.s);else{E.pts=2*E.s;if(E.k>=E.l.length)E.fini=1;}}
-function inscrireJour(pr,j){const f=etatJ(j),J=f.j;if(!aEnvoyer(J)||JEU.envoi)return;const p=J.pts||0;JEU.envoi=1;
-  return appelJeu({prenom:pr,jour:j,mot:MOT_JEU,bon:p>0,pts:p,avant:J.env||0}).then(d=>{const g=etatJ(j);if(g.j){g.j.env=Math.max(p,g.j.env||0);LS.set(cleJ(j),JSON.stringify(g));if(JEU.ent&&JEU.ent.jour===j)JEU.ent.env=g.j.env;}
+function inscrireJour(pr,j){const f=etatJ(j),s=SLOTS.find(s=>aEnvoyer(f[s]));if(!s||JEU.envoi)return;const J=f[s],p=J.pts||0;JEU.envoi=1;
+  return appelJeu({prenom:pr,jour:j,mot:MOT_JEU+SLOTS.indexOf(s),bon:p>0,pts:p,avant:J.env||0}).then(d=>{const g=etatJ(j);if(g[s]){g[s].env=Math.max(p,g[s].env||0);LS.set(cleJ(j),JSON.stringify(g));if(JEU.ent&&JEU.ent.jour===j&&(JEU.ent.sl||'j')===s)JEU.ent.env=g[s].env;}
     if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;JEU.envoi=0;return inscrireJour(pr,j);},e=>{JEU.envoi=0;throw e;});}
-function carteJour(f,j,dbl){const J=f.j;if(!J)return roueHTML(dbl?2:1);const m=J.mode,M=MODES[m],t=m==='theme'?' · '+THEMES[themeJour(j)][1]:'',x=dbl?2:1;
-  return `<div class="jdj"><span class="jdji" aria-hidden="true">${M[0]}</span><div><small>Le jeu du jour</small><b>${M[1]}${t}</b><small>${J.fini||J.pts?`${J.fini?'✓ ':''}<span class="num">${J.pts*x}</span>/<span class="num">${MAX_JEU*x}</span> points${J.fini?' · à demain !':''}`:`<span class="num">${MAX_JEU*x}</span> points à gagner`}</small></div>${J.recu?'':`<button type="button" id="jJour"${J.fini?' class="ghost"':''}>${J.fini?'Revoir':J.ouvert?'Continuer':'Jouer'}</button>`}</div>`;}
+function carteJour(f,s,j,dbl){const x=dbl?2:1,b=s==='b',J=b?{mode:'mots',pts:f.r.reduce((a,y)=>a+ptsDe(y),0)/x,fini:finiS(f,'b'),ouvert:f.r.length}:f[s];if(!J)return '';const M=infoM(J.mode),t=J.mode==='theme'&&J.th?' · '+THEMES[J.th][1]:'';
+  return `<div class="jdj"><span class="jdji" aria-hidden="true">${M[0]}</span><div><small>Jeu <span class="num">${tires(f).indexOf(s)+1}</span>/<span class="num">${TOURS}</span></small><b>${M[1]}${t}</b><small>${J.fini||J.pts?`${J.fini?'✓ ':''}<span class="num">${J.pts*x}</span>/<span class="num">${MAX_JEU*x}</span> points`:`<span class="num">${MAX_JEU*x}</span> points à gagner`}</small></div>${J.recu?'':`<button type="button" data-jour="${s}"${J.fini?' class="ghost"':''}>${J.fini?'Revoir':J.ouvert?'Continuer':'Jouer'}</button>`}</div>`;}
 const diteEnt=()=>{const E=JEU.ent;if(E&&E.mode==='oreille'&&E.l&&E.k<E.l.length)dire(MOTS[E.l[E.k]][0]);};
 // Réponse en italien : tous les mots du jeu qui ont cette traduction sont acceptés, petites fautes comprises, mais pas un autre mot italien (sposa / sposo)
 function bonneIt(i,rep){const r=sansArtIt(normJ(rep));if(!r)return false;const I=indexM(),f=I[i].fr[0],C=new Set();I.forEach((m,k)=>{if(k===i||m.fr.includes(f))C.add(m.it);});
@@ -1673,7 +1685,7 @@ function grilleMm(nb,X){const I=indexM(),S=new Set([...(X||mCaches())].map(i=>I[
     for(let e=0;e<80;e++){const [dr,dc]=[[0,1],[1,0],[1,1],[-1,1]][Math.floor(ALEA()*4)],r=Math.floor(ALEA()*MMN),c=Math.floor(ALEA()*MMN),R=r+dr*(m.length-1),C=c+dc*(m.length-1);if(R<0||R>=MMN||C>=MMN)continue;
       const p=[...m].map((_,k)=>(r+dr*k)*MMN+c+dc*k);if(p.some((x,k)=>g[x]&&g[x]!==m[k]))continue;p.forEach((x,k)=>{g[x]=m[k];});w.push({it,fr,p,ok:0});break;}}
   return {g:g.map(x=>x||'AEIOUAEIORSTNLCMPDGBVF'[Math.floor(ALEA()*22)]),w};}
-const sauveG=()=>{const E=JEU.ent;if(!E)return;if(E.jour){compteJour(E);const f=etatJ(E.jour);f.j=E;LS.set(cleJ(E.jour),JSON.stringify(f));if(E.jour===jourJeu())inscrireJeu();return;}if(E.g)LS.set(cleL(E.mode),JSON.stringify(E.g));};
+const sauveG=()=>{const E=JEU.ent;if(!E)return;if(E.jour){compteJour(E);const f=etatJ(E.jour);f[E.sl||'j']=E;LS.set(cleJ(E.jour),JSON.stringify(f));if(E.jour===jourJeu())inscrireJeu();return;}if(E.g)LS.set(cleL(E.mode),JSON.stringify(E.g));};
 function melesHTML(G){const ok=new Set();G.w.forEach(x=>{if(x.ok)x.p.forEach(k=>ok.add(k));});const n=G.w.filter(x=>x.ok).length,fini=n===G.w.length;
   return `<p class="small" style="margin:6px 0 0">${fini?'🍋 <b>Bravissimo !</b> Vous avez tout trouvé.':'Glissez le doigt sur un mot, ou touchez sa première puis sa dernière lettre. Trouvés : <b><span class="num">'+n+'</span>/<span class="num">'+G.w.length+'</span></b>'}</p><div class="mmg" id="mmG">${G.g.map((x,k)=>`<span data-k="${k}" class="${ok.has(k)?'ok':''}${MMS.att===k?' sel':''}">${x}</span>`).join('')}</div>`+
     `<ul class="mml">${G.w.map(x=>`<li${x.ok?' class="ok"':''}>${x.ok?x.vu?'👀 ':'✓ ':''}<i lang="it">${esc(x.it)}</i>${x.ok?DIRE(x.it)+`<small>${esc(x.fr)}</small>`:''}</li>`).join('')}</ul>`+(fini?'':'<p class="small jctr"><span role="button" tabindex="0" class="lien" id="mmAide">Montrez-moi un mot'+(JEU.ent.jour?' (0 point)':'')+'</span></p>')+(JEU.ent.jour?'':`<button type="button" id="jNouv"${fini?'':' class="ghost"'}>Nouvelle grille</button>`);}
@@ -1803,9 +1815,9 @@ document.addEventListener('keydown',e=>{const E=JEU.ent;if(!E||!/citron|mystere/
   if(/^[a-z]$/i.test(e.key))toucheJ(e.key.toUpperCase());else if(E.mode==='mystere'&&e.key==='Backspace'){e.preventDefault();toucheJ('<');}else if(E.mode==='mystere'&&e.key==='Enter'&&(e.target.tagName!=='BUTTON'||e.target.dataset.kb)){e.preventDefault();toucheJ('!');}});
 // Touchers dans les mini-jeux ; renvoie vrai si le toucher a été traité
 function clicMode(t){const E=JEU.ent,b=t.closest('[data-mode]'),th=t.closest('[data-theme-jeu]');
-  if(t.id==='jRoue'){lanceRoue();return true;}if(t.closest('#jJour')){ouvreJour();return true;}if(b){lanceMode(b.dataset.mode);return true;}if(th){lanceMode('theme',th.dataset.themeJeu);return true;}if(!E)return false;if(clic4(t,E))return true;
+  if(t.id==='jRoue'){lanceRoue();return true;}const dj=t.closest('[data-jour]');if(dj){ouvreJour(dj.dataset.jour);return true;}if(b){lanceMode(b.dataset.mode);return true;}if(th){lanceMode('theme',th.dataset.themeJeu);return true;}if(!E)return false;if(clic4(t,E))return true;
   if(t.id==='jMenu'){JEU.ent=E.jour?null:{mode:'menu'};majJeu();return true;}
-  if(t.id==='jSourd'){JEU.ent=creeJour(E.jour,'envers');sauveG();majJeu();return true;}
+  if(t.id==='jSourd'){const f=etatJ(E.jour),s=E.sl||'j',o=f[s==='j'?'j2':'j'];JEU.ent=creeJour(E.jour,o&&o.mode==='envers'?'theme':'envers',s);JEU.ent.ouvert=1;sauveG();majJeu();return true;}
   if(t.id==='jReec'){diteEnt();return true;}
   if(t.id==='jGo'){delete E.pret;E.fin=Date.now()+DUREE*1000;if(E.jour)sauveG();majJeu();const r=$('jEntRep');r&&r.focus();return true;}
   if(t.id==='jNouv'){LS.set(cleL(E.mode),'');MMS.att=null;lanceMode(E.mode);return true;}
@@ -1831,7 +1843,8 @@ function recupJeu(pr){const X=window.JEUCTX||{};if(!X.live||!pr)return Promise.r
     const A=Array.isArray(d.aujourdhui)?d.aujourdhui:[],f=etatJ(j);
     if(A.length>f.r.length){const r=[];A.sort((a,b)=>a.mot-b.mot).forEach(x=>{r[x.mot-1]={rep:'(déjà joué)',bon:!!x.bon,pts:x.bon||1,env:1};});
       if(!r.some(x=>!x)&&r.length===A.length){f.r=r;LS.set(cleJ(j),JSON.stringify(f));JEU.msg='✓ Partie du jour retrouvée.';chg=1;}}
-    if(typeof d.jeuDuJour==='number'){const f=etatJ(j),p=d.jeuDuJour,m=modeJour(j);if(!f.j&&(p>=MAX_JEU||!/meles|fleches/.test(m))){f.j={mode:m,jour:j,pts:p,env:p,fini:1,recu:1};LS.set(cleJ(j),JSON.stringify(f));chg=1;}}   // grille commencée ailleurs : on peut la reprendre, le meilleur score est gardé
+    SLOTS.forEach((s,x)=>{const p=d[x?'jeuDuJour2':'jeuDuJour'],f=etatJ(j);if(typeof p!=='number'||f[s])return;const m=pairJour(j).filter(y=>y!=='mots')[x]||'envers';   // grille commencée ailleurs : on peut la reprendre, le meilleur score est gardé
+      if(p>=MAX_JEU||!/meles|fleches/.test(m)){f[s]={mode:m,sl:s,jour:j,pts:p,env:p,fini:1,recu:1};LS.set(cleJ(j),JSON.stringify(f));chg=1;}});
     if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;chg=1;}if(d.classement)JEU.cl=d.classement;if(chg)majJeu();}).catch(()=>{});}
 // À l'ouverture : si le téléphone a oublié le prénom, on le retrouve (un seul joueur sur ce faire-part) ou on propose de le choisir d'un toucher
 // Prénoms proposés : ceux qui ont déjà joué avec ce faire-part + les personnes inscrites dans le questionnaire
@@ -1857,8 +1870,8 @@ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest(
 function motsCaches(){const {j,n,fin}=motsDuJour(),S=new Set();if(fin)return S;const H=new Set();
   const c=String((window.JEUCTX||{}).code||'demo').toLowerCase();let T=[];try{T=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}
   new Set(T.concat(LS.get('vv_jeu_prenom')||'').map(x=>normJ(x).trim().replace(/ /g,'-'))).forEach(p=>{if(!p)return;let k=0;
-    try{const f=JSON.parse(LS.get('vv_jeu_'+c+'_'+p+'_'+j)||'{}'),J=f.j;k=(f.r||[]).length;
-      if(J&&!J.fini)(J.g?J.g.w.filter(x=>!x.ok&&x.i>=0).map(x=>x.i):J.mode==='chrono'?[]:(J.l||[]).slice(J.k)).forEach(i=>H.add(INDEXM[i].it));}catch(e){}
+    try{const f=JSON.parse(LS.get('vv_jeu_'+c+'_'+p+'_'+j)||'{}');k=(f.r||[]).length;if(f.r&&tires(f).length>=TOURS&&!tires(f).includes('b'))k=9;   // les 5 mots ne sont pas sortis aujourd'hui : rien à cacher
+      for(const J of SLOTS.map(s=>f[s]))if(J&&!J.fini)(J.g?J.g.w.filter(x=>!x.ok&&x.i>=0).map(x=>x.i):J.mode==='chrono'?[]:(J.l||[]).slice(J.k)).forEach(i=>H.add(INDEXM[i].it));}catch(e){}
     (j===JOURJ||n<N0?motsDuJour().l:tirageJour(c+'|'+p,n)).slice(k).forEach(i=>H.add(INDEXM[i].it));});
   INDEXM.forEach((m,i)=>{if(H.has(m.it))S.add(i);});return S;}
 const sansArtIt=t=>t.trim().replace(/^(il|lo|la|i|gli|le|l|un|uno|una) (?=.)/,'');
@@ -1896,9 +1909,9 @@ function podiumHTML(){if(!JEU.cl&&!JEU.chg){JEU.chg=1;appelJeu().then(d=>{JEU.cl
   return h+'</div>';}
 function appelJeu(extra){const X=window.JEUCTX||{};
   if(!X.live)return new Promise(k=>setTimeout(()=>{const c=JSON.parse(JSON.stringify(DEMO_CL));if(extra&&extra.prenom&&X.type!=='chef'){const g=X.type==='brunch'?'brunch':'mariage',m=c[g].find(x=>x.toi&&x.prenom.toLowerCase()===extra.prenom.toLowerCase());
-    if(m){m.points+=extra.mot===MOT_JEU?extra.pts-(extra.avant||0):extra.bon?(extra.pts||1):0;m.joues++;}else c[g].push({prenom:extra.prenom,points:extra.bon?(extra.pts||1):0,joues:1,toi:true});c[g].sort((a,b)=>b.points-a.points||a.joues-b.joues);}DEMO_CL.mariage=c.mariage;DEMO_CL.brunch=c.brunch;k({ok:true,classement:filtreCl(c)});},350));
+    if(m){m.points+=extra.mot>=MOT_JEU?extra.pts-(extra.avant||0):extra.bon?(extra.pts||1):0;m.joues++;}else c[g].push({prenom:extra.prenom,points:extra.bon?(extra.pts||1):0,joues:1,toi:true});c[g].sort((a,b)=>b.points-a.points||a.joues-b.joues);}DEMO_CL.mariage=c.mariage;DEMO_CL.brunch=c.brunch;k({ok:true,classement:filtreCl(c)});},350));
   return api(Object.assign({action:'jeu',id:X.code},extra||{})).then(d=>{if(d&&d.erreur)throw new Error(d.message);return d;});}
-function inscrireJeu(){const pr=LS.get('vv_jeu_prenom')||'';if(!pr)return;const {j}=motsDuJour(),f=etatJ(j),att=f.r.map((x,k)=>[x,k]).filter(([x])=>!x.env);if(!att.length&&!aEnvoyer(f.j))return;
+function inscrireJeu(){const pr=LS.get('vv_jeu_prenom')||'';if(!pr)return;const {j}=motsDuJour(),f=etatJ(j),att=f.r.map((x,k)=>[x,k]).filter(([x])=>!x.env);if(!att.length&&!SLOTS.some(s=>aEnvoyer(f[s])))return;
   JEU.msg='';att.reduce((p0,[x,k])=>p0.then(()=>appelJeu({prenom:pr,jour:j,mot:k+1,bon:!!x.bon,pts:x.pts||1}).then(d=>{const g=etatJ(j);if(g.r[k])g.r[k].env=1;LS.set(cleJ(j),JSON.stringify(g));if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;})),Promise.resolve()).then(()=>inscrireJour(pr,j))
     .then(()=>{JEU.msg='';majJeu();}).catch(err=>{JEU.msg="Point pas encore inscrit ("+esc((err&&err.message)||err)+").";majJeu();});}
 document.addEventListener('submit',e=>{const fo=e.target;if(!fo.dataset||!fo.dataset.form)return;e.preventDefault();const v=$(fo.dataset.form).value.trim();if(!v){$(fo.dataset.form).focus();return;}
@@ -1910,7 +1923,7 @@ document.addEventListener('submit',e=>{const fo=e.target;if(!fo.dataset||!fo.dat
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#jeu'))return;
   if(t.id==='jPasse'&&JEU.ent){repEnt('');return;}
   if(t.id==='jEnt'||t.id==='jEnc'){if(t.id==='jEnc')lanceMode(JEU.ent.mode,JEU.ent.th);else{if(JEU.ent){JEU.ent=null;JEU.ecran=null;}else JEU.ent={mode:'menu'};majJeu();}return;}
-  const ec=t.closest('[data-ecran]');if(ec){JEU.ent=null;JEU.ecran=ec.dataset.ecran;JEU.vu=0;majJeu();return;}
+  const ec=t.closest('[data-ecran]');if(ec){JEU.ent=null;JEU.ecran=ec.dataset.ecran==='mots'?'mots':null;JEU.vu=0;majJeu();return;}
   if(t.id==='jAcc'){JEU.ecran=null;JEU.qui=0;JEU.autre=0;majJeu();return;}
   if(clicMode(t))return;
   if(t.id==='jNext'){JEU.vu=0;majJeu();const r=$('jRep');r&&r.focus();return;}
@@ -1998,7 +2011,7 @@ const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
-const CODE_ATTENDU='2027-01-02a';   // à changer en même temps que VERSION_CODE dans Code.gs
+const CODE_ATTENDU='2027-01-02b';   // à changer en même temps que VERSION_CODE dans Code.gs
 function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
   const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
   const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);
