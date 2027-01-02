@@ -297,7 +297,7 @@ body.noscroll{overflow:hidden}
 .jst li{position:relative;padding-right:56px}.jst .supb{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}.jst .supb.sur{right:8px}
 .jqui2 .jchip{display:flex;flex:1 1 40%;gap:0}.jqui2 .jchip button[data-jpr]{flex:1;border-radius:999px 0 0 999px}.jqui2 .jx{flex:none!important;width:40px;padding:0!important;border-radius:0 999px 999px 0!important;border-left:0!important;font-size:13px!important;color:var(--mute)!important}
 .jniv{display:block;margin-top:4px;font:500 13px Jost,sans-serif;color:var(--mute)}.jniv.n1{color:#4d8b2a}.jniv.n2{color:#b5841d}.jniv.n3{color:#b3412e}
-.jserie{text-align:center;margin:10px 0 0!important;color:#b5651d}.jjj{margin:6px 0 0!important;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#f3d64a 25%,var(--card));font-size:15px}
+.jserie{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,#c9a227 60%,transparent);font-size:15px}.jserie summary{cursor:pointer;text-align:center;list-style:none}.jserie summary::-webkit-details-marker{display:none}.jserie summary b{color:var(--green)}.jserie summary small{display:block;color:var(--mute);font-size:14px}.jserie summary small::after{content:'\a0▾'}.jserie[open] summary small::after{content:'\a0▴'}.jbp{display:flex;gap:3px;margin:10px 0 0}.jbp i{flex:1;height:12px;border-radius:4px;background:color-mix(in srgb,var(--mute) 28%,transparent)}.jbp .ok{background:linear-gradient(#f3d64a,#d9a520)}.jbp .auj{background:color-mix(in srgb,#f3d64a 35%,transparent);box-shadow:inset 0 0 0 1.5px #d9a520}.jbl{display:block;position:relative;height:22px;font-size:14px;color:var(--mute)}.jbl span{position:absolute;top:2px;transform:translateX(-50%);white-space:nowrap}.jbl>span:last-child{left:auto!important;right:0;transform:none}.jbl span span{position:static;transform:none}.jbl .ok{color:var(--green);font-weight:600}.jserie p{margin:8px 0 0!important}.jserie ul{margin:6px 0 0;padding-left:20px}.jjj{margin:6px 0 0!important;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#f3d64a 25%,var(--card));font-size:15px}
 .tabs .dot{display:inline-block;width:8px;height:8px;margin:0 0 0 4px;border-radius:50%;background:#e8b931;vertical-align:top;box-shadow:0 0 0 2px var(--card)}
 .jfin{text-align:center;margin-top:12px}.jfint{font:600 24px/1.2 "Cormorant Garamond",serif;color:var(--green);margin:0!important}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:14px 0 4px}.pm{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px}.pm b{font-size:15px;word-break:break-word}.pm small{color:var(--mute)}.pmm{font-size:28px}
@@ -1519,11 +1519,21 @@ const nivDe=i=>i>=NB_BASE?2:(+NIV[i]||2);
 const ptsDe=x=>x.bon?(x.pts||1)*(x.dbl?2:1):0;
 const NIVTXT=['','facile','moyen','difficile'];
 const nivBadge=(i,dbl)=>{const n=nivDe(i),p=n*(dbl?2:1);return `<span class="jniv n${n}">${'★'.repeat(n)} ${NIVTXT[n]} · <span class="num">${p}</span> pt${p>1?'s':''}</span>`;};
-// 2. Série : jours d'affilée où l'on a joué (sur ce téléphone)
-function serieJeu(){const d=NOWP();d.setHours(12,0,0,0);const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  const joue=x=>{const e=etatJ(x);return e.r.length||SLOTS.some(s=>e[s]&&(e[s].pts||e[s].fini));};
-  if(!joue(f(d)))d.setDate(d.getDate()-1);let n=0;while(n<400&&joue(f(d))){n++;d.setDate(d.getDate()-1);}return n;}
-const serieHTML=()=>{const n=serieJeu();return n>=2?`<p class="jserie">🔥 <b><span class="num">${n}</span> jours d'affilée</b>${n>=7?' · Fantastico !':''}</p>`:'';};
+// 2. Coefficient de régularité : plus on joue de jours de suite, plus les points du jour comptent. Calculé par Code.gs (mêmes paliers) ; ici, seulement pour l'aperçu.
+const PALIERS=[[0,1],[3,1.2],[7,1.5],[14,2]];
+const palier=n=>{let k=0;PALIERS.forEach((p,i)=>{if(n>=p[0])k=i;});return k;};
+// n = jours de suite avant aujourd'hui ; un jour manqué fait descendre d'un seul palier
+function coefLocal(){const d=NOWP();d.setHours(12,0,0,0);const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),joue=j=>{const e=etatJ(j);return tires(e).some(s=>finiS(e,s));};
+  const auj=f(d);d.setDate(d.getDate()-150);let n=0;for(let j=f(d);j<auj;d.setDate(d.getDate()+1),j=f(d))n=joue(j)?n+1:PALIERS[Math.max(0,palier(n)-1)][0];
+  return {jour:auj,serie:n,joue:joue(auj),c:auj===JOURJ?1:PALIERS[palier(n+1)][1]};}
+function coefJour(){if(!(window.JEUCTX||{}).live)return coefLocal();const c=JEU.coef&&JEU.coef[cleP()];return c&&c.jour===jourJeu()?c:null;}
+const fx=c=>`×\u00a0<span class="num">${String(c).replace('.',',')}</span>`;
+// Barre : une case par jour de série, avec les paliers dessous ; la case du jour reste claire tant qu'aucun jeu n'est fini
+function serieHTML(){const j=jourJeu(),C=coefJour();if(!C||!cleP()||j>=JOURJ)return '';const k=C.serie+1,S=PALIERS[palier(k)+1],r=S?S[0]-k:0,M=PALIERS[PALIERS.length-1][0],nb=x=>`<span class="num">${x}</span>`;
+  const barre=`<span class="jbp" role="img" aria-label="Jour ${k} de la série, ${r?`prochain palier dans ${r} jour${r>1?'s':''}`:'palier maximum'}">${Array.from({length:M},(_,x)=>`<i class="${x<C.serie||x===k-1&&C.joue?'ok':x===k-1?'auj':''}"></i>`).join('')}</span><span class="jbl" aria-hidden="true">${PALIERS.slice(1).map(p=>`<span class="${k>=p[0]?'ok':''}" style="left:${(p[0]-.5)/M*100}%">${fx(p[1])}</span>`).join('')}</span>`;
+  return `<details class="jserie"${JEU.serieO?' open':''}><summary>🔥 <b>Jour ${nb(k)} de série · points ${fx(C.c)}</b>${barre}<small>${C.c<PALIERS[palier(k)][1]?'Les coefficients commencent demain':S?`${fx(S[1])} dans ${nb(r)}&nbsp;jour${r>1?'s':''}`:'C’est le maximum, fantastico !'}<br>${C.joue?'✓ Aujourd’hui est compté':'Finissez un jeu pour valider ce jour'}</small></summary><p>Plus vous jouez de jours de suite, plus vos points du jour comptent :</p><ul>${PALIERS.slice(1).map(p=>`<li>à partir du ${nb(p[0])}<sup>e</sup> jour : <b>${fx(p[1])}</b></li>`).join('')}</ul><p>Un jour compte dès que vous finissez un des deux jeux. Si vous manquez un jour, vous descendez d’un seul palier.</p></details>`;}
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('jserie'))JEU.serieO=e.target.open;},true);
+const noteCoef=d=>{if(d&&d.coef){JEU.coef=JEU.coef||{};JEU.coef[cleP()]=d.coef;}};
 // 3. Pastille sur l'onglet tant que les deux jeux du jour ne sont pas finis
 function pastille(){const t=$('tJ');if(!t)return;const {j,fin}=motsDuJour(),f=etatJ(j),a=!fin&&!toutFini(f);let d=t.querySelector('.dot');
   if(a&&!d)t.insertAdjacentHTML('beforeend','<span class="dot" aria-label="(à jouer)"></span>');else if(!a&&d)d.remove();}
@@ -1532,7 +1542,7 @@ const cleP=()=>normJ(LS.get('vv_jeu_prenom')||'').trim().replace(/ /g,'-');
 // une partie par personne (téléphone partagé) : la clé contient le prénom
 const cleJ=j=>'vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'_'+cleP()+'_'+j;
 function totalLocal(){const pre='vv_jeu_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'_'+cleP()+'_';let t=0;
-  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf(pre)===0&&/\d{4}-\d\d-\d\d$/.test(k)){const f=JSON.parse(localStorage.getItem(k)||'{}');(f.r||[]).forEach(x=>{t+=ptsDe(x);});t+=ptsJ(f);}}}catch(e){}return t;}
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf(pre)===0&&/\d{4}-\d\d-\d\d$/.test(k)){const f=JSON.parse(localStorage.getItem(k)||'{}');const p=(f.r||[]).reduce((a,x)=>a+ptsDe(x),0)+ptsJ(f),C=k.slice(-10)===jourJeu()?coefJour():null;t+=Math.round(p*(C?C.c*10:10)/10);}}}catch(e){}return t;}
 const totalJeu=()=>{const s=JEU.total&&JEU.total[cleP()];return Math.max(typeof s==='number'?s:0,totalLocal());};
 function setJoueur(v){JEU.qui=0;if(JEU.ecran==='nom')JEU.ecran=null;LS.set('vv_jeu_prenom',v);try{const M=JSON.parse(LS.get('vv_jeu_masques')||'[]');LS.set('vv_jeu_masques',JSON.stringify(M.filter(x=>normJ(x)!==normJ(v))));}catch(e){}let L=[];try{L=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}if(v&&!L.some(x=>normJ(x)===normJ(v))){L.push(v);LS.set('vv_jeu_joueurs',JSON.stringify(L.slice(-8)));}}
 // Réponse tapée : on tolère majuscules, accents, articles, tirets et fautes de frappe
@@ -1556,7 +1566,7 @@ function piedJ(f,pr){let h='';if(!pr)return h;
 const retourJ=t=>`<p class="jmh"><b>${t}</b><span role="button" tabindex="0" class="lien" id="jAcc">← Retour</span></p>`;
 // Accueil : les jeux déjà tirés aujourd'hui, puis la roulette tant qu'il reste un tirage
 function accueilHTML(f,j,dbl){const T=tires(f);
-  return T.map(s=>carteJour(f,s,j,dbl)).join('')+(T.length<TOURS?roueHTML(dbl?2:1,f):'')+(toutFini(f)?'<p class="small jctr">🍋 Vous avez joué à vos deux jeux du jour. À demain !</p>':'')+(T.length>=TOURS?minuitHTML(j):'')+serieHTML();}
+  return serieHTML()+T.map(s=>carteJour(f,s,j,dbl)).join('')+(T.length<TOURS?roueHTML(dbl?2:1,f):'')+(toutFini(f)?'<p class="small jctr">🍋 Vous avez joué à vos deux jeux du jour. À demain !</p>':'')+(T.length>=TOURS?minuitHTML(j):'');}
 const minuitHTML=j=>j===JOURB?'<p class="jtimer">🏁 C\'était le dernier jour ! Demain, le podium final.</p>':`<p class="jtimer">⏳ Deux nouveaux tirages dans <b id="jTimer" data-j="${j}">${resteJeu()}</b></p>`;
 // Un jeu fini : on propose la suite, à faire le même jour
 function suiteJ(f,ici){if(!finiS(f,ici))return '';const T=tires(f),a=T.find(s=>!finiS(f,s));
@@ -1629,7 +1639,7 @@ function lanceRoue(){const {j,fin}=motsDuJour(),f=etatJ(j);if(fin||JEU.tourne||t
   setTimeout(()=>{$('jTire')&&($('jTire').innerHTML='🎉 <b>'+infoM(m)[1]+' !</b>');setTimeout(()=>{JEU.tourne=0;if(pr===cleP()&&j===jourJeu()){const g=etatJ(j);if(tires(g).length<TOURS&&prochainJeu(g,j)===m){const s=m==='mots'?'b':g.j?'j2':'j',o=tires(g);if(s!=='b')g[s]=creeJour(j,m,s);g.o=o.concat(s);LS.set(cleJ(j),JSON.stringify(g));}}majJeu();const c=$('jeu');c&&c.scrollIntoView({block:'start',behavior:doux?'auto':'smooth'});},doux?0:900);},doux?0:3700);}
 const themeJour=j=>Object.keys(THEMES)[Math.floor(numJeu(j)/6)%4];
 const ptsJ=f=>SLOTS.reduce((t,s)=>t+(f&&f[s]?(f[s].pts||0)*(f[s].jour===JOURJ?2:1):0),0);
-const aEnvoyer=J=>!!J&&(J.env===undefined?!!(J.pts||J.fini):J.pts>J.env)&&(J.mode!=='chrono'||!!J.fini);
+const aEnvoyer=J=>!!J&&!J.recu&&(J.env===undefined?!!(J.pts||J.fini):J.pts>J.env||!!J.fini&&!J.finv)&&(J.mode!=='chrono'||!!J.fini);
 function creeJour(j,mode,sl){const avant=ALEA,S=new Set(),I=indexM(),f=etatJ(j),A=f[sl==='j2'?'j':'j2'],L=motsDuJour().l.concat(!A?[]:A.g?A.g.w.map(x=>x.i).filter(i=>i>=0):A.mode==='chrono'?[]:A.l||[]);   // jamais les mots de l'autre jeu du jour
   L.forEach(i=>I.forEach((m,k)=>{if(m.it===I[i].it)S.add(k);}));
   ALEA=mulb(fnv('jeu|'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'|'+cleP()+'|'+j+(sl==='j2'?'|2':'')));
@@ -1641,9 +1651,9 @@ function creeJour(j,mode,sl){const avant=ALEA,S=new Set(),I=indexM(),f=etatJ(j),
 function ouvreJour(s){const {j,fin}=motsDuJour();if(fin)return;if(s==='b'){JEU.ent=null;JEU.ecran='mots';JEU.vu=0;majJeu();const r=$('jRep');r&&r.focus();return;}const f=etatJ(j);if(!f[s]||f[s].recu)return;JEU.ecran=null;JEU.ent=f[s];JEU.ent.sl=s;JEU.ent.ouvert=1;if(JEU.ent.fin&&!JEU.ent.fini&&Date.now()>=JEU.ent.fin){finChrono();return;}sauveG();majJeu();diteEnt();}
 // Points de la partie en cours, enregistrés sur le téléphone puis envoyés
 function compteJour(E){if(JEUX4.includes(E.mode)){compte4(E);return;}const W=E.g&&E.g.w;if(W){E.pts=Math.round(MAX_JEU*W.filter(x=>x.ok&&!x.vu).length/W.length);if(W.every(x=>x.ok))E.fini=1;}else if(E.mode==='chrono')E.pts=Math.min(MAX_JEU,E.s);else{E.pts=2*E.s;if(E.k>=E.l.length)E.fini=1;}}
-function inscrireJour(pr,j){const f=etatJ(j),s=SLOTS.find(s=>aEnvoyer(f[s]));if(!s||JEU.envoi)return;const J=f[s],p=J.pts||0;JEU.envoi=1;
-  return appelJeu({prenom:pr,jour:j,mot:MOT_JEU+SLOTS.indexOf(s),bon:p>0,pts:p,avant:J.env||0}).then(d=>{const g=etatJ(j);if(g[s]){g[s].env=Math.max(p,g[s].env||0);LS.set(cleJ(j),JSON.stringify(g));if(JEU.ent&&JEU.ent.jour===j&&(JEU.ent.sl||'j')===s)JEU.ent.env=g[s].env;}
-    if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;JEU.envoi=0;return inscrireJour(pr,j);},e=>{JEU.envoi=0;throw e;});}
+function inscrireJour(pr,j){const f=etatJ(j),s=SLOTS.find(s=>aEnvoyer(f[s]));if(!s||JEU.envoi)return;const J=f[s],p=J.pts||0,fv=J.fini?1:0;JEU.envoi=1;
+  return appelJeu({prenom:pr,jour:j,mot:MOT_JEU+SLOTS.indexOf(s),bon:p>0,pts:p,fini:fv,avant:J.env||0}).then(d=>{const g=etatJ(j);if(g[s]){g[s].env=Math.max(p,g[s].env||0);if(fv)g[s].finv=1;LS.set(cleJ(j),JSON.stringify(g));if(JEU.ent&&JEU.ent.jour===j&&(JEU.ent.sl||'j')===s){JEU.ent.env=g[s].env;if(fv)JEU.ent.finv=1;}}
+    noteCoef(d);if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;JEU.envoi=0;return inscrireJour(pr,j);},e=>{JEU.envoi=0;throw e;});}
 function carteJour(f,s,j,dbl){const x=dbl?2:1,b=s==='b',J=b?{mode:'mots',pts:f.r.reduce((a,y)=>a+ptsDe(y),0)/x,fini:finiS(f,'b'),ouvert:f.r.length}:f[s];if(!J)return '';const M=infoM(J.mode),t=J.mode==='theme'&&J.th?' · '+THEMES[J.th][1]:'';
   return `<div class="jdj"><span class="jdji" aria-hidden="true">${M[0]}</span><div><small>Jeu <span class="num">${tires(f).indexOf(s)+1}</span>/<span class="num">${TOURS}</span></small><b>${M[1]}${t}</b><small>${J.fini||J.pts?`${J.fini?'✓ ':''}<span class="num">${J.pts*x}</span>/<span class="num">${MAX_JEU*x}</span> points`:`<span class="num">${MAX_JEU*x}</span> points à gagner`}</small></div>${J.recu?'':`<button type="button" data-jour="${s}"${J.fini?' class="ghost"':''}>${J.fini?'Revoir':J.ouvert?'Continuer':'Jouer'}</button>`}</div>`;}
 const diteEnt=()=>{const E=JEU.ent;if(E&&E.mode==='oreille'&&E.l&&E.k<E.l.length)dire(MOTS[E.l[E.k]][0]);};
@@ -1658,7 +1668,8 @@ function finChrono(){const E=JEU.ent;if(!E||E.fini)return;E.fini=1;E.rec=E.s>rec
 setInterval(()=>{const E=JEU.ent;if(!E||!E.fin||E.fini)return;const ms=E.fin-Date.now();if(ms<=0){finChrono();return;}const t=$('jChr'),b=$('jBar');if(t)t.textContent=Math.ceil(ms/1000);if(b)b.style.transform='scaleX('+ms/(DUREE*1000)+')';},200);
 const prevE=E=>{if(!E.pr)return '';const {i,ok,r}=E.pr,inv=E.mode==='envers',it=MOTS[i][0],sol=inv?it:MOTS[i][1],ex=!ok||normJ(r).trim()!==normJ(sol).trim();
   return `<div class="jprev"><span class="small">Mot précédent : <i>${esc(inv?MOTS[i][1]:it)}</i></span><p class="jres ${ok?'ok':'ko'}" role="status">${ok?'✓ Esatto !'+(ex?' <small>(« '+esc(sol)+' »)</small>':''):'✗ C\'était « '+esc(sol)+' »'}</p></div>`;};
-const teteE=(ic,t)=>{const E=JEU.ent,x=E.jour===JOURJ?2:1;return `<p class="jmh"><b>${ic} ${t}</b><span role="button" tabindex="0" class="lien" id="jMenu">${E.jour||E.gr?'← Retour':'← Tous les jeux'}</span></p>`+(E.jour?`<p class="small jdjl">Jeu du jour · <b><span class="num">${E.pts*x}</span>/<span class="num">${MAX_JEU*x}</span> points</b>${JEU.msg?' · '+JEU.msg:''}</p>`:'<p class="small jdjl">Entraînement, sans points</p>');};
+const coefTxt=()=>{const C=coefJour();return C&&C.c>1?` · 🔥 ${fx(C.c)}`:'';};
+const teteE=(ic,t)=>{const E=JEU.ent,x=E.jour===JOURJ?2:1;return `<p class="jmh"><b>${ic} ${t}</b><span role="button" tabindex="0" class="lien" id="jMenu">${E.jour||E.gr?'← Retour':'← Tous les jeux'}</span></p>`+(E.jour?`<p class="small jdjl">Jeu du jour · <b><span class="num">${E.pts*x}</span>/<span class="num">${MAX_JEU*x}</span> points</b>${coefTxt()}${JEU.msg?' · '+JEU.msg:''}</p>`:'<p class="small jdjl">Entraînement, sans points</p>');};
 const tuiles=(att,L)=>`<div class="jmodes">${L.map(([k,ic,t,d])=>`<button type="button" ${att}="${k}"><span aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
 function entHTML(){const E=JEU.ent,m=E.mode;
   if(m==='menu')return '<p class="small" style="margin:12px 0 0">À quoi voulez-vous jouer ? Ici, c\'est l\'entraînement : <b>sans points</b>, autant de fois que vous voulez 😉</p>'+tuiles('data-mode',Object.keys(MODES).filter(k=>k!=='oreille'||PEUT_DIRE).map(k=>[k].concat(MODES[k])));
@@ -1853,7 +1864,7 @@ function recupJeu(pr){const X=window.JEUCTX||{};if(!X.live||!pr)return Promise.r
       if(!r.some(x=>!x)&&r.length===A.length){f.r=r;LS.set(cleJ(j),JSON.stringify(f));JEU.msg='✓ Partie du jour retrouvée.';chg=1;}}
     SLOTS.forEach((s,x)=>{const p=d[x?'jeuDuJour2':'jeuDuJour'],f=etatJ(j);if(typeof p!=='number'||f[s])return;const m=pairJour(j).filter(y=>y!=='mots')[x]||'envers';   // grille commencée ailleurs : on peut la reprendre, le meilleur score est gardé
       if(p>=MAX_JEU||!/meles|fleches/.test(m)){f[s]={mode:m,sl:s,jour:j,pts:p,env:p,fini:1,recu:1};LS.set(cleJ(j),JSON.stringify(f));chg=1;}});
-    if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;chg=1;}if(d.classement)JEU.cl=d.classement;if(chg)majJeu();}).catch(()=>{});}
+    noteCoef(d);if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;chg=1;}if(d.coef)chg=1;if(d.classement)JEU.cl=d.classement;if(chg)majJeu();}).catch(()=>{});}
 // À l'ouverture : si le téléphone a oublié le prénom, on le retrouve (un seul joueur sur ce faire-part) ou on propose de le choisir d'un toucher
 // Prénoms proposés : ceux qui ont déjà joué avec ce faire-part + les personnes inscrites dans le questionnaire
 function choixJeu(){let T=[];try{T=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}const L=T.concat((JEU.choix||[]).filter(x=>!T.some(y=>normJ(y)===normJ(x)))),r=window.BOOTREP,cle=x=>normJ(x).trim();
@@ -1920,7 +1931,7 @@ function appelJeu(extra){const X=window.JEUCTX||{};
     if(m){m.points+=extra.mot>=MOT_JEU?extra.pts-(extra.avant||0):extra.bon?(extra.pts||1):0;m.joues++;}else c[g].push({prenom:extra.prenom,points:extra.bon?(extra.pts||1):0,joues:1,toi:true});c[g].sort((a,b)=>b.points-a.points||a.joues-b.joues);}DEMO_CL.mariage=c.mariage;DEMO_CL.brunch=c.brunch;k({ok:true,classement:filtreCl(c)});},350));
   return api(Object.assign({action:'jeu',id:X.code},extra||{})).then(d=>{if(d&&d.erreur)throw new Error(d.message);return d;});}
 function inscrireJeu(){const pr=LS.get('vv_jeu_prenom')||'';if(!pr)return;const {j}=motsDuJour(),f=etatJ(j),att=f.r.map((x,k)=>[x,k]).filter(([x])=>!x.env);if(!att.length&&!SLOTS.some(s=>aEnvoyer(f[s])))return;
-  JEU.msg='';att.reduce((p0,[x,k])=>p0.then(()=>appelJeu({prenom:pr,jour:j,mot:k+1,bon:!!x.bon,pts:x.pts||1}).then(d=>{const g=etatJ(j);if(g.r[k])g.r[k].env=1;LS.set(cleJ(j),JSON.stringify(g));if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;})),Promise.resolve()).then(()=>inscrireJour(pr,j))
+  JEU.msg='';att.reduce((p0,[x,k])=>p0.then(()=>appelJeu({prenom:pr,jour:j,mot:k+1,bon:!!x.bon,pts:x.pts||1}).then(d=>{const g=etatJ(j);if(g.r[k])g.r[k].env=1;LS.set(cleJ(j),JSON.stringify(g));noteCoef(d);if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;})),Promise.resolve()).then(()=>inscrireJour(pr,j))
     .then(()=>{JEU.msg='';majJeu();}).catch(err=>{JEU.msg="Point pas encore inscrit ("+esc((err&&err.message)||err)+").";majJeu();});}
 document.addEventListener('submit',e=>{const fo=e.target;if(!fo.dataset||!fo.dataset.form)return;e.preventDefault();const v=$(fo.dataset.form).value.trim();if(!v){$(fo.dataset.form).focus();return;}
   if(fo.dataset.form==='jPre'){setJoueur(v);JEU.prenom=null;majJeu();const r=$('jRep');r&&r.focus();recupJeu(v);return;}
@@ -2019,7 +2030,7 @@ const stCls=s=>/^Vient/.test(s)?'oui':/^Ne vient/.test(s)?'non':'att';
 const stTxt=s=>/^Vient/.test(s)?'Vient':/^Ne vient/.test(s)?'Ne vient pas':'Pas encore répondu';
 const maxDe=r=>parseInt(r.max,10)||6;
 const lienDe=r=>r.lien||BASE+String(r.code).toUpperCase();
-const CODE_ATTENDU='2027-01-02b';   // à changer en même temps que VERSION_CODE dans Code.gs
+const CODE_ATTENDU='2027-01-02c';   // à changer en même temps que VERSION_CODE dans Code.gs
 function verifier(call,live){const box=$('vres'),b=$('tverif');b.disabled=true;b.textContent='🩺 Vérification…';box.innerHTML='';
   const L=[],ok=(t,d)=>L.push(['ok',t,d]),ko=(t,d)=>L.push(['ko',t,d]),wa=(t,d)=>L.push(['wa',t,d]);const t0=Date.now();
   const meteo=fetch('https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=5.06&current=temperature_2m').then(r=>r.ok).catch(()=>false);
