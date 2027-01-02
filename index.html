@@ -1546,20 +1546,23 @@ const retourJ=t=>`<p class="jmh"><b>${t}</b><span role="button" tabindex="0" cla
 function accueilHTML(f,j,dbl,pts){const x=dbl?2:1,k=f.r.length,J=f.j,nb=n=>`<span class="num">${n}</span>`;
   return tuiles('data-ecran',[['mots','📖','Les 5 mots du jour',k>=PAR_JOUR?`✓ Joué · ${nb(pts)}/${nb(MAX_JEU*x)} points`:k?`En cours · mot ${nb(k+1)}/${nb(PAR_JOUR)}`:`Jusqu'à ${nb(MAX_JEU*x)} points`],
     ['roue','🎡','La roulette',J?(J.fini?`✓ Joué · ${nb(J.pts*x)}/${nb(MAX_JEU*x)} points`:`${MODES[J.mode][1]} · ${J.ouvert?'à continuer':'à jouer'}`):`Un jeu au hasard, jusqu'à ${nb(MAX_JEU*x)} points`]]).replace('"jmodes"','"jmodes jacc"');}
+// Un jeu fini : on propose l'autre, à faire le même jour
+function suiteJ(f,ici){const M=f.r.length>=PAR_JOUR,R=!!(f.j&&f.j.fini);if(ici==='mots'?!M:!R)return '';
+  return M&&R?'<p class="small jctr">🍋 Vous avez joué aux deux jeux du jour. A domani !</p>':`<button type="button" class="jnext" data-ecran="${ici==='mots'?'roue':'mots'}">${ici==='mots'?'🎡 Et maintenant, la roulette':'📖 Et maintenant, les 5 mots du jour'} →</button>`;}
 function jeuHTML(){
   const {j,l,dbl,fin}=motsDuJour(),f=etatJ(j),pr=LS.get('vv_jeu_prenom')||'',k=f.r.length,fini=k>=PAR_JOUR,pts=f.r.reduce((a,x)=>a+ptsDe(x),0);
   const qui=!pr&&(JEU.ecran||JEU.qui),acc=!JEU.ent&&!fin&&!JEU.ecran&&!qui,mots=JEU.ecran!=='roue';   // accueil → 5 mots du jour ou roulette ; le prénom n'est demandé qu'au premier choix
-  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin||JEU.ent||!acc&&!pr?'':(dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, tous les points comptent <b>double</b>.</p>`:'')+(acc?'<p class="small">Chaque jour, deux jeux à faire une fois chacun. À vous de choisir par lequel commencer !</p>':mots?`<p class="small">Tapez la traduction en français (les fautes d'orthographe sont pardonnées 😉). 1, 2 ou 3 points selon la difficulté ★.</p>`:''));
-  if(JEU.ent)h+=entHTML();
+  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin||JEU.ent||!acc&&!pr?'':(dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, tous les points comptent <b>double</b>.</p>`:'')+(acc?'<p class="small">Chaque jour, deux jeux à faire une fois chacun. Commencez par celui que vous voulez, puis faites l'autre !</p>':mots?`<p class="small">Tapez la traduction en français (les fautes d'orthographe sont pardonnées 😉). 1, 2 ou 3 points selon la difficulté ★.</p>`:''));
+  if(JEU.ent)h+=entHTML()+(JEU.ent.jour===j?suiteJ(f,'roue'):'');
   else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button>${btnCh()}</div>`;if(JEU.ch)h+=chercheHTML();return h+'</div>';}
   else if(acc)h+=accueilHTML(f,j,dbl,pts)+piedJ(f,pr);
   else if(!pr&&!JEU.autre&&choixJeu().length)h+=retourJ('')+`<p class="small" style="margin:12px 0 0">Qui joue sur ce téléphone ?</p><div class="cadres jqui2">${choixJeu().map(x=>`<span class="jchip"><button type="button" data-jpr="${esc(x)}">${esc(x)}</button><button type="button" class="jx" data-jdel="${esc(x)}" aria-label="Retirer ${esc(x)} de ce téléphone">✕</button></span>`).join('')}<button type="button" data-jpr="">+ Quelqu'un d'autre</button></div>${JEU.msg?`<p class="small jqui">${JEU.msg}</p>`:''}`;
   else if(!pr)h+=retourJ('')+`<p class="small" style="margin:12px 0 0">Pour le classement, sous quel prénom jouez-vous ?</p><form class="jpre" data-form="jPre" autocomplete="off"><input type="text" id="jPre" maxlength="40" placeholder="Votre prénom" autocomplete="given-name" value="${esc(JEU.prenom||'')}"><button type="submit">C'est parti</button></form>`;
-  else if(!mots)h+=retourJ('🎡 La roulette')+carteJour(f,j,dbl)+piedJ(f,pr);
+  else if(!mots)h+=retourJ('🎡 La roulette')+carteJour(f,j,dbl)+suiteJ(f,'roue')+piedJ(f,pr);
   else{const prev=JEU.vu&&k>0&&!fini?f.r[k-1]:null;h+=retourJ('📖 Les 5 mots du jour');
     if(!fini){const i=l[k];h+=(prev?prevJ(k,l[k-1],prev):'')+`<div class="jdots" aria-hidden="true">${[0,1,2,3,4].map(x=>`<span class="${x<k?(f.r[x].bon?'ok':'ko'):x===k?'cur':''}"></span>`).join('')}</div><div class="jmot"><span class="small">Mot <span class="num">${k+1}</span>/<span class="num">5</span></span><b>${esc(MOTS[i][0])}${DIRE(MOTS[i][0])}</b>${nivBadge(i,dbl)}</div>`+saisieJ('jRep','jVal','Valider')+(k?'':serieHTML());}
     else{if(JEU.vu)h+=`<div class="jmot"><span class="small">Mot <span class="num">5</span>/<span class="num">5</span></span><b>${esc(MOTS[l[4]][0])}${DIRE(MOTS[l[4]][0])}</b></div>`+resJ(f.r[4],l[4]);
-      h+=`<div class="jbilan"><b>Aujourd'hui : <span class="num">${f.r.filter(x=>x.bon).length}</span>/<span class="num">5</span> · <span class="num">${pts}</span> point${pts>1?'s':''}</b> ${f.r.every(x=>x.bon)?'🏆 Perfetto !':f.r.filter(x=>x.bon).length>=3?'🍋 Bravo !':'Coraggio, à demain !'}<ul>${l.map((i,x)=>`<li class="${f.r[x].bon?'ok':'ko'}">${f.r[x].bon?'✓':'✗'} <i>${esc(MOTS[i][0])}</i> = ${solJ(i)}</li>`).join('')}</ul></div>`+serieHTML();
+      h+=`<div class="jbilan"><b>Aujourd'hui : <span class="num">${f.r.filter(x=>x.bon).length}</span>/<span class="num">5</span> · <span class="num">${pts}</span> point${pts>1?'s':''}</b> ${f.r.every(x=>x.bon)?'🏆 Perfetto !':f.r.filter(x=>x.bon).length>=3?'🍋 Bravo !':'Coraggio, à demain !'}<ul>${l.map((i,x)=>`<li class="${f.r[x].bon?'ok':'ko'}">${f.r[x].bon?'✓':'✗'} <i>${esc(MOTS[i][0])}</i> = ${solJ(i)}</li>`).join('')}</ul></div>`+suiteJ(f,'mots')+serieHTML();
       h+=`${j===JOURB?'<p class="jtimer">🏁 C\'était le dernier jour ! Demain, le podium final.</p>':`<p class="jtimer">⏳ 5 nouveaux mots et un nouveau jeu dans <b id="jTimer" data-j="${j}">${resteJeu()}</b></p>`}`;}
     h+=piedJ(f,pr);}
   h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">${JEU.ent?'← Accueil du jeu':'🎯 S\'entraîner'}</button><button type="button" class="btnl" id="jCl" aria-expanded="${JEU.ouvert}">🏆 Classement</button>${btnCh()}</div>`;
@@ -1806,7 +1809,7 @@ document.addEventListener('submit',e=>{const fo=e.target;if(!fo.dataset||!fo.dat
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#jeu'))return;
   if(t.id==='jPasse'&&JEU.ent){repEnt('');return;}
   if(t.id==='jEnt'||t.id==='jEnc'){if(t.id==='jEnc')lanceMode(JEU.ent.mode,JEU.ent.th);else{if(JEU.ent){JEU.ent=null;JEU.ecran=null;}else JEU.ent={mode:'menu'};majJeu();}return;}
-  const ec=t.closest('[data-ecran]');if(ec){JEU.ecran=ec.dataset.ecran;JEU.vu=0;majJeu();return;}
+  const ec=t.closest('[data-ecran]');if(ec){JEU.ent=null;JEU.ecran=ec.dataset.ecran;JEU.vu=0;majJeu();return;}
   if(t.id==='jAcc'){JEU.ecran=null;JEU.qui=0;JEU.autre=0;majJeu();return;}
   if(clicMode(t))return;
   if(t.id==='jNext'){JEU.vu=0;majJeu();const r=$('jRep');r&&r.focus();return;}
