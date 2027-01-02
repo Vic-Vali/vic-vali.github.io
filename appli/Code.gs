@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2027-01-02c';
+const VERSION_CODE = '2027-01-02d';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -924,19 +924,23 @@ function jeu(code, p) {
   res.classement = classementJeu(lignes, code, cejour, debut);
   return res;
 }
+const MARIES_DEPUIS = '2027-01-01';
 function classementJeu(lignes, moi, auj, debut) {
   const g = {}, P = parJoueur(lignes);
   lignes.forEach(r => {
-    const code = String(r[0]), t = typeDe(code); if (t === 'chef') return;   // les mariés peuvent jouer mais n'apparaissent pas au classement
+    const code = String(r[0]), t = typeDe(code);
     const k = code + '|' + cleJeu(r[2]);
-    if (!g[k]) g[k] = { prenom: String(r[2]).trim(), points: pointsJeu(P[k], auj, debut).total, joues: 0, groupe: t === 'brunch' ? 'brunch' : 'mariage', toi: code === moi };
-    g[k].joues++;
+    if (!g[k]) g[k] = { prenom: String(r[2]).trim(), points: pointsJeu(P[k], auj, debut).total, joues: 0, groupe: t === 'chef' ? 'maries' : t === 'brunch' ? 'brunch' : 'mariage', toi: code === moi, dernier: '' };
+    g[k].joues++; if (String(r[3]) > g[k].dernier) g[k].dernier = String(r[3]);
   });
   const L = Object.keys(g).map(k => g[k]).sort((a, b) => b.points - a.points || a.joues - b.joues || a.prenom.localeCompare(b.prenom));
   const top = gr => L.filter(x => x.groupe === gr).slice(0, 30).map(x => ({ prenom: x.prenom, points: x.points, joues: x.joues, toi: x.toi }));
   // chaque groupe ne voit que son propre classement (les mariés voient les deux)
   const t = typeDe(moi);
-  return t === 'chef' ? { mariage: top('mariage'), brunch: top('brunch') } : t === 'brunch' ? { brunch: top('brunch') } : { mariage: top('mariage') };
+  const c = t === 'chef' ? { mariage: top('mariage'), brunch: top('brunch') } : t === 'brunch' ? { brunch: top('brunch') } : { mariage: top('mariage') };
+  // les mariés sont montrés à tous, hors concours ; les prénoms d'essai de décembre, jamais rejoués depuis, restent cachés
+  c.maries = L.filter(x => x.groupe === 'maries' && x.dernier >= MARIES_DEPUIS).map(x => ({ prenom: x.prenom, points: x.points, joues: x.joues }));
+  return c;
 }
 // Pour l'onglet 🛠️ : tous les joueurs (mariés compris), avec leur faire-part
 function statsJeu() {
