@@ -301,6 +301,7 @@ body.noscroll{overflow:hidden}
 .jfin{text-align:center;margin-top:12px}.jfint{font:600 24px/1.2 "Cormorant Garamond",serif;color:var(--green);margin:0!important}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:14px 0 4px}.pm{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px}.pm b{font-size:15px;word-break:break-word}.pm small{color:var(--mute)}.pmm{font-size:28px}
 .pmb{width:100%;border-radius:10px 10px 0 0;background:linear-gradient(#f3d64a,#c9a227);color:#fff;font:600 20px Jost,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}.p1 .pmb{height:90px}.p2 .pmb{height:64px;background:linear-gradient(#e3e3e3,#a8a8a8)}.p3 .pmb{height:46px;background:linear-gradient(#e7b48a,#b5651d)}
+#jCh{margin-top:10px}.chl{list-style:none;margin:8px 0 0;padding:0}.chl li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.chl li:last-child{border-bottom:0}.chl div{flex:1;min-width:0;overflow-wrap:anywhere}.chl i{font:italic 600 23px/1.2 "Cormorant Garamond",serif;color:var(--green)}.chl small{display:block;color:var(--mute)}.chl .jniv{margin:0;white-space:nowrap}.chm{margin:10px 0 0!important}
 .jbtns{display:flex;gap:8px;margin-top:12px}.jbtns button{flex:1;margin:0;width:auto;min-height:42px;padding:0 10px;background:var(--card);color:var(--green)!important;border:1.5px solid var(--green);box-shadow:none;white-space:nowrap;font-size:15px}
 .jct{text-align:center;margin:12px 0 0!important;font-weight:500}
 .jlist{list-style:none;margin:10px 0 0;padding:0}.jlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line)}.jlist li.toi{background:color-mix(in srgb,#f3d64a 22%,var(--card));border-radius:10px}
@@ -1579,13 +1580,45 @@ function syncJeu(){const X=window.JEUCTX||{};if(!X.live)return;const pr=LS.get('
   api({action:'jeu',id:X.code,mesJoueurs:1}).then(d=>{const P=(d&&d.prenoms)||[];if(!P.length||LS.get('vv_jeu_prenom'))return;
     if(P.length===1&&choixJeu().length<=1){setJoueur(P[0]);majJeu();recupJeu(P[0]);}else{JEU.choix=P;majJeu();}}).catch(()=>{});}
 // Mise à jour du jeu sans fermer le clavier : si on est en train de taper, on garde le même champ et on remplace tout autour.
-function majJeu(){const b=$('jeu');if(!b)return;const a=document.activeElement,id=a&&b.contains(a)&&a.id,html=jeuHTML();
+function majJeu(){majCh();const b=$('jeu');if(!b)return;const a=document.activeElement,id=a&&b.contains(a)&&a.id,html=jeuHTML();
   if(id==='jRep'||id==='jEntRep'){const t=document.createElement('div');t.innerHTML=html;const nb=t.firstElementChild,nf=nb&&nb.querySelector('#'+id),nfo=nf&&nf.closest('form'),of=a.closest('form');
     if(nfo&&nfo.parentNode===nb&&of&&of.parentNode===b){[...b.childNodes].forEach(n=>{if(n!==of)b.removeChild(n);});const kids=[...nb.childNodes],ix=kids.indexOf(nfo);
       kids.slice(0,ix).forEach(n=>b.insertBefore(n,of));kids.slice(ix+1).forEach(n=>b.appendChild(n));pastille();return;}}
   b.outerHTML=html;pastille();}
 // Appuyer sur Valider / Je ne sais pas ne retire pas le curseur du champ (le clavier reste ouvert)
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('#jVal,#jEntVal,#jPasse'))e.preventDefault();});
+// 8. Recherche d'un mot du jeu (italien ou français) avec sa traduction
+// Les mots du jour pas encore joués restent cachés, pour tous les joueurs de ce téléphone : sinon la recherche donnerait les réponses.
+function motsCaches(){const {j,n,fin}=motsDuJour(),S=new Set();if(fin)return S;const H=new Set();
+  const c=String((window.JEUCTX||{}).code||'demo').toLowerCase();let T=[];try{T=JSON.parse(LS.get('vv_jeu_joueurs')||'[]');}catch(e){}
+  new Set(T.concat(LS.get('vv_jeu_prenom')||'').map(x=>normJ(x).trim().replace(/ /g,'-'))).forEach(p=>{if(!p)return;let k=0;
+    try{k=(JSON.parse(LS.get('vv_jeu_'+c+'_'+p+'_'+j)||'{}').r||[]).length;}catch(e){}
+    (j===JOURJ||n<N0?motsDuJour().l:tirageJour(c+'|'+p,n)).slice(k).forEach(i=>H.add(INDEXM[i].it));});
+  INDEXM.forEach((m,i)=>{if(H.has(m.it))S.add(i);});return S;}
+const sansArtIt=t=>t.trim().replace(/^(il|lo|la|i|gli|le|l|un|uno|una) (?=.)/,'');
+const artFr=t=>t.trim().replace(/^(le|la|les|l|un|une|des|du|de la|de l) (?=.)/,'');
+let INDEXM=null;
+function chercheMot(q){if(!INDEXM)INDEXM=MOTS.map(m=>({it:sansArtIt(normJ(m[0])),fr:[m[1]].concat(m[2]?m[2].split('|'):[]).map(x=>artFr(normJ(x)))}));
+  const a=sansArtIt(normJ(q)),b=artFr(normJ(q)),S=motsCaches(),L=[];let cache=false;if(!a)return {L,cache,proches:[]};
+  const note=(w,x)=>w===x?0:x.length<2?9:w.startsWith(x)?2:(' '+w).includes(' '+x)?3:x.length>=3&&w.includes(x)?5:9;
+  INDEXM.forEach((m,i)=>{if(i>=NB_BASE&&jourJeu()<JOURJ)return;const ni=note(m.it,a);if(S.has(i)){if(ni===0)cache=true;return;}
+    const n=Math.min(ni,...m.fr.map((x,k)=>note(x,b)+(k?.6:.3)));if(n<9)L.push([n,m.it.length,i]);});
+  L.sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);if(L.length&&L[0][0]<5)while(L[L.length-1][0]>=5)L.pop();let proches=[];
+  if(!L.length&&!cache&&a.length>=3){const P=[];INDEXM.forEach((m,i)=>{if(S.has(i)||i>=NB_BASE)return;
+    const d=Math.min(...[[m.it,a]].concat(m.fr.map(x=>[x,b])).map(([w,x])=>Math.abs(w.length-x.length)>4?1:lev(w,x)/Math.max(w.length,x.length)));if(d<=.34)P.push([d,i]);});
+    proches=P.sort((x,y)=>x[0]-y[0]).slice(0,4).map(x=>x[1]);}
+  return {L:L.map(x=>x[2]),cache,proches};}
+const ligneCh=i=>{const m=MOTS[i],vus=[normJ(m[1])],V=(m[2]?m[2].split('|'):[]).filter(x=>{const n=normJ(x);if(vus.includes(n))return false;vus.push(n);return true;}),n=nivDe(i);
+  return `<li><div><i lang="it">${esc(m[0])}</i>${DIRE(m[0])}<br><b>${esc(m[1])}</b>${V.length?`<small>aussi : ${esc(V.join(', '))}</small>`:''}</div><span class="jniv n${n}" role="img" aria-label="${NIVTXT[n]}">${'★'.repeat(n)}</span></li>`;};
+function resCh(){const q=JEU.q||'';if(!normJ(q).trim())return '';if(normJ(q).trim().length<2)return '<p class="small chm">Tapez au moins 2 lettres.</p>';const {L,cache,proches}=chercheMot(q),MAX=8;
+  let h=cache?`<p class="small chm">🤫 « ${esc(q.trim())} » est un de vos mots du jour : sa traduction s'affichera quand vous l'aurez joué.</p>`:'';
+  if(L.length)h+=`<ul class="chl">${L.slice(0,MAX).map(ligneCh).join('')}</ul>`+(L.length>MAX?`<p class="small chm">Et <span class="num">${L.length-MAX}</span> autre${L.length-MAX>1?'s':''} : tapez plus de lettres pour préciser.</p>`:'');
+  else if(!cache)h+=`<p class="small chm">Pas de résultat pour « ${esc(q.trim())} ».${proches.length?' Mots proches :':''}</p>`+(proches.length?`<ul class="chl">${proches.map(ligneCh).join('')}</ul>`:'');
+  return h;}
+const majCh=()=>{const r=$('chRes');if(r)r.innerHTML=resCh();};
+const chercheHTML=()=>`<div class="jeu" id="cherche"><h3>🔎 Chercher un mot</h3><p class="small">Tapez un mot en italien ou en français pour voir sa traduction.</p><input type="search" id="jCh" maxlength="40" placeholder="Ex. : limone, bonheur…" aria-label="Chercher un mot italien ou français" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div id="chRes" aria-live="polite"></div><p class="small chm">🤫 Vos mots du jour restent cachés tant que vous ne les avez pas joués.</p></div>`;
+document.addEventListener('input',e=>{if(e.target.id==='jCh'){JEU.q=e.target.value;majCh();}});
+document.addEventListener('keydown',e=>{if(e.target.id==='jCh'&&e.key==='Enter'){e.preventDefault();e.target.blur();}});
 // 7. Podium final (après le brunch)
 function podiumHTML(){if(!JEU.cl&&!JEU.chg){JEU.chg=1;appelJeu().then(d=>{JEU.cl=d.classement;majJeu();}).catch(()=>{JEU.cl={};majJeu();});}
   const C=JEU.cl,t=(window.JEUCTX||{}).type,G=t==='chef'?[['mariage','Invités & témoins'],['brunch','Brunch']]:[[t==='brunch'?'brunch':'mariage','']];
@@ -2159,7 +2192,7 @@ else{
   loadMeteo(()=>{if(document.body.classList.contains('edit')){document.querySelectorAll('[data-meteo]').forEach(el=>{el.innerHTML=meteoHTML(el.dataset.meteo,true);});}else majProg();});
   if(estJourJ(type==='chef'?'temoin':type))setInterval(majProg,60000);
   const chut=()=>chutCheck(type==='chef'?'temoin':type,boot.infos);chut();if(joursAvant(JOURJ)===0){setInterval(chut,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chut();});}
-  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};setTimeout(pastille,0);syncJeu();$('pJ').innerHTML='<h2>Divertimento</h2><p class="small divsub">Pour s\'amuser en attendant le grand jour… et pendant !</p><div id="jeuW">'+jeuHTML()+'</div>'+selfieHTML()+capsuleHTML()+fondHTML();
+  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};setTimeout(pastille,0);syncJeu();$('pJ').innerHTML='<h2>Divertimento</h2><p class="small divsub">Pour s\'amuser en attendant le grand jour… et pendant !</p><div id="jeuW">'+jeuHTML()+chercheHTML()+'</div>'+selfieHTML()+capsuleHTML()+fondHTML();
   // selfie envoyé aux mariés
   document.addEventListener('click',e=>{if(e.target.id!=='selEnv'||!window.SELFIE)return;const b=e.target;b.disabled=true;b.textContent='Envoi…';
     (live?api({action:'selfie',id:boot.code,image:SELFIE.image,vignette:SELFIE.vignette,de:$('selDe').value.trim()}):new Promise(k=>setTimeout(k,500)))
