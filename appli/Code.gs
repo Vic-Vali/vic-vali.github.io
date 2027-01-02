@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2027-01-02b';
+const VERSION_CODE = '2027-01-02c';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -823,19 +823,52 @@ function lireSelfies() {
 }
 
 // ---------- Jeu « La parola del giorno » : 5 mots italiens par jour, classements séparés ----------
-// Onglet caché « Jeu » : Date | Code | Faire-part | Prénom | Jour | Mot (1 à 5, ou 6 et 7 = jeux tirés à la roulette) | Bon (points)
+// Onglet caché « Jeu » : Date | Code | Faire-part | Prénom | Jour | Mot (1 à 5, ou 6 et 7 = jeux tirés à la roulette) | Bon (points, sans le coefficient) | Fini (oui = partie terminée)
 const MOTS_PAR_JOUR = 5, MOT_JEU = 6, MOT_JEU2 = 7, MAX_JEU = 10, JEUX_PAR_JOUR = 2;   // mots 6 et 7 = jeux tirés à la roulette, 10 points maximum chacun (une seule ligne chacun par personne et par jour)
 function feuilleJeu() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName('Jeu');
   if (!sh) { sh = ss.insertSheet('Jeu'); sh.getRange(1, 1, 1, 7).setValues([['Date', 'Code', 'Faire-part', 'Prénom', 'Jour', 'Mot', 'Bon']]).setFontWeight('bold'); sh.setFrozenRows(1); sh.hideSheet(); }
+  if (!sh.getRange(1, 8).getValue()) sh.getRange(1, 8).setValue('Fini').setFontWeight('bold');
   return sh;
 }
+// ---------- Coefficient de régularité : plus on joue de jours de suite, plus les points du jour comptent ----------
+// [jours de suite, coefficient]. Un jour compte si un des deux jeux est fini ; un jour manqué fait descendre d'un seul palier, au début de ce palier.
+// Le Sheet garde les points de base : le coefficient est appliqué ici, au total de chaque jour, arrondi au point le plus proche.
+const PALIERS = [[0, 1], [3, 1.2], [7, 1.5], [14, 2]];
+function palierJeu(n) { let k = 0; PALIERS.forEach((p, i) => { if (n >= p[0]) k = i; }); return k; }
+// Premier jour avec coefficient : le lendemain de la mise en place, pour ne pas changer les points déjà gagnés
+function debutCoef(auj) {
+  const P = PropertiesService.getScriptProperties(); let d = P.getProperty('COEF_DEBUT');
+  if (!d) { d = jourPlus(auj, 1); P.setProperty('COEF_DEBUT', d); }
+  return d;
+}
+function jourPlus(j, n) { const d = new Date(j + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+// L = lignes d'une seule personne (Code | Faire-part | Prénom | Jour | Mot | Bon | Fini) → total avec coefficients et série en cours
+function pointsJeu(L, auj, debut) {
+  const J = {}; let total = 0, n = 0;
+  L.forEach(r => {
+    const j = String(r[3]), m = Number(r[4]), x = J[j] = J[j] || { pts: 0, mots: 0, fini: false };
+    x.pts += Number(r[5]) || 0;
+    if (m <= MOTS_PAR_JOUR) { if (++x.mots >= MOTS_PAR_JOUR) x.fini = true; }
+    else if (j < debut || r[6]) x.fini = true;   // avant la mise en place, la fin de partie n'était pas notée
+  });
+  const coef = j => j < debut || j === JOUR_MARIAGE ? 1 : PALIERS[palierJeu(n + 1)][1];
+  const jours = Object.keys(J).filter(j => /^\d{4}-\d\d-\d\d$/.test(j)).sort();
+  for (let j = jours[0]; j && j < auj; j = jourPlus(j, 1)) {
+    if (J[j]) total += Math.round(J[j].pts * coef(j));
+    n = J[j] && J[j].fini ? n + 1 : PALIERS[Math.max(0, palierJeu(n) - 1)][0];
+  }
+  const t = J[auj], c = coef(auj);
+  if (t) total += Math.round(t.pts * c);
+  return { total: total, coef: { jour: auj, serie: n, joue: !!(t && t.fini), c: c } };
+}
+function parJoueur(lignes) { const g = {}; lignes.forEach(r => { const k = String(r[0]) + '|' + cleJeu(r[2]); (g[k] = g[k] || []).push(r); }); return g; }
 function cleJeu(s) { return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' '); }
 function jeu(code, p) {
   const l = trouver(code); if (!l) return { erreur: true, message: 'Lien inconnu' };
   const sh = feuilleJeu();
-  const lignes = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 6).getValues() : [];   // Code | Faire-part | Prénom | Jour | Mot | Bon
+  const lignes = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 7).getValues() : [];   // Code | Faire-part | Prénom | Jour | Mot | Bon | Fini
   let res = { ok: true };
   if (p.prenom !== undefined) {
     const prenom = String(p.prenom || '').trim().slice(0, 40), jour = String(p.jour || ''), mot = Number(p.mot);
@@ -855,10 +888,14 @@ function jeu(code, p) {
       const n = lignes.findIndex(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === jour && Number(r[4]) === mot);
       if (n < 0) {
         const noms = String(feuille().getRange(l, C.noms).getValue());
-        sh.appendRow([new Date(), code, sur(noms), sur(prenom), "'" + jour, mot, pts]);
-        lignes.push([code, noms, prenom, jour, mot, pts]);
-      } else if (pts > (Number(lignes[n][5]) || 0)) { sh.getRange(n + 2, 7).setValue(pts); lignes[n][5] = pts; }
-      else res = { ok: true, deja: true };
+        sh.appendRow([new Date(), code, sur(noms), sur(prenom), "'" + jour, mot, pts, p.fini ? 'oui' : '']);
+        lignes.push([code, noms, prenom, jour, mot, pts, p.fini ? 'oui' : '']);
+      } else {
+        const mieux = pts > (Number(lignes[n][5]) || 0), fin = p.fini && !lignes[n][6];
+        if (mieux) { sh.getRange(n + 2, 7).setValue(pts); lignes[n][5] = pts; }
+        if (fin) { sh.getRange(n + 2, 8).setValue('oui'); lignes[n][6] = 'oui'; }
+        if (!mieux && !fin) res = { ok: true, deja: true };
+      }
     }
     else if (duJour.some(r => Number(r[4]) === mot) || duJour.length >= MOTS_PAR_JOUR) res = { ok: true, deja: true };
     else {
@@ -877,22 +914,23 @@ function jeu(code, p) {
     res.jours = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k).map(r => String(r[3])).filter((j, i, a) => a.indexOf(j) === i);
   }
   const qui = p.prenom !== undefined ? p.prenom : p.etat;
-  if (qui) { const k = cleJeu(qui); res.total = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k).reduce((a, r) => a + (Number(r[5]) || 0), 0); }   // compteur de la personne
+  const cejour = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd'), debut = debutCoef(cejour);
+  if (qui) { const k = cleJeu(qui), x = pointsJeu(lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k), cejour, debut); res.total = x.total; res.coef = x.coef; }   // compteur et série de la personne
   if (p.mesJoueurs) {   // prénoms qui ont déjà joué avec ce faire-part (pour reprendre sa partie sans rien retaper)
     const vus = {};
     lignes.forEach(r => { if (String(r[0]) === code) { const k = cleJeu(r[2]); if (!vus[k]) vus[k] = String(r[2]).trim(); } });
     res.prenoms = Object.keys(vus).map(k => vus[k]);
   }
-  res.classement = classementJeu(lignes, code);
+  res.classement = classementJeu(lignes, code, cejour, debut);
   return res;
 }
-function classementJeu(lignes, moi) {
-  const g = {};
+function classementJeu(lignes, moi, auj, debut) {
+  const g = {}, P = parJoueur(lignes);
   lignes.forEach(r => {
     const code = String(r[0]), t = typeDe(code); if (t === 'chef') return;   // les mariés peuvent jouer mais n'apparaissent pas au classement
     const k = code + '|' + cleJeu(r[2]);
-    if (!g[k]) g[k] = { prenom: String(r[2]).trim(), points: 0, joues: 0, groupe: t === 'brunch' ? 'brunch' : 'mariage', toi: code === moi };
-    g[k].points += Number(r[5]) || 0; g[k].joues++;
+    if (!g[k]) g[k] = { prenom: String(r[2]).trim(), points: pointsJeu(P[k], auj, debut).total, joues: 0, groupe: t === 'brunch' ? 'brunch' : 'mariage', toi: code === moi };
+    g[k].joues++;
   });
   const L = Object.keys(g).map(k => g[k]).sort((a, b) => b.points - a.points || a.joues - b.joues || a.prenom.localeCompare(b.prenom));
   const top = gr => L.filter(x => x.groupe === gr).slice(0, 30).map(x => ({ prenom: x.prenom, points: x.points, joues: x.joues, toi: x.toi }));
@@ -903,11 +941,12 @@ function classementJeu(lignes, moi) {
 // Pour l'onglet 🛠️ : tous les joueurs (mariés compris), avec leur faire-part
 function statsJeu() {
   const sh = feuilleJeu(), g = {};
-  const lignes = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 6).getValues() : [];
+  const lignes = sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 7).getValues() : [];
+  const auj = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd'), debut = debutCoef(auj), P = parJoueur(lignes);
   lignes.forEach(r => {
     const code = String(r[0]), k = code + '|' + cleJeu(r[2]), t = typeDe(code);
-    if (!g[k]) g[k] = { code: code, noms: String(r[1]), prenom: String(r[2]).trim(), points: 0, joues: 0, dernier: '', groupe: t === 'chef' ? 'maries' : t === 'brunch' ? 'brunch' : 'mariage' };
-    g[k].points += Number(r[5]) || 0; g[k].joues++; if (String(r[3]) > g[k].dernier) g[k].dernier = String(r[3]);
+    if (!g[k]) g[k] = { code: code, noms: String(r[1]), prenom: String(r[2]).trim(), points: pointsJeu(P[k], auj, debut).total, joues: 0, dernier: '', groupe: t === 'chef' ? 'maries' : t === 'brunch' ? 'brunch' : 'mariage' };
+    g[k].joues++; if (String(r[3]) > g[k].dernier) g[k].dernier = String(r[3]);
   });
   return { joueurs: Object.keys(g).map(k => g[k]).sort((a, b) => b.points - a.points || a.prenom.localeCompare(b.prenom)), reponses: lignes.length };
 }
