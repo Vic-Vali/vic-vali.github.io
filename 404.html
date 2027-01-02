@@ -1945,7 +1945,7 @@ function clicMode(t){const E=JEU.ent,b=t.closest('[data-mode]'),th=t.closest('[d
 function classHTML(){const C=JEU.cl,t=(window.JEUCTX||{}).type,v=t==='chef'?(JEU.vue||'mariage'):t==='brunch'?'brunch':'mariage';
   let h=`<div class="jclass">`+(t==='chef'?`<div class="cadres" role="group" aria-label="Classement"><button type="button" data-jv="mariage" aria-pressed="${v==='mariage'}">Invités &amp; témoins</button><button type="button" data-jv="brunch" aria-pressed="${v==='brunch'}">Brunch</button></div>`:`<p class="small jct">${v==='brunch'?'Classement des invités du brunch':'Classement des invités et témoins'}</p>`);
   if(!C)return h+'<p class="small">Chargement…</p></div>';
-  const L=C[v]||[],H=C.maries||[];if(!L.length&&!H.length)return h+'<p class="small">Personne n\'a encore joué ici. Soyez le premier ! 🍋</p></div>';
+  const L=C[v]||[],H=lesMaries(C);if(!L.length&&!H.length)return h+'<p class="small">Personne n\'a encore joué ici. Soyez le premier ! 🍋</p></div>';
   const anim=JEU.podVu!==v;JEU.podVu=v;
   return h+podium(L,1,!anim,H)+'<ol class="jlist">'+rangs(L).map(x=>`<li${x.toi?' class="toi"':''}><span class="jr">${x.rang<4&&x.points?['🥇','🥈','🥉'][x.rang-1]:'<span class="num">'+x.rang+'</span>'}</span><span class="jn">${esc(x.prenom)}${x.toi?' <small>(votre faire-part)</small>':''}</span><span class="jp"><b class="num">${x.points}</b> pt${x.points>1?'s':''}</span></li>`).join('')+'</ol></div>';}
 // Rang de chacun : les ex æquo partagent le même
@@ -1955,6 +1955,8 @@ const LAURIER=`<svg viewBox="0 0 100 100" aria-hidden="true">${[0,1].map(m=>`<g$
 const CITR=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-15 0C-12-10-4-11 2-10 8-9 11-5 16 0 11 5 8 9 2 10-4 11-12 10-15 0Z" fill="#efd03e"/><path d="M-9-3C-6-7-1-8 3-7" fill="none" stroke="#fff6b8" stroke-width="2.4" stroke-linecap="round"/></g>`;
 const GUIRLANDE=`<svg class="podg" viewBox="0 0 250 46" aria-hidden="true"><path d="M6 10Q125 48 244 10" fill="none" stroke="#8a6b3a" stroke-width="2"/>${[20,44,68,98,152,182,206,230].map((x,k)=>{const y=10+38*(x-6)*(244-x)/(238*119);return feuille(x,y.toFixed(1),k<4?-38:218,'#7f9f3f')+feuille(x,y.toFixed(1),k<4?52:128,'#5f8030');}).join('')}${CITR(125,31,0)}${CITR(83,26,18)}${CITR(167,26,-18)}</svg>`;
 // Les mariés, au-dessus du podium : hors concours, jamais de rang
+// Le Sheet n'envoie que ceux qui ont joué depuis janvier : Vali y est toujours, avec ses points de décembre, jusqu'à sa prochaine partie
+const lesMaries=C=>{const H=(C.maries||[]).slice();if((window.JEUCTX||{}).live&&!H.some(x=>/^vali/i.test(String(x.prenom).trim())))H.push({prenom:'Vali',points:2});return H;};
 const initiale=p=>esc([...String(p).trim()][0]||'?').toUpperCase();
 const sposi=H=>`<div class="sposi"><p class="spt">💍 <span lang="it">Gli sposi</span> 💍</p><div class="spl">${H.map(x=>`<span><i aria-hidden="true">${initiale(x.prenom)}</i><span><b>${esc(x.prenom)}</b><small><span class="num">${x.points}</span> pt${x.points>1?'s':''}</small></span></span>`).join('')}</div><p class="small sph">Les mariés, hors concours</p></div>`;
 // Le podium : une marche par rang, les ex æquo ensemble ; libre = montrer les places encore à prendre ; H = les mariés
@@ -2035,7 +2037,7 @@ function podiumHTML(){if(!JEU.cl&&!JEU.chg){JEU.chg=1;appelJeu().then(d=>{JEU.cl
   const C=JEU.cl,t=(window.JEUCTX||{}).type,G=t==='chef'?[['mariage','Invités & témoins'],['brunch','Brunch']]:[[t==='brunch'?'brunch':'mariage','']];
   let h='<div class="jfin"><p class="jfint">🏁 Le jeu est terminé !</p><p class="small">Grazie a tutti ! Voici les champions de la parola del giorno.</p>';
   if(!C)return h+'<p class="small">Chargement…</p></div>';
-  G.forEach(([g,lab],k)=>{h+=(lab?`<h4 class="trh">${lab}</h4>`:'')+(podium(C[g]||[],0,1,k?[]:C.maries)||'<p class="small">Personne n\'a joué.</p>');});
+  G.forEach(([g,lab],k)=>{h+=(lab?`<h4 class="trh">${lab}</h4>`:'')+(podium(C[g]||[],0,1,k?[]:lesMaries(C))||'<p class="small">Personne n\'a joué.</p>');});
   return h+'</div>';}
 function appelJeu(extra){const X=window.JEUCTX||{};
   if(!X.live)return new Promise(k=>setTimeout(()=>{const c=JSON.parse(JSON.stringify(DEMO_CL));if(extra&&extra.prenom&&X.type!=='chef'){const g=X.type==='brunch'?'brunch':'mariage',m=c[g].find(x=>x.toi&&x.prenom.toLowerCase()===extra.prenom.toLowerCase());
