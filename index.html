@@ -1548,11 +1548,11 @@ function accueilHTML(f,j,dbl,pts){const x=dbl?2:1,k=f.r.length,J=f.j,nb=n=>`<spa
     ['roue','🎡','La roulette',J?(J.fini?`✓ Joué · ${nb(J.pts*x)}/${nb(MAX_JEU*x)} points`:`${MODES[J.mode][1]} · ${J.ouvert?'à continuer':'à jouer'}`):`Un jeu au hasard, jusqu'à ${nb(MAX_JEU*x)} points`]]).replace('"jmodes"','"jmodes jacc"');}
 // Un jeu fini : on propose l'autre, à faire le même jour
 function suiteJ(f,ici){const M=f.r.length>=PAR_JOUR,R=!!(f.j&&f.j.fini);if(ici==='mots'?!M:!R)return '';
-  return M&&R?'<p class="small jctr">🍋 Vous avez joué aux deux jeux du jour. A domani !</p>':`<button type="button" class="jnext" data-ecran="${ici==='mots'?'roue':'mots'}">${ici==='mots'?'🎡 Et maintenant, la roulette':'📖 Et maintenant, les 5 mots du jour'} →</button>`;}
+  return M&&R?'<p class="small jctr">🍋 Vous avez joué aux deux jeux du jour. A domani !</p>':`<button type="button" class="jnext" data-ecran="${ici==='mots'?'roue':'mots'}">${ici==='mots'?'🎡 Jouer à la roulette':'📖 Jouer aux 5 mots du jour'}</button>`;}
 function jeuHTML(){
   const {j,l,dbl,fin}=motsDuJour(),f=etatJ(j),pr=LS.get('vv_jeu_prenom')||'',k=f.r.length,fini=k>=PAR_JOUR,pts=f.r.reduce((a,x)=>a+ptsDe(x),0);
   const qui=!pr&&(JEU.ecran||JEU.qui),acc=!JEU.ent&&!fin&&!JEU.ecran&&!qui,mots=JEU.ecran!=='roue';   // accueil → 5 mots du jour ou roulette ; le prénom n'est demandé qu'au premier choix
-  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin||JEU.ent||!acc&&!pr?'':(dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, tous les points comptent <b>double</b>.</p>`:'')+(acc?'<p class="small">Chaque jour, deux jeux à faire une fois chacun. Commencez par celui que vous voulez, puis faites l'autre !</p>':mots?`<p class="small">Tapez la traduction en français (les fautes d'orthographe sont pardonnées 😉). 1, 2 ou 3 points selon la difficulté ★.</p>`:''));
+  let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin||JEU.ent||!acc&&!pr?'':(dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, tous les points comptent <b>double</b>.</p>`:'')+(acc?'<p class="small">Chaque jour, deux jeux à faire une fois chacun. Commencez par celui que vous voulez, puis faites l’autre !</p>':mots?`<p class="small">Tapez la traduction en français (les fautes d'orthographe sont pardonnées 😉). 1, 2 ou 3 points selon la difficulté ★.</p>`:''));
   if(JEU.ent)h+=entHTML()+(JEU.ent.jour===j?suiteJ(f,'roue'):'');
   else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button>${btnCh()}</div>`;if(JEU.ch)h+=chercheHTML();return h+'</div>';}
   else if(acc)h+=accueilHTML(f,j,dbl,pts)+piedJ(f,pr);
