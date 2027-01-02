@@ -319,7 +319,7 @@ body.noscroll{overflow:hidden}
 .jmh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:12px 0 0!important}.jmh b{font:600 21px/1.2 "Cormorant Garamond",serif;color:var(--green)}.jmh .lien{font-size:14px;white-space:nowrap}
 .jeu .jecoute{width:72px;height:72px;min-height:0;margin:8px auto 4px;padding:0;border-radius:50%;font-size:30px;display:block}.jctr{text-align:center;margin:8px 0 0!important}
 .jchr{display:flex;justify-content:space-between;align-items:baseline;font:600 17px Jost,sans-serif;color:var(--blue);margin:10px 0 6px}.jbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.jbar i{display:block;height:100%;width:100%;background:#c9a227;transform-origin:left}
-.mmg{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin:12px 0 0;padding:6px;border-radius:12px;background:var(--card);border:1px dashed #c9a227;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}.mmg span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:500 18px Jost,sans-serif;color:var(--ink);border-radius:7px}.mmg .ok{background:light-dark(#d5dfbd,#4d6b26);color:var(--green);font-weight:600}.mmg .sel{background:#f3d64a;color:#2b3a14}
+.mmg{display:grid;grid-template-columns:repeat(var(--n,9),1fr);gap:2px;margin:12px 0 0;padding:6px;border-radius:12px;background:var(--card);border:1px dashed #c9a227;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}.mmg span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:500 18px Jost,sans-serif;color:var(--ink);border-radius:7px}.mmg.g10 span{font-size:17px}.mmg .ok{background:light-dark(#d5dfbd,#4d6b26);color:var(--green);font-weight:600}.mmg .sel{background:#f3d64a;color:#2b3a14}
 .mml{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:12px 0 0;padding:0}.mml li{min-height:30px}.mml i{font:italic 600 20px/1.2 "Cormorant Garamond",serif}.mml .ok i{color:var(--green)}.mml small{display:block;color:var(--mute)}
 /* Mots fléchés : mêmes couleurs en clair et en sombre, comme sur du papier ; là où il n'y a pas de mot, il n'y a pas de case du tout */
 .mfg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:14px 0 0;padding:2px;user-select:none;-webkit-user-select:none}.mfg span{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:3px;overflow:hidden}.mfg .l,.mfg .d{box-shadow:0 0 0 1.5px light-dark(#4d6b26,#8fae5b)}.mfg .l{background:#fffdf7;font:500 21px Jost,sans-serif;color:#77775f;cursor:pointer}.mfg .l.ok{color:#3f5a1f;font-weight:600}.mfg .l.cur{background:#f9e27c}.mfg .d{background:#d5dfbd;cursor:pointer;flex-direction:column;text-align:center;font:500 9px/1.05 Jost,sans-serif;color:#2f3524;padding:1px}.mfg .d.p{font-size:8px;letter-spacing:-.02em}.mfg .d.fait{background:#a9b98a;color:#4a5235}.mfg .d.cur{background:#c9a227;color:#1f230f;font-weight:600}.mfg .d em{font:700 12px/1 sans-serif}
@@ -1590,7 +1590,8 @@ const THEMES={cucina:['🍝','La cucina','la cuisine','pane formaggio gelato dol
   viaggio:['🧳','Il viaggio','le voyage','viaggio mare spiaggia sole valigia treno aereo nave aeroporto stazione albergo autobus macchina biglietto passaporto strada piazza città paese isola montagna lago fiume ponte collina campagna barca porto bagaglio zaino mappa turista museo castello chiesa volo partire arrivare partenza arrivo vacanza sabbia onda ombrellone bicicletta fermata destra sinistra lontano straniero estate cartolina camminare guidare visitare scogliera conchiglia ristorante semaforo autostrada benzina']};
 const MODES={classique:['🎯','Classique','10 mots italiens à traduire en français'],envers:['🔄','À l\'envers','Le mot est en français, à vous de l\'écrire en italien'],oreille:['👂','À l\'oreille','Écoutez le mot et devinez ce qu\'il veut dire'],theme:['🧺','Par thème','Cuisine, amour, maison ou voyage'],
   chrono:['⏱️','Chrono','Le plus de mots possible en 60 secondes'],meles:['🔎','Mots mêlés','Les mots du mariage cachés dans une grille'],fleches:['↪️','Mots fléchés','Indices en français, réponses en italien'],
-  citron:['🍋','Le citronnier','Trouvez le mot avant que tous les citrons tombent'],mystere:['❓','Mot mystère','5 lettres à trouver en 6 essais'],lettres:['🔤','Lettres mélangées','Remettez les lettres dans le bon ordre'],intrus:['🕵️','L\'intrus','Un des quatre mots n\'a rien à voir avec les autres']};
+  citron:['🍋','Le citronnier','Trouvez le mot avant que tous les citrons tombent'],mystere:['❓','Mot mystère','5 lettres à trouver en 6 essais'],lettres:['🔤','Lettres mélangées','Remettez les lettres dans le bon ordre'],intrus:['🕵️','L\'intrus','Un des quatre mots n\'a rien à voir avec les autres'],
+  'meles-g':['🏔️','Mots mêlés géants','Difficile : 20 mots dans tous les sens, indices en français'],'fleches-g':['🗻','Mots fléchés géants','Difficile : une très grande grille, une vingtaine de mots']};
 const NB_MAIN=811,DUREE=60;   // les 811 premiers mots ont été choisis et traduits à la main
 let ALEA=Math.random;   // remplacé par un tirage fixe pour le jeu du jour
 const melange=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const k=Math.floor(ALEA()*(i+1));[l[i],l[k]]=[l[k],l[i]];}return l;};
@@ -1601,7 +1602,7 @@ const suiteN=(n,f)=>{const l=[];for(let i=0;i<n;i++)if(!f||f(i))l.push(i);return
 const cleL=x=>'vv_'+x+'_'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'_'+cleP();
 const poolTheme=th=>{const w=new Set(THEMES[th][3].split(' ')),l=[];for(let i=0;i<NB_BASE;i++)if(w.delete(MOTS[i][0]))l.push(i);return l;};
 function lanceMode(m,th){
-  if(m==='meles'||m==='fleches'){const k=cleL(m);let g=null;try{g=JSON.parse(LS.get(k)||'null');}catch(e){}if(!g||!g.w||g.w.every(x=>x.ok))g=m==='meles'?grilleMm():grilleMf();JEU.ent={mode:m,g,cur:0};if(m==='fleches')JEU.ent.cur=Math.max(0,g.w.findIndex(x=>!x.ok));majJeu();return;}
+  if(/^(meles|fleches)/.test(m)){const k=cleL(m),gr=m.endsWith('-g')?1:0;m=m.split('-')[0];let g=null;try{g=JSON.parse(LS.get(k)||'null');}catch(e){}if(!g||!g.w||g.w.every(x=>x.ok))g=m==='meles'?gr?grilleMmG():grilleMm():gr?grilleMf(20,22,null,1):grilleMf();JEU.ent={mode:m,gr,g,cur:0};if(m==='fleches')JEU.ent.cur=Math.max(0,g.w.findIndex(x=>!x.ok));majJeu();return;}
   if(JEUX4.includes(m)){const S=mCaches(),I=indexM();JEU.ent=nouveau4({mode:m,k:0,s:0,pts:0},tireMots,new Set([...S].map(i=>I[i].it)));majJeu();return;}
   if(m==='theme'&&!th){JEU.ent={mode:'theme'};majJeu();return;}
   const l=m==='envers'?tireMots(suiteN(NB_MAIN,i=>normJ(MOTS[i][0])!==normJ(MOTS[i][1])),10):m==='theme'?tireMots(poolTheme(th),10):m==='chrono'?tireMots(suiteN(NB_MAIN,i=>nivDe(i)<3),200):tireMots(suiteN(NB_BASE),10);
@@ -1633,13 +1634,13 @@ function creeJour(j,mode,sl){const avant=ALEA,S=new Set(),I=indexM(),f=etatJ(j),
   L.forEach(i=>I.forEach((m,k)=>{if(m.it===I[i].it)S.add(k);}));
   ALEA=mulb(fnv('jeu|'+String((window.JEUCTX||{}).code||'demo').toLowerCase()+'|'+cleP()+'|'+j+(sl==='j2'?'|2':'')));
   try{const E={mode,sl,jour:j,k:0,s:0,pts:0,pr:null},t=(p,n)=>melange(p.filter(i=>!S.has(i))).slice(0,n);
-    if(JEUX4.includes(mode))nouveau4(E,t,new Set(L.map(i=>I[i].it)));else if(mode==='meles')E.g=grilleMm(5,S);else if(mode==='fleches'){E.g=grilleMf(5,7,S);E.cur=0;}
+    if(JEUX4.includes(mode))nouveau4(E,t,new Set(L.map(i=>I[i].it)));else if(mode==='meles')E.g=grilleMm(10,S);else if(mode==='fleches'){E.g=grilleMf(10,11,S);E.cur=0;}
     else if(mode==='chrono'){E.l=t(suiteN(NB_MAIN,i=>nivDe(i)<3),200);E.pret=1;}
     else{if(mode==='theme')E.th=themeJour(j);E.l=t(mode==='theme'?poolTheme(E.th):suiteN(NB_MAIN,i=>nivDe(i)<3&&normJ(MOTS[i][0])!==normJ(MOTS[i][1])),5);}
     return E;}finally{ALEA=avant;}}
 function ouvreJour(s){const {j,fin}=motsDuJour();if(fin)return;if(s==='b'){JEU.ent=null;JEU.ecran='mots';JEU.vu=0;majJeu();const r=$('jRep');r&&r.focus();return;}const f=etatJ(j);if(!f[s]||f[s].recu)return;JEU.ecran=null;JEU.ent=f[s];JEU.ent.sl=s;JEU.ent.ouvert=1;if(JEU.ent.fin&&!JEU.ent.fini&&Date.now()>=JEU.ent.fin){finChrono();return;}sauveG();majJeu();diteEnt();}
 // Points de la partie en cours, enregistrés sur le téléphone puis envoyés
-function compteJour(E){if(JEUX4.includes(E.mode)){compte4(E);return;}const W=E.g&&E.g.w;if(W){E.pts=2*W.filter(x=>x.ok&&!x.vu).length;if(W.every(x=>x.ok))E.fini=1;}else if(E.mode==='chrono')E.pts=Math.min(MAX_JEU,E.s);else{E.pts=2*E.s;if(E.k>=E.l.length)E.fini=1;}}
+function compteJour(E){if(JEUX4.includes(E.mode)){compte4(E);return;}const W=E.g&&E.g.w;if(W){E.pts=Math.round(MAX_JEU*W.filter(x=>x.ok&&!x.vu).length/W.length);if(W.every(x=>x.ok))E.fini=1;}else if(E.mode==='chrono')E.pts=Math.min(MAX_JEU,E.s);else{E.pts=2*E.s;if(E.k>=E.l.length)E.fini=1;}}
 function inscrireJour(pr,j){const f=etatJ(j),s=SLOTS.find(s=>aEnvoyer(f[s]));if(!s||JEU.envoi)return;const J=f[s],p=J.pts||0;JEU.envoi=1;
   return appelJeu({prenom:pr,jour:j,mot:MOT_JEU+SLOTS.indexOf(s),bon:p>0,pts:p,avant:J.env||0}).then(d=>{const g=etatJ(j);if(g[s]){g[s].env=Math.max(p,g[s].env||0);LS.set(cleJ(j),JSON.stringify(g));if(JEU.ent&&JEU.ent.jour===j&&(JEU.ent.sl||'j')===s)JEU.ent.env=g[s].env;}
     if(typeof d.total==='number'){JEU.total=JEU.total||{};JEU.total[cleP()]=d.total;}if(d.classement)JEU.cl=d.classement;JEU.envoi=0;return inscrireJour(pr,j);},e=>{JEU.envoi=0;throw e;});}
@@ -1657,11 +1658,11 @@ function finChrono(){const E=JEU.ent;if(!E||E.fini)return;E.fini=1;E.rec=E.s>rec
 setInterval(()=>{const E=JEU.ent;if(!E||!E.fin||E.fini)return;const ms=E.fin-Date.now();if(ms<=0){finChrono();return;}const t=$('jChr'),b=$('jBar');if(t)t.textContent=Math.ceil(ms/1000);if(b)b.style.transform='scaleX('+ms/(DUREE*1000)+')';},200);
 const prevE=E=>{if(!E.pr)return '';const {i,ok,r}=E.pr,inv=E.mode==='envers',it=MOTS[i][0],sol=inv?it:MOTS[i][1],ex=!ok||normJ(r).trim()!==normJ(sol).trim();
   return `<div class="jprev"><span class="small">Mot précédent : <i>${esc(inv?MOTS[i][1]:it)}</i></span><p class="jres ${ok?'ok':'ko'}" role="status">${ok?'✓ Esatto !'+(ex?' <small>(« '+esc(sol)+' »)</small>':''):'✗ C\'était « '+esc(sol)+' »'}</p></div>`;};
-const teteE=(ic,t)=>{const E=JEU.ent,x=E.jour===JOURJ?2:1;return `<p class="jmh"><b>${ic} ${t}</b><span role="button" tabindex="0" class="lien" id="jMenu">${E.jour?'← Retour':'← Tous les jeux'}</span></p>`+(E.jour?`<p class="small jdjl">Jeu du jour · <b><span class="num">${E.pts*x}</span>/<span class="num">${MAX_JEU*x}</span> points</b>${JEU.msg?' · '+JEU.msg:''}</p>`:'<p class="small jdjl">Entraînement, sans points</p>');};
+const teteE=(ic,t)=>{const E=JEU.ent,x=E.jour===JOURJ?2:1;return `<p class="jmh"><b>${ic} ${t}</b><span role="button" tabindex="0" class="lien" id="jMenu">${E.jour||E.gr?'← Retour':'← Tous les jeux'}</span></p>`+(E.jour?`<p class="small jdjl">Jeu du jour · <b><span class="num">${E.pts*x}</span>/<span class="num">${MAX_JEU*x}</span> points</b>${JEU.msg?' · '+JEU.msg:''}</p>`:'<p class="small jdjl">Entraînement, sans points</p>');};
 const tuiles=(att,L)=>`<div class="jmodes">${L.map(([k,ic,t,d])=>`<button type="button" ${att}="${k}"><span aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>`;
 function entHTML(){const E=JEU.ent,m=E.mode;
   if(m==='menu')return '<p class="small" style="margin:12px 0 0">À quoi voulez-vous jouer ? Ici, c\'est l\'entraînement : <b>sans points</b>, autant de fois que vous voulez 😉</p>'+tuiles('data-mode',Object.keys(MODES).filter(k=>k!=='oreille'||PEUT_DIRE).map(k=>[k].concat(MODES[k])));
-  const M=MODES[m];
+  const M=MODES[modeG(E)];
   if(m==='theme'&&!E.th)return teteE(M[0],M[1])+tuiles('data-theme-jeu',Object.keys(THEMES).map(k=>[k].concat(THEMES[k].slice(0,3))));
   const h=E.th?teteE(THEMES[E.th][0],THEMES[E.th][1]):teteE(M[0],M[1]);
   if(HTML4[m])return h+HTML4[m](E);
@@ -1679,19 +1680,26 @@ function entHTML(){const E=JEU.ent,m=E.mode;
 const lettres=t=>normJ(t).replace(/ /g,'').toUpperCase();
 // Mots mêlés
 const MM=[['sposi','mariés'],['sposa','mariée'],['sposo','marié'],['amore','amour'],['festa','fête'],['bacio','baiser'],['anello','bague'],['torta','gâteau'],['fiori','fleurs'],['velo','voile'],['brindisi','toast'],['ballo','danse'],['testimone','témoin'],['musica','musique'],['cuore','cœur'],['gioia','joie'],['sorriso','sourire'],['limone','citron'],['vestito','robe'],['promessa','promesse'],['confetti','dragées'],['regalo','cadeau'],['ospiti','invités'],['famiglia','famille'],['amici','amis'],['abbraccio','câlin'],['felicità','bonheur'],['nozze','noces'],['tesoro','trésor'],['emozione','émotion'],['insieme','ensemble'],['ricordo','souvenir']];
-const MMN=9;
-function grilleMm(nb,X){const I=indexM(),S=new Set([...(X||mCaches())].map(i=>I[i].it)),L=melange(MM.filter(x=>!S.has(normJ(x[0]).trim()))),g=Array(MMN*MMN).fill(''),w=[];
-  for(const [it,fr] of L){if(w.length>=(nb||7))break;const m=lettres(it);if(w.some(x=>lettres(x.it).includes(m)||m.includes(lettres(x.it))))continue;
-    for(let e=0;e<80;e++){const [dr,dc]=[[0,1],[1,0],[1,1],[-1,1]][Math.floor(ALEA()*4)],r=Math.floor(ALEA()*MMN),c=Math.floor(ALEA()*MMN),R=r+dr*(m.length-1),C=c+dc*(m.length-1);if(R<0||R>=MMN||C>=MMN)continue;
-      const p=[...m].map((_,k)=>(r+dr*k)*MMN+c+dc*k);if(p.some((x,k)=>g[x]&&g[x]!==m[k]))continue;p.forEach((x,k)=>{g[x]=m[k];});w.push({it,fr,p,ok:0});break;}}
-  return {g:g.map(x=>x||'AEIOUAEIORSTNLCMPDGBVF'[Math.floor(ALEA()*22)]),w};}
-const sauveG=()=>{const E=JEU.ent;if(!E)return;if(E.jour){compteJour(E);const f=etatJ(E.jour);f[E.sl||'j']=E;LS.set(cleJ(E.jour),JSON.stringify(f));if(E.jour===jourJeu())inscrireJeu();return;}if(E.g)LS.set(cleL(E.mode),JSON.stringify(E.g));};
+// Grille de C colonnes et H lignes ; D = directions permises. Les anciennes grilles enregistrées (sans C) ont 9 colonnes.
+const DIRS=[[0,1],[1,0],[1,1],[-1,1]],colMm=G=>G.C||9;
+function placeMm(L,nb,C,H,D){let best=null;
+  for(let t=0;t<12;t++){const g=Array(C*H).fill(''),w=[];
+    for(const x of L){if(w.length>=nb)break;const m=lettres(x[0]);if(m.length>Math.max(C,H)||w.some(y=>y.m.includes(m)||m.includes(y.m)||y.m.includes([...m].reverse().join(''))||x[1]===y.fr))continue;
+      for(let e=0;e<120;e++){const [dr,dc]=D[Math.floor(ALEA()*D.length)],r=Math.floor(ALEA()*H),c=Math.floor(ALEA()*C),R=r+dr*(m.length-1),K=c+dc*(m.length-1);if(R<0||R>=H||K<0||K>=C)continue;
+        const p=[...m].map((_,k)=>(r+dr*k)*C+c+dc*k);if(p.some((x,k)=>g[x]&&g[x]!==m[k]))continue;p.forEach((x,k)=>{g[x]=m[k];});w.push({it:x[0],fr:x[1],m,p,ok:0});break;}}
+    if(!best||w.length>best.w.length)best={g,w};if(w.length>=nb)break;L=melange(L);}
+  return {C,g:best.g.map(x=>x||'AEIOUAEIORSTNLCMPDGBVF'[Math.floor(ALEA()*22)]),w:best.w.map(({m,...x})=>x)};}
+const grilleMm=(nb,X)=>{const I=indexM(),S=new Set([...(X||mCaches())].map(i=>I[i].it));return placeMm(melange(MM.filter(x=>!S.has(normJ(x[0]).trim()))),nb||10,10,10,DIRS);};
+// Grille géante : 20 mots plus difficiles, dans les huit directions, avec seulement le français pour indice
+const grilleMmG=()=>{const G=placeMm(tireMots(suiteN(NB_MAIN,i=>nivDe(i)>2&&simple(i,4,9)&&MOTS[i][1].length<=18),150).map(i=>MOTS[i]),20,10,17,DIRS.concat(DIRS.map(([a,b])=>[-a,-b])));G.dur=1;return G;};
+const modeG=E=>E.mode+(E.gr?'-g':'');   // grille géante : partie gardée à part
+const sauveG=()=>{const E=JEU.ent;if(!E)return;if(E.jour){compteJour(E);const f=etatJ(E.jour);f[E.sl||'j']=E;LS.set(cleJ(E.jour),JSON.stringify(f));if(E.jour===jourJeu())inscrireJeu();return;}if(E.g)LS.set(cleL(modeG(E)),JSON.stringify(E.g));};
 function melesHTML(G){const ok=new Set();G.w.forEach(x=>{if(x.ok)x.p.forEach(k=>ok.add(k));});const n=G.w.filter(x=>x.ok).length,fini=n===G.w.length;
-  return `<p class="small" style="margin:6px 0 0">${fini?'🍋 <b>Bravissimo !</b> Vous avez tout trouvé.':'Glissez le doigt sur un mot, ou touchez sa première puis sa dernière lettre. Trouvés : <b><span class="num">'+n+'</span>/<span class="num">'+G.w.length+'</span></b>'}</p><div class="mmg" id="mmG">${G.g.map((x,k)=>`<span data-k="${k}" class="${ok.has(k)?'ok':''}${MMS.att===k?' sel':''}">${x}</span>`).join('')}</div>`+
-    `<ul class="mml">${G.w.map(x=>`<li${x.ok?' class="ok"':''}>${x.ok?x.vu?'👀 ':'✓ ':''}<i lang="it">${esc(x.it)}</i>${x.ok?DIRE(x.it)+`<small>${esc(x.fr)}</small>`:''}</li>`).join('')}</ul>`+(fini?'':'<p class="small jctr"><span role="button" tabindex="0" class="lien" id="mmAide">Montrez-moi un mot'+(JEU.ent.jour?' (0 point)':'')+'</span></p>')+(JEU.ent.jour?'':`<button type="button" id="jNouv"${fini?'':' class="ghost"'}>Nouvelle grille</button>`);}
+  return `<p class="small" style="margin:6px 0 0">${fini?'🍋 <b>Bravissimo !</b> Vous avez tout trouvé.':(G.dur?'Trouvez en italien les mots de la liste. Ils sont cachés dans tous les sens, même à l’envers.':'Glissez le doigt sur un mot, ou touchez sa première puis sa dernière lettre.')+' Trouvés : <b><span class="num">'+n+'</span>/<span class="num">'+G.w.length+'</span></b>'}</p><div class="mmg g${colMm(G)}" style="--n:${colMm(G)}" id="mmG">${G.g.map((x,k)=>`<span data-k="${k}" class="${ok.has(k)?'ok':''}${MMS.att===k?' sel':''}">${x}</span>`).join('')}</div>`+
+    `<ul class="mml">${G.w.map(x=>`<li${x.ok?' class="ok"':''}>${x.ok?x.vu?'👀 ':'✓ ':''}${G.dur&&!x.ok?`<span>${esc(x.fr)}</span>`:`<i lang="it">${esc(x.it)}</i>`}${x.ok?DIRE(x.it)+`<small>${esc(x.fr)}</small>`:''}</li>`).join('')}</ul>`+(fini?'':'<p class="small jctr"><span role="button" tabindex="0" class="lien" id="mmAide">Montrez-moi un mot'+(JEU.ent.jour?' (0 point)':'')+'</span></p>')+(JEU.ent.jour?'':`<button type="button" id="jNouv"${fini?'':' class="ghost"'}>Nouvelle grille</button>`);}
 const MMS={a:null,b:null,att:null,dif:0};   // début, fin, première lettre touchée
-function ligneMm(a,b){const r=Math.floor(a/MMN),c=a%MMN,y=Math.floor(b/MMN)-r,x=b%MMN-c,n=Math.max(Math.abs(x),Math.abs(y));if(!n)return [a];const s=Math.round(Math.atan2(y,x)/(Math.PI/4))*Math.PI/4,dx=Math.round(Math.cos(s)),dy=Math.round(Math.sin(s)),l=[];
-  for(let k=0;k<=n;k++){const R=r+dy*k,C=c+dx*k;if(R<0||C<0||R>=MMN||C>=MMN)break;l.push(R*MMN+C);}return l;}
+function ligneMm(a,b){const G=JEU.ent.g,N=colMm(G),H=G.g.length/N,r=Math.floor(a/N),c=a%N,y=Math.floor(b/N)-r,x=b%N-c,n=Math.max(Math.abs(x),Math.abs(y));if(!n)return [a];const s=Math.round(Math.atan2(y,x)/(Math.PI/4))*Math.PI/4,dx=Math.round(Math.cos(s)),dy=Math.round(Math.sin(s)),l=[];
+  for(let k=0;k<=n;k++){const R=r+dy*k,C=c+dx*k;if(R<0||C<0||R>=H||C>=N)break;l.push(R*N+C);}return l;}
 const peintMm=l=>document.querySelectorAll('#mmG span').forEach((s,k)=>s.classList.toggle('sel',l.includes(k)));
 function essaiMm(l){const E=JEU.ent,m=l.map(k=>E.g.g[k]).join(''),v=[...m].reverse().join(''),x=E.g.w.find(x=>!x.ok&&(lettres(x.it)===m||lettres(x.it)===v));if(!x)return false;x.ok=1;x.p=l;sauveG();if(E.g.w.every(x=>x.ok))pluieCitron();majJeu();return true;}
 document.addEventListener('pointerdown',e=>{const s=e.target.closest&&e.target.closest('#mmG span');if(!s)return;MMS.a=MMS.b=+s.dataset.k;peintMm([MMS.a].concat(MMS.att===null?[]:[MMS.att]));try{s.releasePointerCapture(e.pointerId);}catch(x){}});
@@ -1702,9 +1710,9 @@ document.addEventListener('pointerup',()=>{if(MMS.a===null)return;const {a,b,att
 document.addEventListener('pointercancel',()=>{MMS.a=null;peintMm([]);if(MMS.dif){MMS.dif=0;majJeu();}});
 // Mots fléchés : chaque mot part d'une case indice (à gauche ou au-dessus de sa première lettre)
 const MFC=7;
-function grilleMf(nb,MFR,X){nb=nb||10;MFR=MFR||9;const S=X||mCaches(),I=indexM(),H=new Set([...S].map(i=>I[i].it)),P=suiteN(NB_MAIN,i=>{const [it,fr]=MOTS[i];return !S.has(i)&&!H.has(I[i].it)&&/^[a-zà-ù]{3,7}$/.test(it)&&!/[(]/.test(fr)&&fr.length<=14&&fr.split(/[\s]/).every(x=>x.length<=9)&&lettres(it)!==lettres(fr);});let best=null;
-  for(let t=0;t<60;t++){const g=Array(MFR*MFC).fill(null),w=[],L=melange(P).slice(0,160),at=(r,c)=>r<0||c<0||r>=MFR||c>=MFC?undefined:g[r*MFC+c],let_=x=>!!(x&&x.ch);let pts=0;
-    for(let tour=0;tour<2;tour++)for(const i of L){if(w.length>=nb)break;if(w.some(x=>x.i===i||x.fr===MOTS[i][1]))continue;const m=lettres(MOTS[i][0]);let b=null;
+function grilleMf(nb,MFR,X,dur){nb=nb||10;MFR=MFR||11;const S=X||mCaches(),I=indexM(),H=new Set([...S].map(i=>I[i].it)),P=suiteN(NB_MAIN,i=>{const [it,fr]=MOTS[i];return !S.has(i)&&!H.has(I[i].it)&&(!dur||nivDe(i)>1)&&/^[a-zà-ù]{3,7}$/.test(it)&&!/[(]/.test(fr)&&fr.length<=14&&fr.split(/[\s]/).every(x=>x.length<=9)&&lettres(it)!==lettres(fr);});let best=null;
+  for(let t=0;t<(dur?15:60)||best.w.length<nb&&t<(dur?60:240);t++){const g=Array(MFR*MFC).fill(null),w=[],L=(dur?melange(P).sort((a,b)=>nivDe(b)-nivDe(a)):melange(P)).slice(0,dur?260:160),at=(r,c)=>r<0||c<0||r>=MFR||c>=MFC?undefined:g[r*MFC+c],let_=x=>!!(x&&x.ch);let pts=0;
+    for(let tour=0;tour<3;tour++)for(const i of L){if(w.length>=nb)break;if(w.some(x=>x.i===i||x.fr===MOTS[i][1]))continue;const m=lettres(MOTS[i][0]);let b=null;
       for(let v=0;v<2;v++)for(let r=0;r<MFR;r++)for(let c=0;c<MFC;c++){const R=r+(v?m.length-1:0),C=c+(v?0:m.length-1);if(R>=MFR||C>=MFC)continue;
         if(let_(v?at(r-1,c):at(r,c-1))||let_(v?at(R+1,c):at(r,C+1)))continue;
         const ind=(v?[[r-1,c,'↓'],[r,c-1,'↴']]:[[r,c-1,'→'],[r-1,c,'↳']]).find(([y,x])=>at(y,x)===null);if(!ind)continue;let x=0,ok=true;
@@ -1820,7 +1828,7 @@ function clicMode(t){const E=JEU.ent,b=t.closest('[data-mode]'),th=t.closest('[d
   if(t.id==='jSourd'){const f=etatJ(E.jour),s=E.sl||'j',o=f[s==='j'?'j2':'j'];JEU.ent=creeJour(E.jour,o&&o.mode==='envers'?'theme':'envers',s);JEU.ent.ouvert=1;sauveG();majJeu();return true;}
   if(t.id==='jReec'){diteEnt();return true;}
   if(t.id==='jGo'){delete E.pret;E.fin=Date.now()+DUREE*1000;if(E.jour)sauveG();majJeu();const r=$('jEntRep');r&&r.focus();return true;}
-  if(t.id==='jNouv'){LS.set(cleL(E.mode),'');MMS.att=null;lanceMode(E.mode);return true;}
+  if(t.id==='jNouv'){LS.set(cleL(modeG(E)),'');MMS.att=null;lanceMode(modeG(E));return true;}
   if(t.id==='mmAide'){const x=E.g.w.find(x=>!x.ok);if(x){x.vu=1;essaiMm(x.p);}return true;}
   if(t.id==='mfAide'){trouveMf(E.g.w[E.cur],1);return true;}
   const d=t.closest('#mfG [data-m]'),l=t.closest('#mfG [data-c]');if(d||l){let n;if(d)n=+d.dataset.m;else{const k=+l.dataset.c,W=E.g.w.map((x,i)=>x.p.includes(k)?i:-1).filter(i=>i>=0);n=W.find(i=>i!==E.cur&&!E.g.w[i].ok);if(n===undefined||(W.includes(E.cur)&&W.length===1))n=W.includes(E.cur)?E.cur:W[0];}
