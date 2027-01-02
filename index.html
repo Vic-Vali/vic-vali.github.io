@@ -2440,11 +2440,14 @@ function setupChef(boot,live,lockTab){
   const login=w=>{const m=$('mdp'+w).value;if(!m)return;MDP=m;$('cerr'+w).textContent='…';
     call().then(d=>{got(d);try{localStorage.setItem('mdpChefs',MDP);}catch(e){}renderPages();renderT();toast('👑 Bienvenue ! Touchez « ✏️ Modifier la page »');})
       .catch(e=>{MDP='';$('cerr'+w).textContent=(e&&e.message)||'Erreur';});};
+  // Liste de 🛠️ : si elle n'est plus à l'écran (actualisation en cours), on recharge au lieu de planter
+  const SUPP=new Set(),cleSupp=b=>b.dataset.sup||b.dataset.jret+'|'+b.dataset.pre;let chargeT=0,fileSupp=Promise.resolve();
+  const majListe=()=>{const l=$('tlist');if(!l){if(!TAB&&REGL)renderT();return;}l.innerHTML=techList();l.querySelectorAll('.supb').forEach(x=>{if(SUPP.has(cleSupp(x))){x.disabled=true;x.textContent='…';}});};
   const renderT=()=>{const t=$('pT');
-    if(!TAB){t.innerHTML='<h2>Infos techniques</h2><p class="wait">Chargement…</p>';
-      call({tableau:true}).then(d=>{TAB=d.tableau||[];SHEET=d.sheet||'';HIST=d.historique||[];RAPPEL=d.rappel||null;CAPS=d.capsule||null;SELF=d.selfies||null;JEUST=d.jeu||null;renderT();}).catch(e=>{t.innerHTML='<h2>Infos techniques</h2><p class="small">Impossible de charger la liste : '+esc((e&&e.message)||e)+'</p>';});return;}
-    t.innerHTML=techHead();$('tlist').innerHTML=techList();};
-  $('pT').addEventListener('input',e=>{if(e.target.id==='tq'){TQ=e.target.value;$('tlist').innerHTML=techList();}});
+    if(!TAB){const n=++chargeT;t.innerHTML='<h2>Infos techniques</h2><p class="wait">Chargement…</p>';
+      call({tableau:true}).then(d=>{if(n!==chargeT)return;TAB=d.tableau||[];SHEET=d.sheet||'';HIST=d.historique||[];RAPPEL=d.rappel||null;CAPS=d.capsule||null;SELF=d.selfies||null;JEUST=d.jeu||null;renderT();}).catch(e=>{if(n!==chargeT)return;t.innerHTML='<h2>Infos techniques</h2><p class="small">Impossible de charger la liste : '+esc((e&&e.message)||e)+'</p>';});return;}
+    t.innerHTML=techHead();majListe();};
+  $('pT').addEventListener('input',e=>{if(e.target.id==='tq'){TQ=e.target.value;majListe();}});
   $('pT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('chefgo'))login('T');
     else if(b.dataset.tv){TV=b.dataset.tv;renderT();}
@@ -2452,14 +2455,16 @@ function setupChef(boot,live,lockTab){
     else if(b.id==='tverif')verifier(call,live);
     else if(b.dataset.sup||b.dataset.jret){   // suppression en deux temps : 1er appui = confirmation
       if(!b.classList.contains('sur')){document.querySelectorAll('.supb.sur').forEach(x=>{x.classList.remove('sur');x.textContent='🗑️';});b.classList.add('sur');b.textContent='Supprimer ?';return;}
-      b.disabled=true;b.textContent='…';
+      b.disabled=true;b.textContent='…';const cle=cleSupp(b);SUPP.add(cle);
       const req=b.dataset.sup?{selfieSuppr:b.dataset.sup}:{jeuRetirer:{code:b.dataset.jret,prenom:b.dataset.pre}};
-      (live?call(req):Promise.resolve(b.dataset.sup?{selfies:Object.assign({},SELF,{total:SELF.total-1,liste:SELF.liste.filter(x=>x.id!==b.dataset.sup)})}:{jeu:Object.assign({},JEUST,{joueurs:JEUST.joueurs.filter(x=>!(x.code===b.dataset.jret&&x.prenom===b.dataset.pre))})}))
-        .then(d=>{if(d.selfies)SELF=d.selfies;if(d.jeu)JEUST=d.jeu;$('tlist').innerHTML=techList();toast(b.dataset.sup?'🗑️ Selfie supprimé':'🗑️ '+b.dataset.pre+' retiré du jeu');})
-        .catch(err=>{b.disabled=false;b.textContent='🗑️';b.classList.remove('sur');toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});}
+      // une suppression à la fois : deux en même temps pourraient se tromper de ligne dans le Sheet
+      const p=fileSupp.then(()=>live?call(req):Promise.resolve(b.dataset.sup?{selfies:Object.assign({},SELF,{total:SELF.total-1,liste:SELF.liste.filter(x=>x.id!==b.dataset.sup)})}:{jeu:Object.assign({},JEUST,{joueurs:JEUST.joueurs.filter(x=>!(x.code===b.dataset.jret&&x.prenom===b.dataset.pre))})}));
+      fileSupp=p.catch(()=>{});
+      p.then(d=>{SUPP.delete(cle);if(d.selfies)SELF=d.selfies;if(d.jeu)JEUST=d.jeu;majListe();toast(b.dataset.sup?'🗑️ Selfie supprimé':'🗑️ '+b.dataset.pre+' retiré du jeu');})
+        .catch(err=>{SUPP.delete(cle);majListe();toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});}
     else if(b.dataset.pl){const r=TAB.find(x=>String(x.code)===b.dataset.code);if(!r)return;const n=Math.min(20,Math.max(1,maxDe(r)+(+b.dataset.pl)));if(n===maxDe(r))return;
       const box=b.closest('.plc');box.querySelectorAll('button').forEach(x=>x.disabled=true);
-      call({places:{code:r.code,max:n}}).then(()=>{r.max=String(n);$('tlist').innerHTML=techList();const vient=parseInt(r.nb,10)||0;
+      call({places:{code:r.code,max:n}}).then(()=>{r.max=String(n);majListe();const vient=parseInt(r.nb,10)||0;
         toast(vient>n?'⚠️ '+n+' places, mais ils ont déjà répondu pour '+vient:'✓ '+r.noms+' : '+n+' place'+(n>1?'s':''),vient>n);})
         .catch(err=>{box.querySelectorAll('button').forEach(x=>x.disabled=false);toast("Ça n'a pas marché : "+((err&&err.message)||err),true);});}
     else if(b.dataset.rap){const a=b.dataset.rap,old=b.textContent;b.disabled=true;b.textContent='…';
