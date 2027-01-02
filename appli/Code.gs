@@ -25,7 +25,7 @@ const CHEFS = ['vict02'];
 const MDP_CHEFS = '';
 // Après cette date, les invités ne peuvent plus modifier leur réponse (les mariés si)
 // Version de ce fichier : le site la compare pour savoir s'il faut recoller Code.gs
-const VERSION_CODE = '2027-01-02a';
+const VERSION_CODE = '2027-01-02b';
 const DATE_LIMITE = new Date('2027-02-15T23:59:59+01:00');
 // Liens des albums photo : le plus simple est de les mettre depuis le site (lien des mariés, onglet Photos).
 // Ceux-ci servent seulement de valeur par défaut.
@@ -823,8 +823,8 @@ function lireSelfies() {
 }
 
 // ---------- Jeu « La parola del giorno » : 5 mots italiens par jour, classements séparés ----------
-// Onglet caché « Jeu » : Date | Code | Faire-part | Prénom | Jour | Mot (1 à 5, ou 6 = jeu du jour) | Bon (points)
-const MOTS_PAR_JOUR = 5, MOT_JEU = 6, MAX_JEU = 10;   // mot 6 = jeu du jour, 10 points maximum (une seule ligne par personne et par jour)
+// Onglet caché « Jeu » : Date | Code | Faire-part | Prénom | Jour | Mot (1 à 5, ou 6 et 7 = jeux tirés à la roulette) | Bon (points)
+const MOTS_PAR_JOUR = 5, MOT_JEU = 6, MOT_JEU2 = 7, MAX_JEU = 10, JEUX_PAR_JOUR = 2;   // mots 6 et 7 = jeux tirés à la roulette, 10 points maximum chacun (une seule ligne chacun par personne et par jour)
 function feuilleJeu() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName('Jeu');
@@ -843,16 +843,20 @@ function jeu(code, p) {
     if (!prenom) return { erreur: true, message: 'Indiquez votre prénom' };
     if (jour !== auj) return { erreur: true, message: "Ces mots ne sont plus ceux du jour" };
     if (jour > JOUR_BRUNCH) return { erreur: true, message: 'Le jeu est terminé' };
-    if (!(mot >= 1 && mot <= MOT_JEU) || mot % 1) return { erreur: true, message: 'Mot inconnu' };
+    if (!(mot >= 1 && mot <= MOT_JEU2) || mot % 1) return { erreur: true, message: 'Mot inconnu' };
     const k = cleJeu(prenom);
+    // Deux jeux par personne et par jour : les 5 mots comptent pour un jeu, le mot 6 et le mot 7 pour un jeu chacun
+    const jeuDe = m => Math.max(Number(m), MOTS_PAR_JOUR), faits = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === jour).map(r => jeuDe(r[4])).filter((x, i, a) => a.indexOf(x) === i);
+    const enTrop = faits.indexOf(jeuDe(mot)) < 0 && faits.length >= JEUX_PAR_JOUR;
     const duJour = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === jour && Number(r[4]) <= MOTS_PAR_JOUR);
-    if (mot === MOT_JEU) {   // jeu du jour : le score monte au fil de la partie, on garde le meilleur
+    if (enTrop) res = { ok: true, deja: true };
+    else if (mot >= MOT_JEU) {   // jeu du jour : le score monte au fil de la partie, on garde le meilleur
       const pts = Math.min(MAX_JEU, Math.max(0, Math.round(Number(p.pts) || 0))) * (jour === JOUR_MARIAGE ? 2 : 1);
-      const n = lignes.findIndex(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === jour && Number(r[4]) === MOT_JEU);
+      const n = lignes.findIndex(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === jour && Number(r[4]) === mot);
       if (n < 0) {
         const noms = String(feuille().getRange(l, C.noms).getValue());
-        sh.appendRow([new Date(), code, sur(noms), sur(prenom), "'" + jour, MOT_JEU, pts]);
-        lignes.push([code, noms, prenom, jour, MOT_JEU, pts]);
+        sh.appendRow([new Date(), code, sur(noms), sur(prenom), "'" + jour, mot, pts]);
+        lignes.push([code, noms, prenom, jour, mot, pts]);
       } else if (pts > (Number(lignes[n][5]) || 0)) { sh.getRange(n + 2, 7).setValue(pts); lignes[n][5] = pts; }
       else res = { ok: true, deja: true };
     }
@@ -866,8 +870,10 @@ function jeu(code, p) {
   if (p.etat) {   // le téléphone a oublié sa partie : on renvoie les mots déjà joués aujourd'hui sous ce prénom
     const k = cleJeu(p.etat), auj = Utilities.formatDate(new Date(), FUSEAU, 'yyyy-MM-dd');
     res.aujourdhui = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === auj && Number(r[4]) <= MOTS_PAR_JOUR).map(r => ({ mot: Number(r[4]), bon: Number(r[5]) || 0 }));
-    const jj = lignes.find(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === auj && Number(r[4]) === MOT_JEU);
-    if (jj) res.jeuDuJour = (Number(jj[5]) || 0) / (auj === JOUR_MARIAGE ? 2 : 1);
+    [[MOT_JEU, 'jeuDuJour'], [MOT_JEU2, 'jeuDuJour2']].forEach(x => {
+      const jj = lignes.find(r => String(r[0]) === code && cleJeu(r[2]) === k && String(r[3]) === auj && Number(r[4]) === x[0]);
+      if (jj) res[x[1]] = (Number(jj[5]) || 0) / (auj === JOUR_MARIAGE ? 2 : 1);
+    });
     res.jours = lignes.filter(r => String(r[0]) === code && cleJeu(r[2]) === k).map(r => String(r[3])).filter((j, i, a) => a.indexOf(j) === i);
   }
   const qui = p.prenom !== undefined ? p.prenom : p.etat;
