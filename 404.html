@@ -301,8 +301,8 @@ body.noscroll{overflow:hidden}
 .jfin{text-align:center;margin-top:12px}.jfint{font:600 24px/1.2 "Cormorant Garamond",serif;color:var(--green);margin:0!important}
 .podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:14px 0 4px}.pm{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px}.pm b{font-size:15px;word-break:break-word}.pm small{color:var(--mute)}.pmm{font-size:28px}
 .pmb{width:100%;border-radius:10px 10px 0 0;background:linear-gradient(#f3d64a,#c9a227);color:#fff;font:600 20px Jost,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}.p1 .pmb{height:90px}.p2 .pmb{height:64px;background:linear-gradient(#e3e3e3,#a8a8a8)}.p3 .pmb{height:46px;background:linear-gradient(#e7b48a,#b5651d)}
-#jCh{margin-top:10px}.chl{list-style:none;margin:8px 0 0;padding:0}.chl li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.chl li:last-child{border-bottom:0}.chl div{flex:1;min-width:0;overflow-wrap:anywhere}.chl i{font:italic 600 23px/1.2 "Cormorant Garamond",serif;color:var(--green)}.chl small{display:block;color:var(--mute)}.chl .jniv{margin:0;white-space:nowrap}.chm{margin:10px 0 0!important}
-.jbtns{display:flex;gap:8px;margin-top:12px}.jbtns button{flex:1;margin:0;width:auto;min-height:42px;padding:0 10px;background:var(--card);color:var(--green)!important;border:1.5px solid var(--green);box-shadow:none;white-space:nowrap;font-size:15px}
+#jCh{margin-top:0}#cherche{margin-top:12px}.jbtns #jChB{flex:1 1 100%}.jbtns [aria-expanded=true]{background:color-mix(in srgb,#4d6b26 14%,var(--card))}.chl{list-style:none;margin:8px 0 0;padding:0}.chl li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.chl li:last-child{border-bottom:0}.chl div{flex:1;min-width:0;overflow-wrap:anywhere}.chl i{font:italic 600 23px/1.2 "Cormorant Garamond",serif;color:var(--green)}.chl small{display:block;color:var(--mute)}.chl .jniv{margin:0;white-space:nowrap}.chm{margin:10px 0 0!important}
+.jbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.jbtns button{flex:1;margin:0;width:auto;min-height:42px;padding:0 10px;background:var(--card);color:var(--green)!important;border:1.5px solid var(--green);box-shadow:none;white-space:nowrap;font-size:15px}
 .jct{text-align:center;margin:12px 0 0!important;font-weight:500}
 .jlist{list-style:none;margin:10px 0 0;padding:0}.jlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line)}.jlist li.toi{background:color-mix(in srgb,#f3d64a 22%,var(--card));border-radius:10px}
 .jr{width:30px;text-align:center;font-size:18px}.jn{flex:1}.jn small{color:var(--mute)}.jp{white-space:nowrap}
@@ -1529,7 +1529,7 @@ function jeuHTML(){
   const {j,l,dbl,fin}=motsDuJour(),f=etatJ(j),pr=LS.get('vv_jeu_prenom')||'',k=f.r.length,fini=k>=PAR_JOUR,pts=f.r.reduce((a,x)=>a+ptsDe(x),0);
   let h=`<div class="jeu" id="jeu"><h3>🇮🇹 La parola del giorno</h3>`+(fin?'':dbl?`<p class="jjj">💍 <b>Jour J !</b> Aujourd'hui, 5 mots spécial mariage qui comptent <b>double</b>.</p>`:`<p class="small">Chaque jour, <b>5 mots italiens</b> : tapez leur traduction (les fautes d'orthographe sont pardonnées 😉). 1, 2 ou 3 points selon la difficulté ★, <b>10 points maximum</b> par jour.</p>`);
   if(JEU.ent)h+=entHTML();
-  else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button></div>`;return h+'</div>';}
+  else if(fin){h+=podiumHTML();h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">🎯 S'entraîner</button>${btnCh()}</div>`;if(JEU.ch)h+=chercheHTML();return h+'</div>';}
   else if(!pr&&!JEU.autre&&choixJeu().length)h+=`<p class="small" style="margin:12px 0 0">Qui joue sur ce téléphone ?</p><div class="cadres jqui2">${choixJeu().map(x=>`<span class="jchip"><button type="button" data-jpr="${esc(x)}">${esc(x)}</button><button type="button" class="jx" data-jdel="${esc(x)}" aria-label="Retirer ${esc(x)} de ce téléphone">✕</button></span>`).join('')}<button type="button" data-jpr="">+ Quelqu'un d'autre</button></div>${JEU.msg?`<p class="small jqui">${JEU.msg}</p>`:''}`;
   else if(!pr)h+=`<p class="small" style="margin:12px 0 0">Pour le classement, sous quel prénom jouez-vous ?</p><form class="jpre" data-form="jPre" autocomplete="off"><input type="text" id="jPre" maxlength="40" placeholder="Votre prénom" autocomplete="given-name" value="${esc(JEU.prenom||'')}"><button type="submit">C'est parti</button></form>`;
   else{const prev=JEU.vu&&k>0&&!fini?f.r[k-1]:null;
@@ -1540,7 +1540,8 @@ function jeuHTML(){
     if(f.r.some(x=>!x.env))h+=`<p class="small jmsg">${JEU.msg||'Inscription des points…'} <span role="button" tabindex="0" class="lien" id="jRe">Réessayer</span></p>`;
     else if(JEU.msg)h+=`<p class="small jmsg" role="status">${JEU.msg}</p>`;
     h+=`<p class="small jqui">${(window.JEUCTX||{}).type==='chef'?'Vous jouez pour le plaisir : les mariés n\'apparaissent pas au classement. ':''}Joueur : <b>${esc(pr)}</b> · ⭐ <b><span class="num">${totalJeu()}</span> point${totalJeu()>1?'s':''}</b> au total · <span role="button" tabindex="0" class="lien" id="jChg">changer de joueur</span></p>`;}
-  h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">${JEU.ent?'← Mots du jour':'🎯 S\'entraîner'}</button><button type="button" class="btnl" id="jCl" aria-expanded="${JEU.ouvert}">🏆 Classement</button></div>`;
+  h+=`<div class="row jbtns"><button type="button" class="btnl" id="jEnt">${JEU.ent?'← Mots du jour':'🎯 S\'entraîner'}</button><button type="button" class="btnl" id="jCl" aria-expanded="${JEU.ouvert}">🏆 Classement</button>${btnCh()}</div>`;
+  if(JEU.ch)h+=chercheHTML();
   if(JEU.ouvert)h+=classHTML();
   return h+'</div>';}
 const prevJ=(k,i,x)=>`<div class="jprev"><span class="small">Mot <span class="num">${k}</span> : <i>${esc(MOTS[i][0])}</i></span>`+resJ(x,i)+'</div>';
@@ -1580,10 +1581,10 @@ function syncJeu(){const X=window.JEUCTX||{};if(!X.live)return;const pr=LS.get('
   api({action:'jeu',id:X.code,mesJoueurs:1}).then(d=>{const P=(d&&d.prenoms)||[];if(!P.length||LS.get('vv_jeu_prenom'))return;
     if(P.length===1&&choixJeu().length<=1){setJoueur(P[0]);majJeu();recupJeu(P[0]);}else{JEU.choix=P;majJeu();}}).catch(()=>{});}
 // Mise à jour du jeu sans fermer le clavier : si on est en train de taper, on garde le même champ et on remplace tout autour.
-function majJeu(){majCh();const b=$('jeu');if(!b)return;const a=document.activeElement,id=a&&b.contains(a)&&a.id,html=jeuHTML();
-  if(id==='jRep'||id==='jEntRep'){const t=document.createElement('div');t.innerHTML=html;const nb=t.firstElementChild,nf=nb&&nb.querySelector('#'+id),nfo=nf&&nf.closest('form'),of=a.closest('form');
+function majJeu(){const b=$('jeu');if(!b)return;const a=document.activeElement,id=a&&b.contains(a)&&a.id,html=jeuHTML();
+  if(id==='jRep'||id==='jEntRep'||id==='jCh'){const t=document.createElement('div');t.innerHTML=html;const nb=t.firstElementChild,nf=nb&&nb.querySelector('#'+id),bl=id==='jCh'?'#cherche':'form',nfo=nf&&nf.closest(bl),of=a.closest(bl);
     if(nfo&&nfo.parentNode===nb&&of&&of.parentNode===b){[...b.childNodes].forEach(n=>{if(n!==of)b.removeChild(n);});const kids=[...nb.childNodes],ix=kids.indexOf(nfo);
-      kids.slice(0,ix).forEach(n=>b.insertBefore(n,of));kids.slice(ix+1).forEach(n=>b.appendChild(n));pastille();return;}}
+      kids.slice(0,ix).forEach(n=>b.insertBefore(n,of));kids.slice(ix+1).forEach(n=>b.appendChild(n));majCh();pastille();return;}}
   b.outerHTML=html;pastille();}
 // Appuyer sur Valider / Je ne sais pas ne retire pas le curseur du champ (le clavier reste ouvert)
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('#jVal,#jEntVal,#jPasse'))e.preventDefault();});
@@ -1616,7 +1617,8 @@ function resCh(){const q=JEU.q||'';if(!normJ(q).trim())return '';if(normJ(q).tri
   else if(!cache)h+=`<p class="small chm">Pas de résultat pour « ${esc(q.trim())} ».${proches.length?' Mots proches :':''}</p>`+(proches.length?`<ul class="chl">${proches.map(ligneCh).join('')}</ul>`:'');
   return h;}
 const majCh=()=>{const r=$('chRes');if(r)r.innerHTML=resCh();};
-const chercheHTML=()=>`<div class="jeu" id="cherche"><h3>🔎 Chercher un mot</h3><p class="small">Tapez un mot en italien ou en français pour voir sa traduction.</p><input type="search" id="jCh" maxlength="40" placeholder="Ex. : limone, bonheur…" aria-label="Chercher un mot italien ou français" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div id="chRes" aria-live="polite"></div><p class="small chm">🤫 Vos mots du jour restent cachés tant que vous ne les avez pas joués.</p></div>`;
+const btnCh=()=>`<button type="button" class="btnl" id="jChB" aria-expanded="${!!JEU.ch}">🔎 Chercher un mot</button>`;
+const chercheHTML=()=>`<div id="cherche"><input type="search" id="jCh" maxlength="40" value="${esc(JEU.q||'')}" placeholder="En italien ou en français…" aria-label="Chercher un mot italien ou français" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div id="chRes" aria-live="polite">${resCh()}</div><p class="small chm">🤫 Vos mots du jour restent cachés tant que vous ne les avez pas joués.</p></div>`;
 document.addEventListener('input',e=>{if(e.target.id==='jCh'){JEU.q=e.target.value;majCh();}});
 document.addEventListener('keydown',e=>{if(e.target.id==='jCh'&&e.key==='Enter'){e.preventDefault();e.target.blur();}});
 // 7. Podium final (après le brunch)
@@ -1649,7 +1651,8 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
   const jp=t.closest('[data-jpr]');if(jp){const v=jp.dataset.jpr;if(v){setJoueur(v);JEU.vu=0;majJeu();recupJeu(v);}else{JEU.autre=1;majJeu();const i=$('jPre');i&&i.focus();}return;}
   if(t.id==='jChg'){JEU.prenom='';JEU.autre=0;LS.set('vv_jeu_prenom','');JEU.vu=0;majJeu();return;}
   const v=t.closest('[data-jv]');if(v){JEU.vue=v.dataset.jv;majJeu();return;}
-  if(t.id==='jCl'){JEU.ouvert=!JEU.ouvert;majJeu();if(JEU.ouvert)appelJeu().then(d=>{JEU.cl=d.classement;majJeu();}).catch(err=>{JEU.cl={mariage:[],brunch:[]};JEU.msg="Classement indisponible : "+esc((err&&err.message)||err);majJeu();});}});
+  if(t.id==='jChB'){JEU.ch=!JEU.ch;JEU.ouvert=false;JEU.q='';majJeu();const c=$('jCh');if(c)c.focus();return;}
+  if(t.id==='jCl'){JEU.ouvert=!JEU.ouvert;JEU.ch=false;majJeu();if(JEU.ouvert)appelJeu().then(d=>{JEU.cl=d.classement;majJeu();}).catch(err=>{JEU.cl={mariage:[],brunch:[]};JEU.msg="Classement indisponible : "+esc((err&&err.message)||err);majJeu();});}});
 document.addEventListener('input',e=>{if(e.target.id==='jPre')JEU.prenom=e.target.value;});
 // ---------- « Chut, ça commence » : rappel aux cérémonies ----------
 function chutCheck(type,infos){if(type==='brunch'||joursAvant(JOURJ)!==0)return;
@@ -2192,7 +2195,7 @@ else{
   loadMeteo(()=>{if(document.body.classList.contains('edit')){document.querySelectorAll('[data-meteo]').forEach(el=>{el.innerHTML=meteoHTML(el.dataset.meteo,true);});}else majProg();});
   if(estJourJ(type==='chef'?'temoin':type))setInterval(majProg,60000);
   const chut=()=>chutCheck(type==='chef'?'temoin':type,boot.infos);chut();if(joursAvant(JOURJ)===0){setInterval(chut,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chut();});}
-  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};setTimeout(pastille,0);syncJeu();$('pJ').innerHTML='<h2>Divertimento</h2><p class="small divsub">Pour s\'amuser en attendant le grand jour… et pendant !</p><div id="jeuW">'+jeuHTML()+chercheHTML()+'</div>'+selfieHTML()+capsuleHTML()+fondHTML();
+  window.JEUCTX={live,code:boot.code,type:type==='chef'?'chef':type};setTimeout(pastille,0);syncJeu();$('pJ').innerHTML='<h2>Divertimento</h2><p class="small divsub">Pour s\'amuser en attendant le grand jour… et pendant !</p><div id="jeuW">'+jeuHTML()+'</div>'+selfieHTML()+capsuleHTML()+fondHTML();
   // selfie envoyé aux mariés
   document.addEventListener('click',e=>{if(e.target.id!=='selEnv'||!window.SELFIE)return;const b=e.target;b.disabled=true;b.textContent='Envoi…';
     (live?api({action:'selfie',id:boot.code,image:SELFIE.image,vignette:SELFIE.vignette,de:$('selDe').value.trim()}):new Promise(k=>setTimeout(k,500)))
